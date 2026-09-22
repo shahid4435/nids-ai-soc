@@ -536,7 +536,7 @@ The runner stores its detailed per-seed outputs, logs, paired differences and no
 
 **Question:** With retraining times held constant, how many newly labelled attack examples help the Random Forest adapt, and what happens to held-out detection, old-attack retention, false positives and training time?
 
-Script: `ml/training/sample_size_followup.py`. It replays the same six 10,000-flow shifted windows for seeds **42–46**. For each seed, retraining occurs on the **cycles originally triggered by the 5% adaptive run**: cycles 2 and 6 for seeds 42–45, and cycle 2 for seed 46. The trigger is *not* re-evaluated for the other sample sizes. Keeping the schedule fixed isolates sample amount from changes in trigger timing.
+Script: `ml/training/sample_size_followup.py`. It replays the same six 10,000-flow shifted windows for seeds **42–46**. For each seed, retraining occurs on the **cycles originally triggered by the 5% adaptive run**: cycles 2 and 6 for seeds 42–44, cycles 2 and 5 for seed 45, and cycle 2 for seed 46. The trigger is *not* re-evaluated for the other sample sizes. Keeping the schedule fixed isolates sample amount from changes in trigger timing.
 
 Each refit uses the old training rows plus all previously selected attack rows and adds **1%, 5%, 10% or 25%** of attacks in the current retraining window. The sampled attack sets are nested: the 1% set is contained in the 5% set, which is contained in the 10% and 25% sets. A common set of current-window attack rows, excluded from even the 25% training set, is used for held-out evaluation across all settings. The 5% setting reproduced the earlier experiment's incoming-recall trace for every seed; the script checks this before saving results. These details make the comparisons paired within a seed.
 
@@ -555,12 +555,55 @@ Mean of five seed-level outcomes reported by the completed terminal run:
 
 Compared with **1%**, using **5%** increased mean incoming attack recall by **11.807 percentage points**. Compared with 5%, 10% improved it by **0.254 points** and 25% by **0.607 points**. The mean held-out recall immediately after retraining likewise increased with sample size. Old attack recall stayed around **99.83%**, and old FPR stayed around **0.06%**, across these four settings. This run found no large old-test deterioration, but near-identical means do not rule out differences on other networks or attack types.
 
-With the observed schedule, the mean number of newly labelled attack flows added per seed was **50 at 1%, 250 at 5%, 500 at 10%, and 1,250 at 25%**. Thus 25% used five times as many new labels as 5% for an additional **0.607-point** mean incoming-recall gain in this experiment. The measured training times are close and not monotonic; these short, hardware-specific runs do **not** show that adding more samples makes training faster.
+With the observed schedule, the mean number of newly labelled attack flows added per seed was **48 at 1%, 240 at 5%, 480 at 10%, and 1,200 at 25%**. Thus 25% used five times as many new labels as 5% for an additional **0.607-point** mean incoming-recall gain in this experiment. The measured training times are close and not monotonic; these short, hardware-specific runs do **not** show that adding more samples makes training faster.
 
 ## 15.3 Interpretation and limitations
 
 **5% is a useful budget candidate in this controlled scenario:** it substantially improved on 1% while requiring fewer labelled examples than 10% or 25%. **25% gave the highest mean incoming and held-out recall** among the four tested values. Which setting to choose depends on the required recall, the cost and delay of obtaining reliable labels, and acceptable false positives. These results do **not** prove that 5% or 25% is an optimal general retraining rule.
 
-The earlier 10% experiments in Sections 4–9 used different selections, evaluation setups and attack scenarios; their reported FPR changes should not be treated as a direct contradiction of this fixed-schedule follow-up. Here all four settings use a schedule selected by the original 5% adaptive run. If the trigger were allowed to change its decisions in response to each newly trained model, the final adaptive results could differ. Testing that end-to-end behavior is a separate experiment.
+The earlier 10% experiments in Sections 4–9 used different selections, evaluation setups and attack scenarios; their reported FPR changes should not be treated as a direct contradiction of this fixed-schedule follow-up. Here all four settings use a schedule selected by the original 5% adaptive run. If the trigger were allowed to change its decisions in response to each newly trained model, the final adaptive results could differ. That end-to-end behavior is tested in Section 16.
 
 Five random partitions of CICIDS2017 are not five independent networks. Attacks used for training and held-out evaluation still come from the same source files and may share sessions, hosts or duplicates. The model has instant, correct attack labels in this offline simulation; no real-time analyst verification or live capture is implemented. Detailed per-seed values, paired differences and execution logs are in `ml/results/sample_size_followup/`. This section uses the terminal means supplied after the completed run; check those CSVs before quoting per-seed ranges or statistical uncertainty in the research paper.
+
+---
+
+# 16. Adaptive Retraining With Different Sample Sizes (September 2026)
+
+## 16.1 Question and design
+
+**Question:** When each model is allowed to choose its own retraining time, how does the labelled sample size affect attack detection, retraining frequency, analyst-label demand, old-attack performance and computational time?
+
+Script: `ml/training/adaptive_sample_size.py`. It replays the six shifted-traffic windows for each of seeds **42–46** with four independent adaptive policies using **1%, 5%, 10% and 25%** of the *current retraining window's known attack rows*. Each policy has its own model, drift reference, signal counter and retraining decisions. The underlying traffic rows, old training and test partitions, drift thresholds, and nested candidate attack samples are paired within each seed. All four policies evaluate after updates on a common held-out subset of each arriving window that is never added to a training set. Retraining uses a full Random Forest refit on old data plus accumulated selected attack examples. The 5% policy's retraining cycles and pre-update recall were checked against the earlier adaptive run for every seed before saving the comparison.
+
+This differs from Section 15: that experiment held the **5% schedule fixed** for every sample size. Here each sample size may cause a **different future trigger decision**, because the updated model's predictions are used in the next window. Consequently, differences in recall and cost reflect the entire adaptive policy, including both the number of labels and any change in retraining time.
+
+## 16.2 Results
+
+Means from the completed five-seed terminal output:
+
+| New attack labels per retrain | Incoming attack recall before update | Retrainings per six windows | Newly labelled attack rows per seed | Old attack recall after refit | Mean old-test false positive rate | Total retraining time per seed |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1% | 89.858% | 3.2 | 80 | 99.848% | 0.059% | 6.180 s |
+| 5% | 92.008% | 1.8 | 240 | 99.832% | 0.058% | 3.467 s |
+| 10% | 92.120% | 1.8 | 500 | 99.835% | 0.062% | 3.583 s |
+| 25% | 92.591% | 2.0 | 1,500 | 99.835% | 0.060% | 4.151 s |
+
+Relative to 5%, the 1% policy achieved **2.150 percentage points lower** mean incoming recall and needed **1.4 more retrainings** per six windows on average. Its lower per-refit label share therefore did **not** save training time in this adaptive run. The 10% policy achieved **0.112 points higher** mean recall with more than twice as many new labels overall. The 25% policy achieved **0.583 points higher** mean recall with **6.25 times** as many new labels and slightly more retrainings. Old-attack recall stayed close to **99.83–99.85%** and old-test FPR near **0.06%** across all four settings. These are seed means, and small differences should not be treated as a general performance guarantee.
+
+The change in trigger timing is visible in the saved terminal output:
+
+| Seed | 1% retrain cycles | 5% retrain cycles | 10% retrain cycles | 25% retrain cycles |
+| ---: | --- | --- | --- | --- |
+| 42 | 2, 3, 5, 6 | 2, 6 | 2 | 2, 6 |
+| 43 | 2, 3, 5 | 2, 6 | 2, 6 | 2, 6 |
+| 44 | 2, 3, 5 | 2, 6 | 2, 6 | 2, 6 |
+| 45 | 2, 3, 5 | 2, 5 | 2, 6 | 2, 6 |
+| 46 | 2, 3, 5 | 2 | 2, 6 | 2, 6 |
+
+## 16.3 Interpretation and limits
+
+**5% remains a practical candidate for this offline scenario:** it substantially improves on 1%, uses fewer labels than 10% or 25%, and needed fewer refits than 1%. The 25% policy had the highest mean incoming recall among those tested. These findings give a measurable **detection-versus-label-cost trade-off**, rather than an established optimal percentage. Timing in seconds depends on this Mac and on how many refits occurred.
+
+The Section 15 fixed-schedule and Section 16 freely adaptive runs answer different questions: Section 15 isolates sample size at the same update times; Section 16 also measures how sample size changes update timing. The 5% replay matches the previous adaptive experiment, but the other percentages do not all retrain on the same windows. Accordingly, after-update metrics sampled only on retraining cycles should be interpreted alongside the complete per-cycle files.
+
+These are repeated random partitions and controlled mixtures of **CICIDS2017**, not five independent networks or a verified temporal stream. Source-row separation does not rule out shared sessions, duplicate flows or dataset artifacts. Correct attack labels are made immediately available for retraining in the simulation; no analyst-labelling delay, live packet capture, novel-attack guarantee or full SOC workflow has been demonstrated. The next research checks are more independent or chronological traffic and the practical label-collection process. Raw per-seed output and detailed notes are in `ml/results/adaptive_sample_size/`; the result table above is based on the completed terminal summary.
