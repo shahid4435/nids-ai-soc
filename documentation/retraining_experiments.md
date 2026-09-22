@@ -636,4 +636,36 @@ The old-test partition contains a measurable exact-match overlap with old traini
 
 Distinct source-row indices were **not enough to prevent exact feature overlap** in the old train/test evaluation. The previous old-attack recall should therefore be accompanied by this caveat; it should not be presented as independent-network generalization. The introduced-attack results are not explained by **exact** matches against the old training sample, but the audit cannot rule out shared capture characteristics or similar flows. It also does not change or recompute the earlier adaptive recall measurements.
 
-A focused next test could keep exact-duplicate feature groups together during train/test splitting and compare results, followed by evaluation on genuinely independent or time-ordered traffic where possible. In the adaptive setting, check whether the **specific labelled attack rows used at each retrain** have exact matches in later evaluation rows. Verify feature generation and labelling before claiming live performance. Detailed per-seed counts and notes are saved locally in `ml/results/duplicate_leakage_audit/` and are not committed to GitHub with the dataset.
+Section 18 compares an exact-feature grouped holdout with the original row split. Evaluation on genuinely independent or time-ordered traffic remains necessary. In the adaptive setting, check whether the **specific labelled attack rows used at each retrain** have exact matches in later evaluation rows. Verify feature generation and labelling before claiming live performance. Detailed per-seed counts and notes are saved locally in `ml/results/duplicate_leakage_audit/` and are not committed to GitHub with the dataset.
+
+---
+
+# 18. Exact-Feature Grouped Holdout (September 2026)
+
+## 18.1 Question and method
+
+**Question:** Do the earlier baseline conclusions change substantially if *identical 78-feature flow rows* are kept on one side of the old training/test partition?
+
+Script: `ml/training/group_split_check.py`. For each seed **42–46**, it takes the **same 120,000 selected old traffic rows** used by the previous 100,000-row training and 20,000-row test experiment. It compares (a) that original row split and (b) a new split which groups identical feature fingerprints together before assigning approximately one-sixth of *groups* to the test side. Separate Random Forest models are trained and evaluated on each partition. Both initial models are also evaluated on the **same 15,500 introduced DDoS/PortScan attack rows before retraining**. The grouped policy was checked to have zero exact-feature matches between its old training and old test partitions.
+
+Group-based allocation works on **unique fingerprints**, not a guaranteed number of rows or attack types. Therefore, the two training and test sets differ slightly in size and class mix; this is a sensitivity check, **not** an isolated causal measurement of duplicate removal. The experiment does not rerun the full adaptive retraining policy with grouped historical data.
+
+## 18.2 Five-seed results
+
+| Measurement | Original row split | Grouped exact-feature split |
+| --- | ---: | ---: |
+| Old training rows, mean | 100,000 | 99,841.6 |
+| Old test rows, mean | 20,000 | 20,158.4 |
+| Attacks among old test rows, mean | 20.597% | 21.672% |
+| Old-test feature rows matching old training | **6.834%** | **0.000%** |
+| Old-attack recall, mean | **99.854%** | **99.818%** |
+| Old-test false positive rate, mean | 0.057% | 0.061% |
+| Introduced attack recall before any retraining, mean | **28.298%** | **28.310%** |
+
+The grouped-minus-original *paired* old-attack recall difference ranged from **−0.149 to +0.121 percentage points** across seeds. The corresponding introduced-attack recall difference ranged from **−0.013 to +0.058 points**. The grouped split successfully removed exact feature overlap, while baseline detection results remained similar in these runs. However, its test attack proportion was roughly **1.075 points higher**, so a small difference in the scores cannot be assigned solely to duplicate removal.
+
+## 18.3 Interpretation and next validation
+
+Exact duplicates in the original old train/test split are a genuine evaluation caveat, but this controlled comparison does **not** show a large change in the reported old-attack or initial introduced-attack recall once those exact overlaps are prevented. It does **not** rule out near-identical flows, shared network sessions, day-specific artefacts or other forms of leakage. The introduced-attack baseline remains low (about **28.3%**), which is consistent with the earlier motivation to study retraining. The high old-attack recall is still an *internal dataset result*, not an independent-network estimate.
+
+Further validation should use a different capture environment or a genuinely time-ordered split where feasible. A narrower adaptive check can also test whether any selected labelled attack row has an exact counterpart in a later evaluation window. The per-seed comparison, paired differences and notes are saved locally under `ml/results/group_split_check/`. Only this summary, based on the completed terminal output, is recorded in the project document; the raw CICIDS2017 data and generated CSVs remain out of GitHub.
