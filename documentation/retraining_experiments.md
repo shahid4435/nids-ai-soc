@@ -607,3 +607,33 @@ The change in trigger timing is visible in the saved terminal output:
 The Section 15 fixed-schedule and Section 16 freely adaptive runs answer different questions: Section 15 isolates sample size at the same update times; Section 16 also measures how sample size changes update timing. The 5% replay matches the previous adaptive experiment, but the other percentages do not all retrain on the same windows. Accordingly, after-update metrics sampled only on retraining cycles should be interpreted alongside the complete per-cycle files.
 
 These are repeated random partitions and controlled mixtures of **CICIDS2017**, not five independent networks or a verified temporal stream. Source-row separation does not rule out shared sessions, duplicate flows or dataset artifacts. Correct attack labels are made immediately available for retraining in the simulation; no analyst-labelling delay, live packet capture, novel-attack guarantee or full SOC workflow has been demonstrated. The next research checks are more independent or chronological traffic and the practical label-collection process. Raw per-seed output and detailed notes are in `ml/results/adaptive_sample_size/`; the result table above is based on the completed terminal summary.
+
+---
+
+# 17. Exact-Duplicate Leakage Audit (September 2026)
+
+## 17.1 Question and method
+
+**Question:** Although training, test and simulated traffic windows use distinct source-row indices, can identical *feature values* appear in more than one partition and affect our conclusions?
+
+Script: `ml/training/duplicate_leakage_audit.py`. It reconstructs the same old training set, old test set and six shifted DDoS/PortScan windows for seeds **42–46**. Each row's **78 numeric input features** (excluding its label) are fingerprinted. An old test or arriving attack row is counted as an exact match if its fingerprint is present among old training rows. The script also counts identical introduced attack fingerprints within and across stream windows. For the old-test comparison, a baseline Random Forest is fitted on old training rows and its attack recall is reported separately on matching and nonmatching old-test attacks. A 64-bit fingerprint has a small collision possibility. This audit checks *exact matches only*; it cannot detect near-duplicates, shared hosts or sessions.
+
+## 17.2 Five-seed results
+
+| Measure | Mean across seeds | Range across seeds |
+| --- | ---: | ---: |
+| Old-test rows exactly matching old training features | **6.834%** | 6.590–7.135% |
+| Old-test attack rows exactly matching old training features | 917.2 rows | 879–969 |
+| Old-attack recall on matching rows | 99.977% | 99.886–100.000% |
+| Old-attack recall on **nonmatching** rows | **99.819%** | 99.718–99.873% |
+| Introduced attack rows exactly matching old training features | **0.000%** | 0.000–0.000% |
+| Identical introduced attack rows within the six-window stream | 415.2 of 15,500 (approximately 2.68%) | 391–451 rows |
+| Introduced attack rows repeating an earlier stream window | 326.6 of 15,500 (approximately 2.11%) | 299–365 rows |
+
+The old-test partition contains a measurable exact-match overlap with old training traffic. The very high old-attack recall persists on **nonmatching** old-test rows, although that test remains within the same overall CICIDS2017 capture environment. Introduced DDoS/PortScan attacks did not have exact feature matches in the old training set in these five runs. The attack stream itself contains some repeated feature rows across cycles. Those repeats may matter when interpreting later detection after new attack examples have been sampled for retraining; this audit does **not** calculate how many held-out rows exactly match the selected new training examples.
+
+## 17.3 Consequences and next checks
+
+Distinct source-row indices were **not enough to prevent exact feature overlap** in the old train/test evaluation. The previous old-attack recall should therefore be accompanied by this caveat; it should not be presented as independent-network generalization. The introduced-attack results are not explained by **exact** matches against the old training sample, but the audit cannot rule out shared capture characteristics or similar flows. It also does not change or recompute the earlier adaptive recall measurements.
+
+A focused next test could keep exact-duplicate feature groups together during train/test splitting and compare results, followed by evaluation on genuinely independent or time-ordered traffic where possible. In the adaptive setting, check whether the **specific labelled attack rows used at each retrain** have exact matches in later evaluation rows. Verify feature generation and labelling before claiming live performance. Detailed per-seed counts and notes are saved locally in `ml/results/duplicate_leakage_audit/` and are not committed to GitHub with the dataset.
