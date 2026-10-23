@@ -1,0 +1,26 @@
+[
+  {
+    "fixture": "capture8_excerpt.log",
+    "fixture_sha256": "64c1cac9445fe68c845e3fcd0dc7477e37facc86799891b394868230e191d155",
+    "original_source_path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-8-1/conn.log.labeled",
+    "original_source_sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+    "source_record_line_numbers": [
+      9,
+      122,
+      10411
+    ],
+    "kind": "verbatim representative source records; not a training dataset"
+  },
+  {
+    "fixture": "capture20_excerpt.log",
+    "fixture_sha256": "e6f5f5b92b91a6b83cc7a44ded5722d613ed93186f903c73917f77a8fd405b69",
+    "original_source_path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-20-1/conn.log.labeled",
+    "original_source_sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711",
+    "source_record_line_numbers": [
+      9,
+      62,
+      3217
+    ],
+    "kind": "verbatim representative source records; not a training dataset"
+  }
+]

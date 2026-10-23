@@ -1,0 +1,757 @@
+{
+  "coverage": {
+    "basis": "Proposed v2 engineering safeguards, not paper-derived sample size or statistical guarantees; failures block rather than silently relaxing floors",
+    "cohort_labels": {
+      "critical_benign": "R and authoritative original Benign",
+      "critical_malicious": "R and authoritative original Malicious and publisher-documented C&C/equivalent detailed annotation"
+    },
+    "per_role": {
+      "final_test": {
+        "auditor_only_before_scoring": true,
+        "benign_min": 200,
+        "critical_benign_min": 100,
+        "critical_cnc_min": 100,
+        "malicious_min": 200,
+        "supported_coarse_vectors_per_critical_cohort_min": 5
+      },
+      "training": {
+        "benign_min": 400,
+        "critical_benign_min": 200,
+        "critical_benign_origins_min": 2,
+        "critical_cnc_min": 200,
+        "critical_cnc_origins_min": 2,
+        "critical_rows_per_qualifying_origin_min": 100,
+        "malicious_min": 400,
+        "supported_coarse_vectors_per_critical_cohort_min": 10,
+        "supported_coarse_vectors_per_critical_origin_min": 5
+      },
+      "validation": {
+        "benign_min": 200,
+        "critical_benign_min": 100,
+        "critical_cnc_min": 100,
+        "malicious_min": 200,
+        "supported_coarse_vectors_per_critical_cohort_min": 5
+      }
+    },
+    "region_R": "protocol == 6 and duration_seconds > 0 and fwd_packets > 0 and bwd_packets > 0 and (fwd_payload_bytes + bwd_payload_bytes) > 0",
+    "support_rows_per_counted_vector_min": 10,
+    "training_control_match": {
+      "axes": [
+        "duration_seconds",
+        "fwd_packets+bwd_packets",
+        "fwd_payload_bytes+bwd_payload_bytes"
+      ],
+      "benign_rows_per_cell_min": 10,
+      "cnc_rows_per_cell_min": 10,
+      "duplicate_cutpoints": "collapse without jitter; fail if minimum supported cells impossible",
+      "holdout_row_matching": false,
+      "joint_cells_min": 3,
+      "quantiles": [
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "reference_population": "pooled R training rows, labels ignored for cutpoints",
+      "used_as_predictors": false
+    },
+    "vector_definition": "Exact native ordered values with duration omitted; no rounding, zero imputation or label voting"
+  },
+  "current_v1": {
+    "final_attack_recall": {
+      "denominator": 1615,
+      "numerator": 218,
+      "value": 0.13498452012383902
+    },
+    "final_benign_fpr": {
+      "denominator": 869,
+      "numerator": 33,
+      "value": 0.0379746835443038
+    },
+    "model_sha256": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3",
+    "model_unchanged": true,
+    "model_version": "iot23-native-rf-integration-v1",
+    "new_predictions": 0,
+    "test_is_diagnostic_only": true
+  },
+  "evidence": {
+    "E1": {
+      "finding": "Narrow training and full-source Malicious support",
+      "full_capture9_main_malicious_rows": 6355214,
+      "full_capture9_malicious_rows": 6355282,
+      "full_main_percent": 99.9989300238762,
+      "json_pointers": [
+        "/model_structure/training_malicious_vectors",
+        "/selection_forensics/aggregate_inference"
+      ],
+      "kind": "confirmed",
+      "training_malicious_exact_vectors": 2,
+      "training_malicious_rows": 83458
+    },
+    "E2": {
+      "finding": "C&C and overlapping transport/payload region absent from training positives",
+      "json_pointers": [
+        "/final_test_saved_behavior",
+        "/conditional_feature_regions"
+      ],
+      "kind": "confirmed",
+      "test_cnc_misses": 1397,
+      "test_cnc_rows": 1399,
+      "test_cnc_unique_vectors": 1368,
+      "test_missed_bidirectional_payload_rows": 1395,
+      "training_region_benign": 1198,
+      "training_region_malicious": 0
+    },
+    "E3": {
+      "finding": "Opposing labels on identical input",
+      "json_pointers": [
+        "/final_test_saved_behavior/mixed_label_vectors"
+      ],
+      "kind": "confirmed",
+      "same_vector_false_positives": 33,
+      "same_vector_true_positives": 216
+    },
+    "E4": {
+      "capture3_strong_checksum_flagged": 11,
+      "capture3_strong_coverage_percent": 4.925020297053345,
+      "finding": "Validation behavioral and linkage-selection bias",
+      "json_pointers": [
+        "/validation_saved_behavior",
+        "/extractor_audit"
+      ],
+      "kind": "confirmed",
+      "validation_cnc_misses": 3,
+      "validation_cnc_rows": 3
+    },
+    "E5": {
+      "extractor_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+      "finding": "Same native semantics; no demonstrated copied-origin cause; shared laboratory and incomplete semantic replay checks remain",
+      "json_pointers": [
+        "/native_extraction_manifests",
+        "/cached_full_source_overlap"
+      ],
+      "kind": "confirmed_with_limits"
+    },
+    "E6": {
+      "capture34_strong_coverage_percent": 37.86008230452675,
+      "finding": "Capture34 already evaluated/diagnosed; no fresh holdout claim survives diagnostic-informed changes",
+      "json_pointers": [
+        "/diagnosis/test_set_discipline"
+      ],
+      "kind": "confirmed"
+    }
+  },
+  "feature_plan": {
+    "adequate_measured_primitives": [
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_ip_bytes",
+      "bwd_ip_bytes",
+      "fwd_payload_bytes",
+      "bwd_payload_bytes"
+    ],
+    "baseline": {
+      "extractor_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+      "extractor_version": "native-integration-flows-v1",
+      "numeric_contract": "Real finite nonnegative values within float32 range; integer counters and0..255masks; no coercion/reordering/fill",
+      "order": [
+        "duration_seconds",
+        "fwd_packets",
+        "bwd_packets",
+        "fwd_ip_bytes",
+        "bwd_ip_bytes",
+        "fwd_payload_bytes",
+        "bwd_payload_bytes",
+        "fwd_tcp_flag_or",
+        "bwd_tcp_flag_or"
+      ],
+      "schema_version": "native-packet-features-v1",
+      "scope": "native extractor supported unfragmented IPv4 TCP/UDP; unsupported packets excluded by frozen contract",
+      "segmentation": {
+        "active_ns": 90000000000,
+        "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+        "direction": "first_observed",
+        "idle_ns": 240000000000
+      },
+      "semantics": {
+        "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "bwd_packets": "packets; reverse orientation",
+        "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+        "duration_seconds": "seconds; last minus first recorded packet epoch",
+        "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "fwd_packets": "packets; first-observed orientation",
+        "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+      },
+      "unchanged_extractor_can_support_baseline": true
+    },
+    "candidate_additions": {
+      "accepted": [],
+      "candidates": [
+        {
+          "bounds": "0 <= payload_packets <= corresponding packet count",
+          "formula": "Number of accepted original packets in fwd first-observed direction with decoded transport payload length > 0",
+          "name": "fwd_payload_packets",
+          "type": "integer",
+          "unit": "packets"
+        },
+        {
+          "bounds": "0 <= payload_packets <= corresponding packet count",
+          "formula": "Number of accepted original packets in bwd first-observed direction with decoded transport payload length > 0",
+          "name": "bwd_payload_packets",
+          "type": "integer",
+          "unit": "packets"
+        }
+      ],
+      "cannot_fix": "Known opposing one-packet flag-2 vector has zero payload counts on both labels",
+      "condition": "Only training-origin packet witnesses showing baseline aggregate totals hide a relevant payload-packet distribution distinction; no unsupported accuracy claim",
+      "implementation_available": false,
+      "maximum_fields": 2,
+      "required_evidence": [
+        "packet/label witnesses and why totals lose information",
+        "formula/types/units/zero/bounds",
+        "packet-oracle cases: singleton, no payload, options, retransmission, UDP, direction",
+        "two byte-identical extractions",
+        "baseline values and membership unchanged",
+        "quality/exclusion impact",
+        "strict contract tests and offline/inference parity",
+        "separate extractor/schema/derived versions; full new linkage if segmentation changes"
+      ]
+    },
+    "derived_ratios": "No new information for equal baseline inputs; not accepted as an automatic collision fix",
+    "metadata_excluded_from_predictors": [
+      "protocol",
+      "IPs",
+      "ports",
+      "capture/row/flow/official IDs",
+      "absolute epochs",
+      "labels",
+      "publisher details",
+      "provenance"
+    ],
+    "source_semantics_to_revalidate": [
+      "duration and first-observed direction",
+      "TCP flag-OR, not order or session state",
+      "IPv4/TCP headers/options, UDP payload length",
+      "timestamps, retransmission policy, exclusions and timeout bounds"
+    ],
+    "status": "UNMODIFIED_NATIVE_BASELINE_PREFERRED; no new field accepted"
+  },
+  "gate": {
+    "combiner": "All MUST evidence PASS; missing/unknown/FAIL => BLOCKED. Separate explicit training authorization also required.",
+    "implemented": false,
+    "items": [
+      {
+        "check": "Source authorization, independently established label authority and original integrity pinned",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G01",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Unique verified packet/annotation linkage and complete lineage with rejection accounting",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G02",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Origin graph disjoint and minimum capture groups; Capture34 diagnostic-only",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G03",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Selected class/cohort/origin/vector floors and matched Benign controls pass",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G04",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Source quality and class-dependent linkage selection reviewed; no invalidating uncertainty",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G05",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Smallest feature contract locked; semantic tests, deterministic extraction and strict inference parity pass",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G06",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Origin/replay audits pass; retained development collisions quantified with feature/scope disposition",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G07",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Complete accounting, budget, exact split manifests/counts/pins and byte-identical regeneration",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G08",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Fresh final identity/exposure manifest and auditor-only mechanical checks sealed",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G09",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Intended-use performance targets and complete RF/runtime/prediction/evaluation policy locked before fit",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G10",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Separate v2 namespace, preservation and relevant regressions verified",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G11",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      },
+      {
+        "check": "Subsequent explicit training authorization after all G01-G11 PASS",
+        "evidence_file": null,
+        "exposure_notes": null,
+        "id": "G12",
+        "level": "MUST",
+        "observed_value": null,
+        "reviewer": null,
+        "status": "NOT_EVALUATED"
+      }
+    ]
+  },
+  "gate_status": "BLOCKED",
+  "labels": {
+    "binary_encoding": {
+      "Benign": 0,
+      "Malicious": 1
+    },
+    "forbidden_sources": [
+      "filenames",
+      "ports",
+      "IP addresses",
+      "malware descriptions",
+      "rules",
+      "model predictions",
+      "absence of alerts"
+    ],
+    "original_values_preserved": true,
+    "other_publisher_vocabularies": "Only documented source-specific mappings; preserve original values",
+    "unknown_ambiguous_conflicting": "Excluded with explicit reasons, never default Benign"
+  },
+  "later_training_policy": {
+    "classifier": "RandomForestClassifier",
+    "decision": "model.predict; ordered0/1 classes; ties Benign",
+    "fixed_parameters": {
+      "class_weight": "balanced",
+      "n_estimators": 100,
+      "n_jobs": -1,
+      "random_state": 42
+    },
+    "other_parameters": "Pin installed defaults and runtime before fit",
+    "performance_targets": null,
+    "required_metrics": [
+      "full per-capture/per-class confusion, precision, recall, F1, FPR and denominators",
+      "publisher C&C recall and Benign-control FPR",
+      "exact train-seen/unseen strata after final evaluation",
+      "retained/native coverage, label-dependent selection and uncalibrated score distribution",
+      "undefined denominators as null; no IID multi-site inference"
+    ],
+    "scores_calibrated": false,
+    "targets_status": "BLOCKING: intended-use targets to freeze from development before fit, never from H",
+    "threshold_tuning": false
+  },
+  "leakage": {
+    "critical_collision_disposition_required": true,
+    "cross_role_origin_overlap_allowed": 0,
+    "development_collision_bound": "sum(min(B_g,M_g))/N over exact vectors; descriptive lower bound on deterministic error for that population, not a future accuracy forecast",
+    "distinct_origin_equal_vectors": "retain rows and opposing original labels; report exact/coarse multiplicities and uncertainty",
+    "duplicate_identity_allowed": 0,
+    "label_or_origin_uncertainty": "BLOCKED",
+    "shared_lab_limitations_required": true,
+    "unexplained_origin_overlap_allowed": 0
+  },
+  "namespaces": {
+    "created": false,
+    "dataset_reserved": "iot23-native-rf-dataset-v2",
+    "model_reserved": "iot23-native-rf-integration-v2"
+  },
+  "next_action": "Metadata-first candidate screening and small original-PCAP/annotation sample validation against G01-G05; identify T1/T2/V and reserve fresh H. No training/download/feature revision or split materialization in this planning task.",
+  "operational_pcap_status": "pcap_unvalidated",
+  "plan_version": "peelsight-integration-rf-v2-data-feature-plan-v1",
+  "requirements": [
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "gate": "G01",
+      "id": "D01",
+      "level": "MUST",
+      "requirement": "Independent publisher primary/detailed label authority and original authorized captures; no heuristic labels"
+    },
+    {
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "gate": "G02",
+      "id": "D02",
+      "level": "MUST",
+      "requirement": "One-to-one packet-backed annotation linkage and complete immutable row/capture provenance; rejected associations counted"
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "gate": "G04",
+      "id": "D03",
+      "level": "MUST",
+      "requirement": "Two independent training C&C origins and Benign origins; role/cohort supported-vector floors"
+    },
+    {
+      "evidence_ids": [
+        "E2",
+        "E3"
+      ],
+      "gate": "G04",
+      "id": "D04",
+      "level": "MUST",
+      "requirement": "Training-only matched bidirectional Benign controls and capture contributions"
+    },
+    {
+      "evidence_ids": [
+        "E4",
+        "E6"
+      ],
+      "gate": "G03",
+      "id": "D05",
+      "level": "MUST",
+      "requirement": "New origin-separated validation/final roles; Capture34 diagnostic-only; no frozen role reassignment"
+    },
+    {
+      "evidence_ids": [
+        "E3",
+        "E5"
+      ],
+      "gate": "G06",
+      "id": "D06",
+      "level": "MUST",
+      "requirement": "Pin smallest justified contract, raw numeric/unit semantics and deterministic packet/inference parity"
+    },
+    {
+      "evidence_ids": [
+        "E3",
+        "E5"
+      ],
+      "gate": "G07",
+      "id": "D07",
+      "level": "MUST",
+      "requirement": "Retain distinct-origin equal predictors and labels; resolve origin/label uncertainty; reviewed feature-adequacy disposition"
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E4"
+      ],
+      "gate": "G08",
+      "id": "D08",
+      "level": "MUST",
+      "requirement": "Account for all eligible/selected/excluded rows and byte-identical versioned manifests; fit budget at most100000"
+    },
+    {
+      "evidence_ids": [
+        "E4",
+        "E5"
+      ],
+      "gate": "G05",
+      "id": "D09",
+      "level": "MUST",
+      "requirement": "Source quality, clock/checksum/truncation/fragment exclusions and class-dependent linkage coverage disclosed"
+    },
+    {
+      "evidence_ids": [
+        "E6"
+      ],
+      "gate": "G09",
+      "id": "D10",
+      "level": "MUST",
+      "requirement": "New final identity/exposure record sealed; auditor mechanical checks cannot feed feature/model decisions"
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E6"
+      ],
+      "gate": "G10",
+      "id": "D11",
+      "level": "MUST",
+      "requirement": "Intended-use targets and RF/runtime/evaluation policy frozen before training; no threshold/seed/hyperparameter sweeps"
+    },
+    {
+      "evidence_ids": [
+        "E5",
+        "E6"
+      ],
+      "gate": "G12",
+      "id": "D12",
+      "level": "MUST",
+      "requirement": "New namespace, preserved historical/v1/SOC artifacts, regression checks and separate explicit training authorization"
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "gate": "G04",
+      "id": "D13",
+      "level": "SHOULD",
+      "requirement": "Mixed-class captures, multiple Benign workloads and separate C&C collection episodes; different device/environment and chronological H"
+    },
+    {
+      "evidence_ids": [
+        "E1",
+        "E4"
+      ],
+      "gate": "G04",
+      "id": "D14",
+      "level": "SHOULD",
+      "requirement": "At least10000 accepted rows overall, additional publisher attack categories and independent validation/final groups when practical"
+    },
+    {
+      "evidence_ids": [
+        "E5"
+      ],
+      "gate": "G06",
+      "id": "D15",
+      "level": "OPTIONAL",
+      "requirement": "Additional sites, IPv6 or other protocols only under later separately validated scope; no new algorithm"
+    }
+  ],
+  "reuse": {
+    "available": [
+      "native extractor and strict FeatureBatch patterns",
+      "lossless annotation adapter and bounded packet-grounded linkage",
+      "hash/frozen-subset utilities and exact/coarse collision semantics",
+      "metric/diagnostic helpers and SOC regressions"
+    ],
+    "needed_later": [
+      "v2 source/policy/row manifest preparation adapter",
+      "declarative gate execution and evidence report",
+      "new contract implementation only if accepted packet-level feature change"
+    ],
+    "v1_entrypoints_not_retargetable": [
+      "ml/preprocessing/materialize_iot23_partitions.py",
+      "ml/training/train_integration_rf.py",
+      "ml/inference/integration.py"
+    ]
+  },
+  "schema_version": "nids-integration-v2-data-feature-plan-v1",
+  "source_pins": {
+    "data/external/iot23/subsets/iot23-capture3-strong-v1/manifest.json": {
+      "bytes": 13821,
+      "sha256": "a3b151da71e3bf2aee1a481674cb56f362ede8027520b30512b36552122040cd"
+    },
+    "data/external/iot23/subsets/iot23-capture34-strong-v1/manifest.json": {
+      "bytes": 4902,
+      "sha256": "b3a3f60df634152fb814061b6d33eed99b302fddb91a98a00685c013c6b0f181"
+    },
+    "data/external/iot23/subsets/iot23-capture9-strong-v1/manifest.json": {
+      "bytes": 18776,
+      "sha256": "dd418ec98ebb5f9eca6c823b17f6ea24d7d03fae99db7b0240cfcb3b100f207b"
+    },
+    "documentation/integration_model/dataset_requirements.md": {
+      "bytes": 16599,
+      "sha256": "f07f68364c2f93f1a9660f1959595b5352c986d6fd781d88a05f1218852a235c"
+    },
+    "documentation/integration_model/integration_rf_generalization_diagnosis.json": {
+      "bytes": 187520,
+      "sha256": "c2bf09f81c7348814f4986b161ed7fb9a3d43b1b4c6b080e9c02d028aec9b8ca"
+    },
+    "documentation/integration_model/integration_rf_generalization_diagnosis.md": {
+      "bytes": 20213,
+      "sha256": "e0615177b3ae9273ef8fc553955d7b9c2ea5e815e6bf484e91588460910d00e6"
+    },
+    "documentation/integration_model/iot23_capture20_capture8_validation.md": {
+      "bytes": 14561,
+      "sha256": "2a9563709d574e7cd9ebcfd12024a76d89b5b15c1827cfcbe7bc85dc31eb88d9"
+    },
+    "documentation/integration_model/iot23_capture3_validation.md": {
+      "bytes": 12135,
+      "sha256": "7409124ec45f545b3e93891ea4169f902b9b28f4fe61e833c71286d17519c2b2"
+    },
+    "documentation/integration_model/iot23_capture9_validation.md": {
+      "bytes": 16067,
+      "sha256": "369f542272ac30bd09e48fd116e3cb8163f88672d57a0a1ac8f12f44a7bb5a5d"
+    },
+    "documentation/integration_model/iot23_partition_materialization.md": {
+      "bytes": 13389,
+      "sha256": "21246fded0ac0062877ff2420fe23d37a76e030ba3d6443c30556b3ecb50da77"
+    },
+    "documentation/integration_model/train_validation_test_strategy.json": {
+      "bytes": 34768,
+      "sha256": "48800845602de45462591b59edbaa07deaa013afc73da56c6e691db76350411a"
+    },
+    "documentation/integration_model/train_validation_test_strategy.md": {
+      "bytes": 24568,
+      "sha256": "8f379eb061f563ceaca9ef3eb2a87614e7a637bdcc9a6098edfe4ec6c7c5ca2c"
+    },
+    "ml/inference/integration.py": {
+      "bytes": 8651,
+      "sha256": "1d2beedb386a29f9d34c24fa4cceb601a7d13089c17f4096f2e9ff77b7365134"
+    },
+    "ml/models/iot23-native-rf-integration-v1/contract.json": {
+      "bytes": 2438,
+      "sha256": "0fb0bbb68591e9ec9624513febb934cb71fcdd2c5faabdab3b5193bc0ebe774e"
+    },
+    "ml/models/iot23-native-rf-integration-v1/manifest.json": {
+      "bytes": 13145,
+      "sha256": "76d6c6c1fa17ba7474712c6b449333bb95e781d6f6ae71635282c7b32dcf576a"
+    },
+    "ml/models/iot23-native-rf-integration-v1/model.joblib": {
+      "bytes": 52115,
+      "sha256": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3"
+    },
+    "ml/preprocessing/compare_iot23_validated_groups.py": {
+      "bytes": 20712,
+      "sha256": "6153ecea64e66c52c4963e5dbcca8c8036db523d2c3e643c47c67191c75cb93d"
+    },
+    "ml/preprocessing/deterministic_flows.py": {
+      "bytes": 11465,
+      "sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579"
+    },
+    "ml/preprocessing/iot23_annotations.py": {
+      "bytes": 17579,
+      "sha256": "b6a188d232c43161b567636379d783fbb6c6a626fb98ff66e65b597ce9259968"
+    },
+    "ml/preprocessing/materialize_iot23_partitions.py": {
+      "bytes": 28921,
+      "sha256": "264f6c724af597b8711d7d6303bf62093841ef2d4128c1b1b8acbf6d0ee18f43"
+    },
+    "ml/preprocessing/validate_iot23_disk.py": {
+      "bytes": 21840,
+      "sha256": "6afeab9bd4e2d49bd0226d499810f22de4f6697fd514072cffa92c42d820cbbf"
+    },
+    "ml/training/diagnose_integration_rf.py": {
+      "bytes": 14643,
+      "sha256": "9e3a9dd29dc8b95a477b3b98c8bc31e1fa80edf8bdca09f165de40bbe9845272"
+    },
+    "ml/training/train_integration_rf.py": {
+      "bytes": 23032,
+      "sha256": "d3b28b82153968b2e6a08b1c5c14ab9ff9cf86435b4744064ff0a3389098c89a"
+    }
+  },
+  "split": {
+    "additional_benign_origins_allowed": true,
+    "assignments": {
+      "H": null,
+      "T1": null,
+      "T2": null,
+      "V": null
+    },
+    "capture34": "DIAGNOSTIC_ONLY; excluded from all v2 fitting, validation, gate floor counts and final roles",
+    "capture8_and_20": "Zero strong Malicious links; cannot meet C&C coverage",
+    "capture9_and_3": "Historical/development reference only in minimum plan; frozen assignments unchanged",
+    "final_failed_check": "STOP; no result-driven replacement or retuning. Report detailed feature/seen-unseen audits only after final evaluation",
+    "final_sealing": "Reserve by origin/publication metadata before model development; expose only auditor pass/fail and declared counts/quality. Defer ingestion if separation impossible; record exposure. No access-control mechanism claimed implemented.",
+    "group_rule": "Connected original collection/attack episodes, copies/reexports, packet/session overlap and known replays remain in one role; filenames/hashes alone do not establish independence",
+    "minimum_origin_components": 4,
+    "role_influence": {
+      "final_test": "Auditor-only mechanical provenance/coverage/leakage checks before locked model; one final evaluation; no feature/model/threshold decisions",
+      "training": "Feature/data/control review and later fit only",
+      "validation": "Bounded acceptance checks after feature lock; no fits or search without protocol amendment"
+    },
+    "sampling": {
+      "fit_row_budget": 100000,
+      "holdouts": "All eligible accepted rows; no matching/capping/balancing/collision filtering",
+      "over_budget": "STOP; explicit versioned deterministic selection amendment before fit, then recheck selected coverage floors",
+      "oversampling": false,
+      "training": "All eligible accepted rows from declared core groups if union<=100000"
+    },
+    "slots": {
+      "final_test": [
+        "H"
+      ],
+      "training": [
+        "T1",
+        "T2"
+      ],
+      "validation": [
+        "V"
+      ]
+    },
+    "status": "UNASSIGNED"
+  },
+  "status": "PLAN_ONLY",
+  "training_authorized": false,
+  "training_ready": false,
+  "v1_disposition": "WITHHOLD_FROM_OPERATIONAL_INFERENCE",
+  "validation": {
+    "existing_focused_tests_passed": 143,
+    "git_diff_check": "passed",
+    "inline_consistency_checks": 115,
+    "new_file_whitespace_checks": "passed",
+    "new_test_framework_created": false,
+    "preservation": {
+      "changed_preexisting_files": [],
+      "frozen_data_modified": false,
+      "frozen_source_partition_checkpoint_stat_comparisons": 14,
+      "historical_ml_modified": false,
+      "operational_soc_modified": false,
+      "preexisting_files_checked": 799,
+      "project_model_trained": false,
+      "sha256_comparisons": 785
+    },
+    "production_gate_implemented": false,
+    "suites": {
+      "diagnostic": 9,
+      "inference_audit": 72,
+      "native_group_partition": 62
+    }
+  }
+}

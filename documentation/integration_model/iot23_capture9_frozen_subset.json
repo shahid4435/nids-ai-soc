@@ -1,0 +1,599 @@
+{
+  "checks": {
+    "git_diff_check": "passed",
+    "new_and_updated_file_whitespace": "passed",
+    "no_split": true,
+    "no_training": true
+  },
+  "independent_generation": "two full streaming release builds; byte comparison of both complete outputs",
+  "independent_generation_comparison": [
+    {
+      "byte_identical": true,
+      "bytes": 18776,
+      "path": "manifest.json",
+      "sha256": "dd418ec98ebb5f9eca6c823b17f6ea24d7d03fae99db7b0240cfcb3b100f207b"
+    },
+    {
+      "byte_identical": true,
+      "bytes": 2989714576,
+      "path": "records.jsonl.gz",
+      "sha256": "868200a39e30b05b1bd34d38d34438ad8bf37475c632f2031124f14c0461e01d"
+    }
+  ],
+  "limitations": [
+    "Strong selected subset; unresolved connections excluded",
+    "Extreme class imbalance and repeated scanning patterns; rows are not independent attack instances",
+    "One capture group; no split accepted; third attack-bearing group still required",
+    "Shared laboratory dependencies and cross-label feature collisions remain",
+    "Authenticated official acquisition fingerprints are not independently published checksums",
+    "Deterministic compression is pinned to the recorded Python/zlib runtime"
+  ],
+  "manifest": {
+    "acquisition": {
+      "acquired_on": "2026-10-18",
+      "artifact_responses": [
+        {
+          "bytes": 494553863,
+          "content_length": "494553863",
+          "copy_digest_verified": true,
+          "copy_path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/pcap/2018-07-25-10-53-16-192.168.100.111.pcap",
+          "date": "Sun, 18 Oct 2026 09:13:58 GMT",
+          "etag": "\"1d7a4b07-580b085cda6c0\"",
+          "final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap",
+          "last_modified": "Wed, 30 Jan 2019 17:48:51 GMT",
+          "original_path": "data/external/iot23/acquisition_20261018/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap",
+          "sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+          "status": 200,
+          "transport": "HTTPS default certificate verification",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap"
+        },
+        {
+          "bytes": 993459767,
+          "content_length": 993459767,
+          "copy_digest_verified": true,
+          "copy_path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/labels/conn.log.labeled",
+          "etag": "\"3b36fe37-59a84e496c540\"",
+          "final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled",
+          "last_modified": "Wed, 25 Dec 2019 10:40:45 GMT",
+          "original_path": "data/external/iot23/acquisition_20261018/CTU-IoT-Malware-Capture-9-1/conn.log.labeled",
+          "ranges": [
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 0-33554431/993459767",
+              "end": 33554431,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 0
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 33554432-67108863/993459767",
+              "end": 67108863,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 33554432
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 67108864-100663295/993459767",
+              "end": 100663295,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 67108864
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 100663296-134217727/993459767",
+              "end": 134217727,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 100663296
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 134217728-167772159/993459767",
+              "end": 167772159,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 134217728
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 167772160-201326591/993459767",
+              "end": 201326591,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 167772160
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 201326592-234881023/993459767",
+              "end": 234881023,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 201326592
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 234881024-268435455/993459767",
+              "end": 268435455,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 234881024
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 268435456-301989887/993459767",
+              "end": 301989887,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 268435456
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 301989888-335544319/993459767",
+              "end": 335544319,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 301989888
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 335544320-369098751/993459767",
+              "end": 369098751,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 335544320
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 369098752-402653183/993459767",
+              "end": 402653183,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 369098752
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 402653184-436207615/993459767",
+              "end": 436207615,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 402653184
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 436207616-469762047/993459767",
+              "end": 469762047,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 436207616
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 469762048-503316479/993459767",
+              "end": 503316479,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 469762048
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 503316480-536870911/993459767",
+              "end": 536870911,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 503316480
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 536870912-570425343/993459767",
+              "end": 570425343,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 536870912
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 570425344-603979775/993459767",
+              "end": 603979775,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 570425344
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 603979776-637534207/993459767",
+              "end": 637534207,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 603979776
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 637534208-671088639/993459767",
+              "end": 671088639,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 637534208
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 671088640-704643071/993459767",
+              "end": 704643071,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 671088640
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 704643072-738197503/993459767",
+              "end": 738197503,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 704643072
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 738197504-771751935/993459767",
+              "end": 771751935,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 738197504
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 771751936-805306367/993459767",
+              "end": 805306367,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 771751936
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 805306368-838860799/993459767",
+              "end": 838860799,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 805306368
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 838860800-872415231/993459767",
+              "end": 872415231,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 838860800
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 872415232-905969663/993459767",
+              "end": 905969663,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 872415232
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 905969664-939524095/993459767",
+              "end": 939524095,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 905969664
+            },
+            {
+              "bytes": 33554432,
+              "content_range": "bytes 939524096-973078527/993459767",
+              "end": 973078527,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 939524096
+            },
+            {
+              "bytes": 20381239,
+              "content_range": "bytes 973078528-993459766/993459767",
+              "end": 993459766,
+              "etag": "\"3b36fe37-59a84e496c540\"",
+              "start": 973078528
+            }
+          ],
+          "sha256": "b2749ab394d6a8f96dab5f9aa0e848c9c5b85ad4a6fa3034040d718de56c918b",
+          "status": "assembled complete immutable representation from HTTP 206 byte ranges",
+          "transport": "HTTPS with certificate validation; each range If-Match guarded and Content-Range checked",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled"
+        },
+        {
+          "bytes": 1806,
+          "content_length": "1806",
+          "copy_digest_verified": true,
+          "copy_path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/metadata/README.md",
+          "etag": "\"70e-590cbea95cd00\"",
+          "final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md",
+          "last_modified": "Fri, 23 Aug 2019 17:12:52 GMT",
+          "original_path": "data/external/iot23/acquisition_20261018/CTU-IoT-Malware-Capture-9-1/README.md",
+          "sha256": "4faafd766fb8f0637df8b704ab9fd69ca4bb041d41158c83aee123b088b25fb4",
+          "status": 200,
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md"
+        },
+        {
+          "bytes": 1987,
+          "content_length": "1987",
+          "copy_digest_verified": true,
+          "copy_path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/metadata/directory.html",
+          "etag": null,
+          "final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/",
+          "last_modified": null,
+          "original_path": "data/external/iot23/acquisition_20261018/CTU-IoT-Malware-Capture-9-1/directory.html",
+          "sha256": "3c6dc63cfeb7b6dfa25f5d6cb2d9f1cb22ba3f683e674d3d588c7002705b3ef8",
+          "status": 200,
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/"
+        },
+        {
+          "bytes": 1109,
+          "content_length": "1109",
+          "copy_digest_verified": true,
+          "copy_path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/metadata/bro_directory.html",
+          "etag": null,
+          "final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/",
+          "last_modified": null,
+          "original_path": "data/external/iot23/acquisition_20261018/CTU-IoT-Malware-Capture-9-1/bro_directory.html",
+          "sha256": "db96c509e565d732a8ad6e2b016a47f0a11af2a4844a9fb784500984cd6c4b87",
+          "status": 200,
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/"
+        }
+      ],
+      "capinfos_lookup": {
+        "available": false,
+        "http_status": 404,
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.capinfos"
+      },
+      "dataset": "IoT-23",
+      "digest_basis": "Authenticated official HTTPS acquisition, complete representation lengths and preserved-original/copy SHA256 equality; not independently published checksums",
+      "group_acceptance": "not_assessed",
+      "independent_publisher_pcap_checksum_verified": false,
+      "independently_published_pcap_sha256": null,
+      "legacy_field_semantics": "publisher_pcap_sha256 pins authenticated publisher-origin bytes, not an independently published checksum",
+      "model_training_performed": false,
+      "post_acquisition_origin_checks": [
+        {
+          "basis": "post-acquisition HEAD with matching immutable representation ETag; not a new checksum",
+          "content_length": 494553863,
+          "etag": "\"1d7a4b07-580b085cda6c0\"",
+          "observed_final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap",
+          "status": 200,
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap"
+        },
+        {
+          "basis": "post-acquisition HEAD with matching immutable representation ETag; not a new checksum",
+          "content_length": 993459767,
+          "etag": "\"3b36fe37-59a84e496c540\"",
+          "observed_final_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled",
+          "status": 200,
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled"
+        }
+      ],
+      "publisher_labels_sha256": "b2749ab394d6a8f96dab5f9aa0e848c9c5b85ad4a6fa3034040d718de56c918b",
+      "publisher_pcap_sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "scenario": "CTU-IoT-Malware-Capture-9-1",
+      "schema_version": "nids-external-scenario-provenance-v1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/"
+      }
+    },
+    "annotation_adapter": {
+      "execution": "bounded batches using unchanged lossless and typed parsers; original source references retained",
+      "version": "iot23-lossless-annotations-v1"
+    },
+    "capture_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+    "capture_sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+    "creation": {
+      "acquired_on": "2026-10-18",
+      "basis": "content-derived from pinned completed validation; no wall clock or absolute checkout paths"
+    },
+    "dataset": "IoT-23",
+    "excluded": {
+      "ambiguous": 1062,
+      "conflicting": 71,
+      "nonstrong_unique": 3925,
+      "unmatched": 0
+    },
+    "extraction_contract": {
+      "capture_bytes": 494553863,
+      "capture_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "capture_metadata": {
+        "linktype": 1,
+        "snaplen": 262144,
+        "timestamp_resolution": "microseconds"
+      },
+      "capture_sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "excluded_packets": {
+        "fragmented_ipv4_no_reassembly": 96,
+        "non_ipv4_or_unsupported_encapsulation": 7186,
+        "unsupported_transport": 2724
+      },
+      "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+      "extractor_version": "native-integration-flows-v1",
+      "feature_order": [
+        "duration_seconds",
+        "fwd_packets",
+        "bwd_packets",
+        "fwd_ip_bytes",
+        "bwd_ip_bytes",
+        "fwd_payload_bytes",
+        "bwd_payload_bytes",
+        "fwd_tcp_flag_or",
+        "bwd_tcp_flag_or"
+      ],
+      "feature_semantics": {
+        "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "bwd_packets": "packets; reverse orientation",
+        "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+        "duration_seconds": "seconds; last minus first recorded packet epoch",
+        "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "fwd_packets": "packets; first-observed orientation",
+        "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+      },
+      "files": {
+        "features.csv": "e5bcee0b91eeff973875a3d9d7c4d1152c2e3e2947381a70d70340d185db765f",
+        "flows.jsonl": "4179835ebde5bf7b4755e94d35b6b498f71ae08ec136c11d27870dbbf9d06300"
+      },
+      "first_epoch_ns": 1532508827741319000,
+      "flow_count": 6376882,
+      "labels": "none; unmatched traffic is unknown",
+      "last_epoch_ns": 1532595195007148000,
+      "model_inference": "pcap_unvalidated",
+      "packet_reference_format": "<capture_id>#packet=<original 1-based ordinal>; inclusive packet_ranges",
+      "packets_accepted": 6427831,
+      "packets_read": 6437837,
+      "schema_version": "native-packet-features-v1",
+      "segmentation": {
+        "active_ns": 90000000000,
+        "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+        "direction": "first_observed",
+        "idle_ns": 240000000000
+      },
+      "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+    },
+    "freezer_version": "iot23-validated-subset-freezer-v1",
+    "historical_model_separation": "separate integration dataset namespace; historical RF unchanged",
+    "historical_pcap_ml_status": "pcap_unvalidated",
+    "labels_reinterpreted": false,
+    "limitations": [
+      "Strong selected subset; unresolved connections excluded",
+      "Extreme class imbalance and repeated scanning patterns; rows are not independent attack instances",
+      "One capture group; no split accepted; third attack-bearing group still required",
+      "Shared laboratory dependencies and cross-label feature collisions remain",
+      "Authenticated official acquisition fingerprints are not independently published checksums",
+      "Deterministic compression is pinned to the recorded Python/zlib runtime"
+    ],
+    "linkage_version": "nids-iot23-disk-linkage-v1",
+    "manifest_id": "subset:sha256:149aca17fa4af35a9f21a10d4fccdd8e84363cd7b9745034257111bca712e3d2",
+    "manifest_version": "iot23-capture9-strong-v1",
+    "official_labels_sha256": "b2749ab394d6a8f96dab5f9aa0e848c9c5b85ad4a6fa3034040d718de56c918b",
+    "original_det_label_counts": {
+      "-": 16542,
+      "PartOfAHorizontalPortScan": 6355282
+    },
+    "original_label_counts": {
+      "Benign": 16542,
+      "Malicious": 6355282
+    },
+    "records": {
+      "bytes": 2989714576,
+      "count": 6371824,
+      "encoding": "canonical JSONL; gzip level=1, filename empty, mtime=0",
+      "order": "original validated native flow ordinal; no sorting or resegmentation",
+      "path": "records.jsonl.gz",
+      "sha256": "868200a39e30b05b1bd34d38d34438ad8bf37475c632f2031124f14c0461e01d"
+    },
+    "runtime": {
+      "python": "3.14.7",
+      "zlib": "1.2.12"
+    },
+    "scenario_id": "CTU-IoT-Malware-Capture-9-1",
+    "schema_version": "nids-validated-labelled-flow-subset-v1",
+    "selection": "Only existing strong_one_to_one_publisher_link=true; unique_candidate, one candidate, source_degree=1, unique UID, strong checks, packet_facts_verified; unchanged official labels",
+    "source_artifacts": {
+      "labels/conn.log.labeled": {
+        "bytes": 993459767,
+        "sha256": "b2749ab394d6a8f96dab5f9aa0e848c9c5b85ad4a6fa3034040d718de56c918b"
+      },
+      "metadata/provenance.json": {
+        "bytes": 13617,
+        "sha256": "4fe72f20aecef8b40fb3dc158b60137014f5be5e890509631d5be43c4e60edb7"
+      },
+      "pcap/2018-07-25-10-53-16-192.168.100.111.pcap": {
+        "bytes": 494553863,
+        "sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386"
+      },
+      "validation/label-linkage-disk-v1-repeat/flow_label_links.jsonl.gz": {
+        "bytes": 1971949286,
+        "sha256": "834bb120993ea38bd8335d5c6a2ad86bf3d65ff5904eb58b95f6999e13ad2cbb"
+      },
+      "validation/label-linkage-disk-v1-repeat/validation.json": {
+        "bytes": 63872,
+        "sha256": "00bf31f00554407b8bc51a5ddef26f20402babd37597ca7b528c530f78dffe11"
+      },
+      "validation/label-linkage-disk-v1/flow_label_links.jsonl.gz": {
+        "bytes": 1971949286,
+        "sha256": "834bb120993ea38bd8335d5c6a2ad86bf3d65ff5904eb58b95f6999e13ad2cbb"
+      },
+      "validation/label-linkage-disk-v1/validation.json": {
+        "bytes": 63872,
+        "sha256": "00bf31f00554407b8bc51a5ddef26f20402babd37597ca7b528c530f78dffe11"
+      },
+      "validation/native-integration-flows-v1-repeat/features.csv": {
+        "bytes": 580461695,
+        "sha256": "e5bcee0b91eeff973875a3d9d7c4d1152c2e3e2947381a70d70340d185db765f"
+      },
+      "validation/native-integration-flows-v1-repeat/flows.jsonl": {
+        "bytes": 5394059814,
+        "sha256": "4179835ebde5bf7b4755e94d35b6b498f71ae08ec136c11d27870dbbf9d06300"
+      },
+      "validation/native-integration-flows-v1-repeat/manifest.json": {
+        "bytes": 2208,
+        "sha256": "57880e67bca469a19437b455115931df34e9b154d555a92e45d1cae41b5f6c2f"
+      },
+      "validation/native-integration-flows-v1/features.csv": {
+        "bytes": 580461695,
+        "sha256": "e5bcee0b91eeff973875a3d9d7c4d1152c2e3e2947381a70d70340d185db765f"
+      },
+      "validation/native-integration-flows-v1/flows.jsonl": {
+        "bytes": 5394059814,
+        "sha256": "4179835ebde5bf7b4755e94d35b6b498f71ae08ec136c11d27870dbbf9d06300"
+      },
+      "validation/native-integration-flows-v1/manifest.json": {
+        "bytes": 2208,
+        "sha256": "57880e67bca469a19437b455115931df34e9b154d555a92e45d1cae41b5f6c2f"
+      },
+      "validation/reproducibility.json": {
+        "bytes": 2552,
+        "sha256": "8cc062f8f1ae92edb55b9d8eafe771be0a41a3ab36a952bb5d8627397392d924"
+      }
+    },
+    "source_code_sha256": {
+      "freezer": "109b223b64146cf24958cdd049f550be2911bfd82388ee31e46650718a6c5644",
+      "validated": {
+        "annotation_adapter": "b6a188d232c43161b567636379d783fbb6c6a626fb98ff66e65b597ce9259968",
+        "legacy_validator": "744bf68329cd444845aa3a6b6546b5c90614c156b7d7a20606367d30bcb5b123",
+        "native": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+        "provenance": "4fe72f20aecef8b40fb3dc158b60137014f5be5e890509631d5be43c4e60edb7",
+        "validator": "6afeab9bd4e2d49bd0226d499810f22de4f6697fd514072cffa92c42d820cbbf"
+      }
+    },
+    "source_linkage_uncompressed_sha256": "7646255e47003cea03965ddc52570effca5067a4d27742952699dca4f3239710",
+    "source_urls": {
+      "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled",
+      "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap",
+      "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md",
+      "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/"
+    },
+    "source_validation_criteria": "Exact oriented 5-tuple/protocol, packet/IP-byte counters and recorded epoch bounds; unset duration only for replay-verified single packet. No tolerance or label inference.",
+    "split_policy": {
+      "group_count": 1,
+      "group_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "partition": null,
+      "random_row_split_permitted": false
+    },
+    "training_ready": false
+  },
+  "preservation": {
+    "all_unchanged_before_status_notes": true,
+    "capture34_manifest_id": "subset:sha256:df2d7a93840adcbdac1c9deefea21a421d03fb19d413e98b64fe4e1b44bb3af2",
+    "capture34_unchanged": true,
+    "historical_models_datasets_results_unchanged": true,
+    "preexisting_files_checked": 744
+  },
+  "release_path": "data/external/iot23/subsets/iot23-capture9-strong-v1",
+  "schema_version": "nids-iot23-frozen-subset-verification-v1",
+  "source": "completed saved Capture-9 validation; no extraction/linkage rerun",
+  "source_ready_for_later_dataset_preparation": true,
+  "split_created": false,
+  "status": "frozen",
+  "subset_version": "iot23-capture9-strong-v1",
+  "tests": {
+    "browser": {
+      "alerts": 2,
+      "browser": "Chrome headless",
+      "complete_workflows": 2,
+      "consistent_substantive_sha256": "2cb89d7db8ddd449b4ad5d15dc30c981f0c32b85c592491da112ec13c3d0a356",
+      "console_errors": 0,
+      "core_ids_identical": true,
+      "desktop_and_mobile": "passed",
+      "explicit_choice_and_reload": "passed",
+      "external_requests": 0,
+      "live_mode": "disabled and explained",
+      "local_mode": "active",
+      "observables": 16,
+      "product_terminology": "passed",
+      "report_download": "passed",
+      "responsive_theme_controls": "passed",
+      "screenshots": "/tmp/nids-dashboard-{landing,desktop,mobile,report}.png",
+      "system_preference": "passed",
+      "theme_page_checks": 40,
+      "themes": "dark and light"
+    },
+    "capture_replay": "7/7",
+    "node": 10,
+    "python": 436,
+    "session_controls": "17/17"
+  },
+  "training_performed": false,
+  "training_ready": false
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light"><meta name="theme-color" content="#0B1117">
+  <title>PeelSight · Network investigation</title>
+  <link rel="icon" href="data:,"><script src="/theme.js"></script><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#overview" aria-label="PeelSight overview"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M30 6 18 1 3 9v20l15 9 12-7M25 12l-7-4-8 5v12l8 5 7-4M21 18l-3-2-3 2v5l3 2 3-2"/></svg><span>PeelSight<small>NETWORK INTELLIGENCE</small></span></a>
+  <div class="workspace-label"><span class="workspace-icon">P</span><span>Evidence workspace<small>Investigations & reports</small></span><span class="workspace-lock" aria-label="Local only">⌁</span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <button data-page="overview"><span data-icon="overview"></span>Overview</button>
+    <button data-page="detections"><span data-icon="alert"></span>Alerts<span class="nav-count" id="alert-count">—</span></button>
+    <button data-page="summary"><span data-icon="layers"></span>Investigations</button>
+    <button data-page="report"><span data-icon="report"></span>Reports</button>
+    <div class="nav-label nav-divider">CONFIGURATION</div>
+    <button data-page="system"><span data-icon="system"></span>System & sources</button>
+  </nav>
+  <div class="mobile-appearance"><span class="appearance-label">APPEARANCE</span><button class="theme-toggle" data-theme-toggle aria-label="Switch to Light theme" title="Switch to Light theme" aria-pressed="false">Dark</button></div>
+  <div class="sidebar-foot"><div class="source-state">Evidence-led investigation</div><p>Peel the layers.<br>See the evidence.</p><span class="small muted">Clarity at every layer</span></div>
+</aside>
+<div class="shell">
+  <header class="topbar"><button id="menu-toggle" class="icon-button mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button><div><span class="muted">Workspace</span><span class="slash">/</span><span id="breadcrumb">Overview</span></div><div class="header-global-controls"><button class="theme-toggle theme-toggle-desktop" data-theme-toggle aria-label="Switch to Light theme" title="Switch to Light theme" aria-pressed="false">Dark</button><div class="operating-modes" role="group" aria-label="Operating mode"><button id="mode-local" class="mode active" data-page="system" aria-pressed="true" aria-label="Local mode active; view system details"><span class="mode-dot"></span>Local</button><button id="mode-live" class="mode unavailable" disabled aria-disabled="true" aria-describedby="live-mode-explanation"><span class="mode-ring"></span>Live<span class="mode-caption">Unavailable</span></button><span id="live-mode-explanation" class="sr-only">Live mode is unavailable. Continuous monitoring is not implemented.</span></div></div></header>
+  <main id="main" tabindex="-1">
+    <div id="error" class="error" role="alert" hidden></div><div id="notice" class="notice" role="status" hidden></div>
+    <div id="connection-state" class="error" hidden>Connection unavailable. Previously loaded records may be out of date. <button id="reconnect" class="text-button">Reconnect</button></div>
+    <div class="scope-line"><span class="scope-marker"></span><span id="scope-text">SAVED CAPTURE ANALYSIS</span><span id="checked-at"></span></div>
+    <section id="page-overview" class="page">
+      <div class="page-heading"><div><div class="eyebrow">YOUR INVESTIGATION WORKSPACE</div><h1>Clarity starts with evidence<span class="accent">.</span></h1><p class="subtitle">Understand the signal. Follow the evidence. Decide with context.</p></div><span class="tag neutral">Saved capture coverage</span></div>
+      <div class="hero-grid"><div id="attention" class="attention-panel"></div><div class="panel source-card"><div class="panel-top"><h2>Analyze a capture</h2><span data-icon="layers"></span></div><p class="muted small">Inspect retained capture evidence and supported FTP rule activity. Traffic outside this coverage remains unclassified.</p><label for="capture">CAPTURE SOURCE</label><select id="capture"><option>Checking available sources…</option></select><label for="ai-mode">ANALYSIS MODE</label><select id="ai-mode"><option value="mock">Deterministic evidence analysis</option><option value="unavailable">Baseline analysis only</option></select><div class="source-detail"><span class="status-dot"></span><span id="capture-availability">Checking source availability</span></div><button id="run" class="primary" disabled>Analyze capture <span>↗</span></button><p class="small muted no-margin">Evidence stays in this workspace. Decisions stay with you.</p></div></div>
+      <div class="section-heading"><h2>Selected evidence</h2><span class="small muted">Capture and incident scope shown below</span></div><div id="metrics" class="metrics"></div><div id="incident-list" class="wide" hidden></div>
+      <details class="panel processing-panel" id="processing"><summary class="panel-top"><span>Analysis pipeline</span><span id="pipeline-status" class="tag neutral">Awaiting capture</span></summary><ol id="stages" class="stages"></ol></details>
+      <div class="section-heading"><h2>Recent analyses</h2><span class="small muted">Repeated runs remain the same source evidence</span></div><div class="panel history-panel" id="runs"></div>
+      <div class="boundary"><span data-icon="info"></span><span>Evidence describes activity within the selected capture. Review findings in context. <button class="text-button" data-page="system">View capability coverage →</button></span></div>
+    </section>
+    <div id="investigation-shell" hidden><div id="incident-header"></div><nav id="incident-tabs" class="tabs" aria-label="Incident sections"><button data-page="summary">Summary</button><button data-page="evidence">Evidence</button><button data-page="timeline">Timeline</button><button data-page="analysis">Analysis</button><button data-page="attack">ATT&CK</button><button data-page="review">Decision & actions</button></nav></div>
+    <section id="page-detections" class="page" hidden></section><section id="page-summary" class="page" hidden></section><section id="page-evidence" class="page" hidden></section><section id="page-timeline" class="page" hidden></section><section id="page-analysis" class="page" hidden></section><section id="page-attack" class="page" hidden></section><section id="page-review" class="page" hidden></section><section id="page-report" class="page" hidden></section><section id="page-system" class="page" hidden></section>
+    <footer><span class="footer-brand">PeelSight</span><span>Observed evidence. Qualified analysis. Human judgment.</span><span class="footer-mode">AI-Assisted Network Detection & Investigation</span></footer>
+  </main>
+</div>
+<dialog id="inspector" class="evidence-drawer" aria-labelledby="inspect-title"><div class="drawer-top"><span class="eyebrow">EVIDENCE LAYERS</span><button id="close-inspector" class="icon-button" aria-label="Close evidence inspector">×</button></div><div id="inspect-trail" class="inspect-trail"></div><h2 id="inspect-title">Source record</h2><div id="inspect-summary"></div><div id="inspect-links"></div><details><summary>Original record & provenance</summary><pre id="inspect-record"></pre></details><p class="small muted">Digest checks verify consistency with retained evidence. They are not signatures or proof of maliciousness.</p></dialog>
+<dialog id="review-confirm" aria-labelledby="confirm-title"><div class="panel-top"><h2 id="confirm-title">Record this analyst judgment?</h2><button id="cancel-review" class="icon-button" aria-label="Cancel confirmation">×</button></div><p class="muted">Your decision applies to the referenced analysis or technique candidate. It does not authorize a response action.</p><div id="confirm-context"></div><div class="button-row"><button id="confirm-review" class="primary">Record judgment</button><button id="back-review" class="secondary">Back to evidence</button></div></dialog>
+</body></html>

@@ -1,0 +1,223 @@
+{
+  "host": {
+    "uid": 501,
+    "date": "2026-10-23",
+    "os": "macOS",
+    "python": "3.14.7",
+    "scapy": "2.7.0",
+    "gui_domain": "gui/501",
+    "root_server": false
+  },
+  "fresh_ftp_listener_blocker": "bind 127.0.0.1:21: PermissionError errno 13; sudo -n -v requires a password",
+  "cross_machine_access": "NOT TESTED",
+  "supervision": {
+    "sigint_exit": 0,
+    "unexpected_restart": "PASS",
+    "original_pid": 57845,
+    "restarted_pid": 57898,
+    "duplicate_writer": "rejected with exit 2; original PID unchanged",
+    "restart_with_committed_reports": "PASS",
+    "method": "macOS GUI user LaunchAgent",
+    "label": "org.peelsight.rehearsal.20261023",
+    "sigterm_bootout": "PASS: clean shutdown logs and subsequent exclusive cold backup",
+    "clean_restart": "PASS: bootout/bootstrap of restored instance",
+    "reboot_login_autoload": "NOT TESTED",
+    "exit_grace_seconds": 120,
+    "restart_throttle_seconds": 10
+  },
+  "remote": {
+    "wrong_key": "DENIED",
+    "wrong_host_key": "DENIED",
+    "shell": "DENIED",
+    "reverse_forward": "DENIED",
+    "transport": "pinned-key OpenSSH tunnel over actual IPv6 listener",
+    "forbidden_destination": "DENIED",
+    "tunnel_dependency": "PASS",
+    "host_origin_checks": "PASS",
+    "forwarded_identity_spoof": "401",
+    "cross_machine": "NOT TESTED",
+    "backend_bind": "127.0.0.1:8768",
+    "test_ssh_bind": "127.0.0.1:22876",
+    "test_client_forward": "[::1]:8768 -> 127.0.0.1:8768",
+    "separate_forwarding_only_os_accounts": "NOT TESTED: isolated daemon used current OS identity",
+    "host_ssh_config_changed": false,
+    "system_remote_login_enabled": false
+  },
+  "cases": {
+    "fresh_live_capture": {
+      "run_id": "753cf5b21cb242a8a947dc9b7a97b4b6",
+      "packets": 0,
+      "incidents": 0,
+      "source_id": "4ab5c70706784c56bf53b1433c7098e0"
+    },
+    "retained_real_ftp_replay": {
+      "run_id": "97cc4507c77147e5be50e268ff1afa0b",
+      "incidents": 1,
+      "sessions": 6,
+      "attempts": 6,
+      "alerts": 2,
+      "capture_sha256": "b7981e89a0806e4ca0bb3188c74f1e8d6ac49f98c7ea89c0d055586f03156796",
+      "fresh_capture": false,
+      "original_unchanged": true
+    },
+    "zero_supported": {
+      "run_id": "f634d55f37da4f008fedd4a081d6c755",
+      "incidents": 0,
+      "synthetic_fixture": true
+    },
+    "zero_unsupported": {
+      "run_id": "463bb658e3c64cb8b883d526fe1f45c4",
+      "incidents": 0,
+      "synthetic_fixture": true
+    },
+    "multi": {
+      "run_id": "22b4b0a6ed5b4bf4a36c5723a8ddcddc",
+      "incidents": 2,
+      "synthetic_fixture": true
+    }
+  },
+  "browser_sources_smoke.mjs": {
+    "zero_incident_runs": 2,
+    "multi_incident_count": 2,
+    "capture_provenance": "passed",
+    "incident_queries": "passed",
+    "draft_isolation": "passed",
+    "stale_response_guard": "passed",
+    "scoped_review_report": "passed",
+    "hash_reload": "passed",
+    "theme_layout_checks": 120,
+    "local_mode": "active",
+    "live_mode": "disabled",
+    "console_errors": 0,
+    "external_requests": 0
+  },
+  "browser_access_smoke.mjs": {
+    "authenticated_accounts": 2,
+    "alice_owned_workflow": "passed",
+    "reviewer_read_only_and_spoof_rejected": "passed",
+    "bob_enumeration_and_direct_id_denied": "passed",
+    "account_switch_draft_and_evidence_clear": "passed",
+    "page_errors": 0
+  },
+  "persistent_state": {
+    "runs": 6,
+    "incidents": 4,
+    "reports": 2,
+    "reviews": 2,
+    "recommendations": 6
+  },
+  "backup_restore": {
+    "status": "PASS",
+    "manifest_sha256": "2cc6873ea2af2f29f65c6abf39a13152629d10432d3bba2fd1153ed95b1d1d23",
+    "files_byte_mode_mtime_identical": 88,
+    "restart": "PASS",
+    "original_unchanged": true,
+    "path": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-supervised-rehearsal-g3ugmval/backup",
+    "restored_path": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-supervised-rehearsal-g3ugmval/restored"
+  },
+  "verdict": "SOFTWARE REHEARSAL PASS; fresh live FTP incident and second-machine network validation remain blocked/not tested",
+  "schema_version": "peelsight-supervised-remote-rehearsal-v1",
+  "release": "0.1.2",
+  "date": "2026-10-23",
+  "rollout_readiness": "CONDITIONAL: fresh live FTP incident and second-machine SSH validation pending",
+  "wheel": {
+    "path": "/tmp/peelsight-service-wheels/peelsight-0.1.2-py3-none-any.whl",
+    "sha256": "8cf4afb1c0e9df4ddae4ba2c6a48d066152dcc17ea89265b3c8084399585741a"
+  },
+  "evidence_root": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-supervised-rehearsal-g3ugmval",
+  "runbook": "documentation/project_readiness/deployment_runbook.md",
+  "tests": {
+    "python_modules": 47,
+    "python_passed": 700,
+    "python_seconds": 398.564,
+    "python_failures": 0,
+    "python_errors": 0,
+    "python_skips": 0,
+    "excluded_import_time_training_experiment": "ml/training/test_ddos_generalization.py",
+    "focused_passed": 23,
+    "new_supervision_tests": 10,
+    "theme_passed": 10,
+    "browser_source_and_identity_suites": "PASS through SSH",
+    "sustained_ten_user_load": "NOT TESTED",
+    "diff_check": "PASS"
+  },
+  "preservation": {
+    "baseline_entries": 1152,
+    "existing_files_changed": [
+      "documentation/project_readiness/deployment_runbook.md",
+      "ml/demo/server.py",
+      "ml/peelsight/deployment.py",
+      "pyproject.toml"
+    ],
+    "missing": [],
+    "frozen_datasets_models_historical_ml_and_soc_processing_unchanged": true,
+    "model_sha256": {
+      "ml/training/random_forest_model.pkl": "0d3712afb303fdb8ae8fe8f71d0244a955b4d325518861fccd82e20879072f16",
+      "ml/models/iot23-native-rf-integration-v1/model.joblib": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3"
+    },
+    "model_trained": false,
+    "ml_status": "pcap_unvalidated"
+  },
+  "files_changed": [
+    "documentation/project_readiness/deployment_runbook.md",
+    "documentation/project_readiness/supervised_remote_rehearsal.json",
+    "documentation/project_readiness/supervised_remote_rehearsal.md",
+    "ml/demo/server.py",
+    "ml/peelsight/deployment.py",
+    "ml/peelsight/supervision.py",
+    "ml/peelsight/test_supervision.py",
+    "pyproject.toml"
+  ],
+  "acceptance": [
+    {
+      "item": 1,
+      "status": "PASS",
+      "evidence": "Actual GUI-user LaunchAgent served clean installed workspace."
+    },
+    {
+      "item": 2,
+      "status": "PASS",
+      "evidence": "Duplicate job rejected with exit 2; original healthy PID unchanged."
+    },
+    {
+      "item": 3,
+      "status": "PASS",
+      "evidence": "SIGINT exit 0, SIGTERM bootout, clean bootstrap and two unexpected restarts."
+    },
+    {
+      "item": 4,
+      "status": "PARTIAL",
+      "evidence": "Real pinned-key encrypted SSH and restrictions tested on same host; actual remote host/account/firewall setup remains operator work."
+    },
+    {
+      "item": 5,
+      "status": "PASS",
+      "evidence": "Alice/Bob browser ownership, foreign-ID 404, spoofed reviewer 403 through actual tunnel."
+    },
+    {
+      "item": 6,
+      "status": "PARTIAL",
+      "evidence": "Complete review/report on retained real capture and synthetic fixtures; fresh acquisition had 0 packets/0 incidents; fresh live FTP listener blocked."
+    },
+    {
+      "item": 7,
+      "status": "PASS",
+      "evidence": "Cold backup/verify/restore, 88 identical files, restored supervised service and second restart."
+    },
+    {
+      "item": 8,
+      "status": "PASS",
+      "evidence": "700 Python, 10 theme, tunneled source/identity browser suites; zero browser errors."
+    },
+    {
+      "item": 9,
+      "status": "PASS",
+      "evidence": "Runbook documents native commands, same-port SSH path, boundaries and untested prerequisites."
+    },
+    {
+      "item": 10,
+      "status": "PASS",
+      "evidence": "1152-entry preservation comparison and historical/integration model digests unchanged."
+    }
+  ]
+}

@@ -1,0 +1,851 @@
+{
+  "capture3_limits": {
+    "checksum_cause": "unresolved; no repair/filter or new label inference",
+    "if_used_as_test": "metrics describe only selected 4125 strong rows; disclose class selection and checksum flags, not full-capture performance",
+    "native_windows_invalid_transport_checksum": 12,
+    "original_official_counts": {
+      "Benign": 4536,
+      "Malicious": 151567
+    },
+    "recommended_role": "bounded validation",
+    "representative_full_capture_claim_allowed": false,
+    "retained_counts": {
+      "Benign": 2898,
+      "Malicious": 1227
+    },
+    "strong_native_coverage_percent": 4.925020297053345,
+    "strong_windows_invalid_transport_checksum": 11
+  },
+  "collision_policy": {
+    "actual_selected_training_overlap_check_required": true,
+    "actual_selected_training_overlap_counts": null,
+    "coarse_diagnostic": "exact counters/flags omitting duration only; not an exclusion rule",
+    "cross_label_equality": "preserve authoritative labels and report representation ambiguity; no voting/relabeling",
+    "duplicate_origin": "block cross-role leakage; keep connected true origins together; duplicate identities within role fail; fewer than three usable groups blocks plan",
+    "exact_predictor_equality_distinct_origins": "retain original rows/labels; report multiplicity and overlap strata; not proof of copied evidence",
+    "exact_values": "ordered native values; duration float normalization only (0 equals 0.0); actual equality confirmation; no rounding",
+    "existing_requirements_reconciliation": "zero unexplained duplicate-origin overlap; evidenced distinct-origin representation collisions are documented separately, not silently quarantined as copied origins",
+    "holdout_filtering": "no filtering to improve performance; full retained holdouts are primary",
+    "near_duplicates": "report patterns/provenance; no arbitrary distance threshold or unsupported semantic-independence claim",
+    "unresolved_specific_origin_or_integrity_issue": "block preparation; explicit derived quarantine IDs/reasons and counts; no frozen edits or silent count changes"
+  },
+  "documented_on": "2026-10-19",
+  "evaluation": {
+    "final_test_policy": "score only after configuration/validation lock; no outcome-driven retuning or use in adaptive updates; fresh holdout needed after test-driven development",
+    "metrics": [
+      "confusion matrix",
+      "attack recall",
+      "benign false-positive rate",
+      "per-class precision/recall/F1",
+      "per-class denominators"
+    ],
+    "no_iid_confidence_intervals": true,
+    "primary_populations": "complete retained validation/test; original prevalence",
+    "supplementary": [
+      "exact-vector seen/unseen in actual selected training, with per-class denominators",
+      "final-test exact-vector visibility in validation separately",
+      "cross-label collision counts",
+      "duration-omitted overlap diagnostics"
+    ],
+    "threshold_tuning_planned": false,
+    "undefined_metrics": "explicitly undefined when empty or required class absent; never fabricated zero"
+  },
+  "frozen_releases_modified": false,
+  "historical_pcap_ml_status": "pcap_unvalidated",
+  "limitations": [
+    "Only one shared-laboratory capture per role; no between-capture uncertainty estimate or statistical independence proof.",
+    "Millions of scan-labelled rows do not imply millions of independent attack instances.",
+    "Capture-3 severe class-dependent selection and unresolved checksum diagnostics.",
+    "Capture-34 selection coverage 37.86%; earlier investigation rules out blind-test claim.",
+    "Repeated patterns and cross-label exact-vector collisions limit representation; semantic replay not exhaustively assessed.",
+    "Validation predates training; no fully chronological deployment experiment.",
+    "Class weighting/downsampling change fitting prior; RF scores uncalibrated.",
+    "No real-network prevalence, broad-family generalization, unknown-attack or zero-day performance claim."
+  ],
+  "model_trained": false,
+  "native_predictor_contract": {
+    "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+    "extractor_version": "native-integration-flows-v1",
+    "feature_count": 9,
+    "feature_order": [
+      "duration_seconds",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_ip_bytes",
+      "bwd_ip_bytes",
+      "fwd_payload_bytes",
+      "bwd_payload_bytes",
+      "fwd_tcp_flag_or",
+      "bwd_tcp_flag_or"
+    ],
+    "feature_semantics": {
+      "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+      "bwd_packets": "packets; reverse orientation",
+      "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+      "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+      "duration_seconds": "seconds; last minus first recorded packet epoch",
+      "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+      "fwd_packets": "packets; first-observed orientation",
+      "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+      "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+    },
+    "fitted_transform": "none proposed; any future fitted transform is training-only",
+    "metadata_excluded_from_predictors": [
+      "labels",
+      "detailed labels",
+      "IPs",
+      "ports",
+      "protocol",
+      "absolute timestamps",
+      "capture IDs",
+      "row/flow IDs",
+      "official UIDs",
+      "provenance"
+    ],
+    "missing_extra_reordered_nonfinite_features": "reject; no zero-fill or implicit imputation",
+    "schema_version": "native-packet-features-v1",
+    "segmentation": {
+      "active_ns": 90000000000,
+      "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+      "direction": "first_observed",
+      "idle_ns": 240000000000
+    },
+    "supported_scope": "native extractor supported unfragmented IPv4 TCP/UDP; unsupported packets excluded by frozen contract",
+    "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+  },
+  "pairwise_source_evidence": [
+    {
+      "accepted_whole_flow_sequence_comparison_performed": true,
+      "capture_sha256_equal": false,
+      "capture_time_overlap": false,
+      "coarse_affected_rows": {
+        "34": 1050,
+        "9": 6355728
+      },
+      "evidence": {
+        "bytes": 63872,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/validation/label-linkage-disk-v1/validation.json",
+        "sha256": "00bf31f00554407b8bc51a5ddef26f20402babd37597ca7b528c530f78dffe11"
+      },
+      "evidence_json_pointer": "/pairwise_independence",
+      "exact_affected_rows": {
+        "34": 830,
+        "9": 6355601
+      },
+      "exact_label_pair_vector_counts_in_source_order": {
+        "Benign|Benign": 5,
+        "Benign|Malicious": 1,
+        "Malicious|Malicious": 1
+      },
+      "identical_accepted_whole_flow_sequences": 0,
+      "identical_packet_byte_sequences": 0,
+      "pair": [
+        "9",
+        "34"
+      ],
+      "population": "complete frozen-source strong populations; not post-cap fit overlap",
+      "shared_counter_flag_vectors_without_duration": 9,
+      "shared_exact_vectors": 6,
+      "source_label_pair_order": [
+        "34",
+        "9"
+      ],
+      "timestamped_packet_matches": 0
+    },
+    {
+      "accepted_whole_flow_sequence_comparison_performed": false,
+      "capture_sha256_equal": false,
+      "capture_time_overlap": false,
+      "coarse_affected_rows": {
+        "3": 1819,
+        "34": 634
+      },
+      "evidence": {
+        "bytes": 7312,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-3-1/validation/independence-vs-capture34.json",
+        "sha256": "f4a916fdd3031ac23c26afc1c09536c7e5c1dce5b72d76e797737bda57fefffb"
+      },
+      "exact_affected_rows": {
+        "3": 779,
+        "34": 559
+      },
+      "exact_label_pair_vector_counts_in_source_order": {
+        "Benign|Benign": 1,
+        "Malicious|Malicious": 1
+      },
+      "identical_accepted_whole_flow_sequences": null,
+      "identical_packet_byte_sequences": 0,
+      "pair": [
+        "3",
+        "34"
+      ],
+      "population": "complete frozen-source strong populations; not post-cap fit overlap",
+      "shared_counter_flag_vectors_without_duration": 6,
+      "shared_exact_vectors": 2,
+      "source_label_pair_order": [
+        "3",
+        "34"
+      ],
+      "timestamped_packet_matches": 0
+    },
+    {
+      "accepted_whole_flow_sequence_comparison_performed": false,
+      "capture_sha256_equal": false,
+      "capture_time_overlap": false,
+      "coarse_affected_rows": {
+        "3": 987,
+        "9": 158
+      },
+      "evidence": {
+        "bytes": 6987,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-3-1/validation/independence-vs-capture9.json",
+        "sha256": "f3a92060bb1c420563d51c26770c4beda8aac2372d2031d9bed1c90c23b6fcbf"
+      },
+      "exact_affected_rows": {
+        "3": 11,
+        "9": 51
+      },
+      "exact_label_pair_vector_counts_in_source_order": {
+        "Benign|Benign": 1
+      },
+      "identical_accepted_whole_flow_sequences": null,
+      "identical_packet_byte_sequences": 0,
+      "pair": [
+        "3",
+        "9"
+      ],
+      "population": "complete frozen-source strong populations; not post-cap fit overlap",
+      "shared_counter_flag_vectors_without_duration": 5,
+      "shared_exact_vectors": 1,
+      "source_label_pair_order": [
+        "3",
+        "9"
+      ],
+      "timestamped_packet_matches": 0
+    }
+  ],
+  "policy_version": "peelsight-integration-rf-strategy-v1",
+  "pre_training_gates": [
+    "Verify pinned source identities and all consumed record/native/annotation/PCAP hashes, retaining acquisition and quality limitations.",
+    "Materialize new deterministic role/selection manifests with all selected and unselected IDs/reasons; assert exact counts, original labels, complete provenance and byte-identical repeat.",
+    "Validate strict nine-feature contract, finite ordered predictors, unique identities and no capture-origin intersections.",
+    "Report post-cap exact/coarse overlaps and original-label collisions; resolve specific duplicated-origin suspicions without outcome-dependent filtering.",
+    "Lock sampling, binary mapping, complete RF parameters/runtime, fixed prediction rule, evaluation plan and separate model namespace.",
+    "Confirm relevant regression and historical/frozen integrity checks; subsequent explicit training task required."
+  ],
+  "proposed_model_namespace": "iot23-native-rf-integration-v1",
+  "proposed_rf": {
+    "binary_mapping": {
+      "Benign": 0,
+      "Malicious": 1
+    },
+    "class": "sklearn.ensemble.RandomForestClassifier",
+    "class_weight_basis": "selected training labels only; n_samples/(2*class_count)",
+    "extra_sample_weight": null,
+    "hyperparameter_seed_cap_threshold_sweeps": false,
+    "new_adaptive_update_experiments": false,
+    "oversampling": false,
+    "parameters": {
+      "class_weight": "balanced",
+      "n_estimators": 100,
+      "n_jobs": -1,
+      "random_state": 42
+    },
+    "prediction_rule": {
+      "attack_score_comparison": "> 0.5",
+      "classes": [
+        0,
+        1
+      ],
+      "method": "model.predict",
+      "score_calibrated": false,
+      "score_definition": "unrounded RF positive-class predict_proba output; use model.predict, not a rounded display-score threshold",
+      "tie_label": 0
+    },
+    "remaining_parameters": "installed scikit-learn defaults; pin complete parameters and library/runtime versions before fitting",
+    "retain_original_label_metadata": true,
+    "synthetic_samples": false
+  },
+  "proposed_selection": {
+    "derived_output": {
+      "compression_runtime_pinned_if_used": true,
+      "created_in_this_task": false,
+      "identity_fields": [
+        "source_manifest_id",
+        "record_id",
+        "native_flow_id",
+        "official_flow_id",
+        "official_source_reference",
+        "capture_id",
+        "original_official_label"
+      ],
+      "include_unselected_identity_and_reason": true,
+      "new_version_required": true,
+      "overwrite_allowed": false,
+      "record_order": [
+        "native_flow_id",
+        "official_flow_id",
+        "record_id"
+      ],
+      "repeat_byte_identity_required": true,
+      "required_pins": [
+        "parent manifest/records hashes",
+        "native feature reference",
+        "PCAP/annotation hashes",
+        "policy version and canonical hash",
+        "seed",
+        "counts",
+        "role/disposition/reason"
+      ],
+      "serialization": "one canonical ml.pipeline.schema.encode(row) + LF per row; no wall-clock or absolute-path content"
+    },
+    "rank": {
+      "ascending_order": [
+        "lowercase_sha256_hex",
+        "native_flow_id",
+        "official_flow_id",
+        "record_id"
+      ],
+      "depends_on_holdout_similarity_or_model_outcome": false,
+      "depends_on_input_or_chunk_order": false,
+      "encoding": "ml.pipeline.schema.encode: sorted keys, compact separators, ensure_ascii=true, allow_nan=false, UTF-8, no trailing newline",
+      "hash": "SHA-256",
+      "payload_fields": {
+        "policy_version": "peelsight-integration-rf-strategy-v1",
+        "record_id": "row.record_id",
+        "seed": 42,
+        "source_manifest_id": "subset:sha256:149aca17fa4af35a9f21a10d4fccdd8e84363cd7b9745034257111bca712e3d2"
+      }
+    },
+    "test": {
+      "count": 2484,
+      "original_label_counts": {
+        "Benign": 869,
+        "Malicious": 1615
+      },
+      "selection": "all strong frozen rows",
+      "source": "34"
+    },
+    "training": {
+      "benign_selection": "all original Benign rows",
+      "cap_basis": "historical 100000-total initial fitting budget; engineering bound, not empirically optimal; all-Benign retention is explicit integration adaptation",
+      "count": 100000,
+      "malicious_selection": "lowest fixed SHA-256 ranks without replacement",
+      "original_label_counts": {
+        "Benign": 16542,
+        "Malicious": 83458
+      },
+      "source": "9",
+      "unselected_eligible_counts": {
+        "Benign": 0,
+        "Malicious": 6271824
+      },
+      "unselected_reason": "training_budget_not_selected",
+      "unselected_scope": "remain training-only source pool; never independent holdout"
+    },
+    "validation": {
+      "count": 4125,
+      "original_label_counts": {
+        "Benign": 2898,
+        "Malicious": 1227
+      },
+      "selection": "all strong frozen rows",
+      "source": "3"
+    }
+  },
+  "ranked_alternatives": [
+    {
+      "rank": 1,
+      "reason": "largest retained benign training pool with cap; strongest available final retained population; weaker validation explicitly bounded",
+      "selected": true,
+      "test": [
+        "34"
+      ],
+      "training": [
+        "9"
+      ],
+      "validation": [
+        "3"
+      ]
+    },
+    {
+      "rank": 2,
+      "reason": "fully chronological but small strongly selected fitting pool; very large repetitive validation",
+      "selected": false,
+      "test": [
+        "34"
+      ],
+      "training": [
+        "3"
+      ],
+      "validation": [
+        "9"
+      ]
+    },
+    {
+      "rank": 3,
+      "reason": "stronger validation; weakest final retained population, selection/checksum caveats and test predates fit",
+      "selected": false,
+      "test": [
+        "3"
+      ],
+      "training": [
+        "9"
+      ],
+      "validation": [
+        "34"
+      ]
+    },
+    {
+      "combined_available_count": 6374308,
+      "combined_available_label_counts": {
+        "Benign": 17411,
+        "Malicious": 6356897
+      },
+      "development": [
+        "34",
+        "9"
+      ],
+      "rank": 4,
+      "reason": "defensible if separately predeclared per-fold sampling; extra fits and weaker final test; no permanent validation group",
+      "selected": false,
+      "test": [
+        "3"
+      ],
+      "validation": "whole-capture two-fold development CV, then combined refit"
+    },
+    {
+      "rank": null,
+      "reason": "no independent validation capture; random row split cannot repair this",
+      "selected": false,
+      "status": "incomplete_three_way_design",
+      "test": [
+        "3"
+      ],
+      "training": [
+        "34",
+        "9"
+      ],
+      "validation": []
+    }
+  ],
+  "readiness": {
+    "can_fit_immediately": false,
+    "general_real_network_adequacy_established": false,
+    "new_large_download_required_for_this_bounded_plan": false,
+    "next_action": "materialize and verify prescribed deterministic selection and complete holdout manifests, with focused selection tests; no training in this task",
+    "strategy_selected": true
+  },
+  "recommendation": {
+    "capture_groups_per_partition": 1,
+    "final_test_access": "previously investigated; prospectively pre-fit locked, not untouched or blind",
+    "fully_chronological": false,
+    "rationale": [
+      "Capture-9 provides the largest available retained benign fitting population and high strict-linkage coverage, with a bounded fit budget.",
+      "Capture-34 provides stronger linkage coverage and broader retained publisher attack context than Capture-3 for the final retained-population evaluation.",
+      "Capture-3 remains useful for bounded validation with explicit selection/checksum limitations."
+    ],
+    "statistical_independence_established": false,
+    "test": [
+      "34"
+    ],
+    "test_after_training": true,
+    "training": [
+      "9"
+    ],
+    "validation": [
+      "3"
+    ],
+    "validation_before_training": true
+  },
+  "reused_evidence": {
+    "helpers": [
+      {
+        "bytes": 20712,
+        "path": "ml/preprocessing/compare_iot23_validated_groups.py",
+        "sha256": "6153ecea64e66c52c4963e5dbcca8c8036db523d2c3e643c47c67191c75cb93d"
+      },
+      {
+        "bytes": 17314,
+        "path": "ml/preprocessing/freeze_iot23_validated_subset.py",
+        "sha256": "109b223b64146cf24958cdd049f550be2911bfd82388ee31e46650718a6c5644"
+      },
+      {
+        "bytes": 5251,
+        "path": "ml/preprocessing/freeze_iot23_group_subset.py",
+        "sha256": "c408dcb0da72485d6ff2bf6d84d1ae3e262e5dcedf0d7b722332b7266dbf9623"
+      },
+      {
+        "bytes": 5428,
+        "path": "ml/pipeline/schema.py",
+        "sha256": "ed1c8d6e9bbeef267b0afa4cbef95ae612a1b59a985915c8e791d6f18838af74"
+      }
+    ],
+    "historical_grouped_old_recall_percent": 99.818,
+    "historical_introduced_attack_recall_percent_approx": 28.3,
+    "historical_row_split_old_recall_percent": 99.854,
+    "historical_sources_and_saved_results": [
+      {
+        "bytes": 1144,
+        "path": "ml/training/train_model.py",
+        "sha256": "c7066edea52c2c1c30d91ba4931cbd03b152d2156b778aac0c9144101c16f66b"
+      },
+      {
+        "bytes": 12061,
+        "path": "ml/training/adaptive_retraining.py",
+        "sha256": "3254c8e1f7ff139d21d0a49b33ae58bdc2e10b6f326b981c47f183d5d87d5472"
+      },
+      {
+        "bytes": 21183,
+        "path": "ml/training/adaptive_vs_fixed_safety.py",
+        "sha256": "650eeb6174502565578ed86374789f85a458e84cee3119a3284d6b0f473e5515"
+      },
+      {
+        "bytes": 4014,
+        "path": "ml/training/old_attack_retention.py",
+        "sha256": "0dc088d8f21823d391cd1fbf0c3903278f9fcba6ec833c4e4ed38d15dca0198a"
+      },
+      {
+        "bytes": 15697,
+        "path": "ml/training/sample_size_followup.py",
+        "sha256": "438bf146f0848cd7379c9847079b06ea29285a9957bb3a2668ef493d67590c61"
+      },
+      {
+        "bytes": 11590,
+        "path": "ml/training/duplicate_leakage_audit.py",
+        "sha256": "a245b59dabe41d6e7c22220038b21e2b32a356ed6983e07702849c030d185223"
+      },
+      {
+        "bytes": 9804,
+        "path": "ml/training/group_split_check.py",
+        "sha256": "12fb89de1cf3fd9aea95cc8499fd39d06a5db6d3707cc14c7d0f56eb0bd16a45"
+      },
+      {
+        "bytes": 15728,
+        "path": "ml/training/grouped_policy_validation.py",
+        "sha256": "80510b93826d398bd597298c9c6ab6f45aa3f1d8f92bcf2e2fc8ba89919bdd7b"
+      },
+      {
+        "bytes": 16884,
+        "path": "ml/training/retraining_acceptance_check.py",
+        "sha256": "521ba672b14cf241bf8f58879ce8b7156f26d4cb38ced85e32f2cff25f9a9c61"
+      },
+      {
+        "bytes": 5297,
+        "path": "ml/training/seed44_group_label_diagnostic.py",
+        "sha256": "8d4bca1270133a3d1aea1e5a6e31edd74bfbbcef3b790576a776e9ba81f8f447"
+      },
+      {
+        "bytes": 1965,
+        "path": "ml/results/duplicate_leakage_audit/README.md",
+        "sha256": "137682c5199d556d60f0cb96bcd4039498a4336e6f78c090551a903e4a49a28b"
+      },
+      {
+        "bytes": 1449,
+        "path": "ml/results/group_split_check/summary.csv",
+        "sha256": "555fb2463f6e8606f51a939db6d21e89e11970d4d90bbc802722c8f74429089f"
+      },
+      {
+        "bytes": 2493,
+        "path": "ml/results/grouped_policy_validation/README.md",
+        "sha256": "388618f200a05d6019bd1dfbf65779850c4722ba9f474ab780765896de30b680"
+      },
+      {
+        "bytes": 491,
+        "path": "ml/results/grouped_policy_validation/seed_44/missed_group_labels.csv",
+        "sha256": "c5225ca7b80786afb1ad02a348834470a13f6a114f8232ababcc2746501a9185"
+      },
+      {
+        "bytes": 1743,
+        "path": "ml/results/retraining_acceptance_check/summary.csv",
+        "sha256": "7c6152cd6d0dd1754a6db702bce58ecf3f259010c3c3f56038dd445e9f530b24"
+      },
+      {
+        "bytes": 6502,
+        "path": "ml/inference/historical_rf_contract.json",
+        "sha256": "044df8678a3d426a979cfa95690ee93408508a0d799b4d7f6deea41dfd229f86"
+      }
+    ],
+    "historical_test_train_exact_overlap_percent": 6.834,
+    "methodology": "inspect historical scripts as text only; existing fingerprint sensitivity is not capture-independence proof",
+    "requirements": {
+      "bytes": 16599,
+      "path": "documentation/integration_model/dataset_requirements.md",
+      "sha256": "f07f68364c2f93f1a9660f1959595b5352c986d6fd781d88a05f1218852a235c"
+    }
+  },
+  "schema_version": "nids-integration-rf-evaluation-strategy-v1",
+  "selector_implemented": false,
+  "source_labels_modified": false,
+  "sources": {
+    "3": {
+      "annotation_sha256": "9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0",
+      "available_count": 4125,
+      "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+      "capture_sha256": "c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+      "capture_time": {
+        "basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown",
+        "clock_accuracy": "unknown",
+        "first_epoch_ns": 1526756239958006000,
+        "last_epoch_ns": 1526886287960915000,
+        "timestamp_resolution": "microseconds"
+      },
+      "extractor_version": "native-integration-flows-v1",
+      "feature_schema_version": "native-packet-features-v1",
+      "frozen_partition_current": null,
+      "frozen_training_ready_current": false,
+      "linkage_validation_version": "nids-iot23-disk-linkage-v1",
+      "manifest_file": {
+        "bytes": 13821,
+        "path": "data/external/iot23/subsets/iot23-capture3-strong-v1/manifest.json",
+        "sha256": "a3b151da71e3bf2aee1a481674cb56f362ede8027520b30512b36552122040cd"
+      },
+      "manifest_id": "subset:sha256:4ff25a399aa006a362ff0b2e2c8ab5808cf97f244639e7bee4386e3e54a2b76b",
+      "native_flow_count": 83756,
+      "original_detailed_label_counts": {
+        "-": 2898,
+        "Attack": 19,
+        "C&C": 3,
+        "PartOfAHorizontalPortScan": 1205
+      },
+      "original_exclusions": {
+        "ambiguous": 72275,
+        "conflicting": 53,
+        "nonstrong_unique": 7303,
+        "unmatched": 0
+      },
+      "original_label_counts": {
+        "Benign": 2898,
+        "Malicious": 1227
+      },
+      "proposed_role": "validation",
+      "record_schema_version": "nids-validated-labelled-flow-subset-v1",
+      "records_file": {
+        "bytes": 2417332,
+        "count": 4125,
+        "encoding": "canonical JSONL; gzip level=1, filename empty, mtime=0",
+        "order": "original validated native flow ordinal; no sorting or resegmentation",
+        "path": "data/external/iot23/subsets/iot23-capture3-strong-v1/records.jsonl.gz",
+        "sha256": "2afc7174be5d46e3e0a42383420a668b0ddb47c2c47c2625e9ca3278e12a7d8d"
+      },
+      "release_version": "iot23-capture3-strong-v1",
+      "scenario_id": "CTU-IoT-Malware-Capture-3-1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/2018-05-21_capture.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/"
+      },
+      "strong_native_coverage_percent": 4.925020297053345,
+      "validation_report": {
+        "bytes": 44887,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-3-1/validation/label-linkage-disk-v1/validation.json",
+        "sha256": "11a30d9a04da3f6820b393bf30b2b125dea60c51234b1c30a005e5662b4e8831"
+      }
+    },
+    "34": {
+      "annotation_sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+      "available_count": 2484,
+      "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+      "capture_sha256": "92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+      "capture_time": {
+        "basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown",
+        "clock_accuracy": "unknown",
+        "first_epoch_ns": 1545403816870900000,
+        "last_epoch_ns": 1545490213942227000,
+        "timestamp_resolution": "microseconds"
+      },
+      "extractor_version": "native-integration-flows-v1",
+      "feature_schema_version": "native-packet-features-v1",
+      "frozen_partition_current": null,
+      "frozen_training_ready_current": false,
+      "linkage_validation_version": "nids-iot23-linkage-validation-v1",
+      "manifest_file": {
+        "bytes": 4902,
+        "path": "data/external/iot23/subsets/iot23-capture34-strong-v1/manifest.json",
+        "sha256": "b3a3f60df634152fb814061b6d33eed99b302fddb91a98a00685c013c6b0f181"
+      },
+      "manifest_id": "subset:sha256:df2d7a93840adcbdac1c9deefea21a421d03fb19d413e98b64fe4e1b44bb3af2",
+      "native_flow_count": 6561,
+      "original_detailed_label_counts": {
+        "-": 869,
+        "C&C": 1399,
+        "DDoS": 113,
+        "PartOfAHorizontalPortScan": 103
+      },
+      "original_exclusions": {
+        "ambiguous": 3162,
+        "conflicting": 0,
+        "nonstrong_unique": 915,
+        "unmatched": 0
+      },
+      "original_label_counts": {
+        "Benign": 869,
+        "Malicious": 1615
+      },
+      "proposed_role": "test",
+      "record_schema_version": "nids-labelled-flow-subset-v1",
+      "records_file": {
+        "count": 2484,
+        "path": "data/external/iot23/subsets/iot23-capture34-strong-v1/records.jsonl",
+        "sha256": "16afd2f8f7158a9f71ee7641fd96e0213c2a90e69c341159a7932e5ec0b3b678"
+      },
+      "release_version": "iot23-capture34-strong-v1",
+      "scenario_id": "CTU-IoT-Malware-Capture-34-1",
+      "source_urls": {
+        "capinfos": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/2018-12-21-15-50-14-192.168.1.195.capinfos",
+        "dataset": "https://www.stratosphereips.org/datasets-iot23",
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/2018-12-21-15-50-14-192.168.1.195.pcap",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/"
+      },
+      "strong_native_coverage_percent": 37.86008230452675,
+      "validation_report": {
+        "bytes": 5102,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-34-1/validation/label-linkage-v1/validation.json",
+        "sha256": "54a5e6b878b26a620f5b820b02bf00530e4358a1df2c8d2982b49d3536e343ca"
+      }
+    },
+    "9": {
+      "annotation_sha256": "b2749ab394d6a8f96dab5f9aa0e848c9c5b85ad4a6fa3034040d718de56c918b",
+      "available_count": 6371824,
+      "capture_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "capture_sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "capture_time": {
+        "basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown",
+        "clock_accuracy": "unknown",
+        "first_epoch_ns": 1532508827741319000,
+        "last_epoch_ns": 1532595195007148000,
+        "timestamp_resolution": "microseconds"
+      },
+      "extractor_version": "native-integration-flows-v1",
+      "feature_schema_version": "native-packet-features-v1",
+      "frozen_partition_current": null,
+      "frozen_training_ready_current": false,
+      "linkage_validation_version": "nids-iot23-disk-linkage-v1",
+      "manifest_file": {
+        "bytes": 18776,
+        "path": "data/external/iot23/subsets/iot23-capture9-strong-v1/manifest.json",
+        "sha256": "dd418ec98ebb5f9eca6c823b17f6ea24d7d03fae99db7b0240cfcb3b100f207b"
+      },
+      "manifest_id": "subset:sha256:149aca17fa4af35a9f21a10d4fccdd8e84363cd7b9745034257111bca712e3d2",
+      "native_flow_count": 6376882,
+      "original_detailed_label_counts": {
+        "-": 16542,
+        "PartOfAHorizontalPortScan": 6355282
+      },
+      "original_exclusions": {
+        "ambiguous": 1062,
+        "conflicting": 71,
+        "nonstrong_unique": 3925,
+        "unmatched": 0
+      },
+      "original_label_counts": {
+        "Benign": 16542,
+        "Malicious": 6355282
+      },
+      "proposed_role": "training",
+      "record_schema_version": "nids-validated-labelled-flow-subset-v1",
+      "records_file": {
+        "bytes": 2989714576,
+        "count": 6371824,
+        "encoding": "canonical JSONL; gzip level=1, filename empty, mtime=0",
+        "order": "original validated native flow ordinal; no sorting or resegmentation",
+        "path": "data/external/iot23/subsets/iot23-capture9-strong-v1/records.jsonl.gz",
+        "sha256": "868200a39e30b05b1bd34d38d34438ad8bf37475c632f2031124f14c0461e01d"
+      },
+      "release_version": "iot23-capture9-strong-v1",
+      "scenario_id": "CTU-IoT-Malware-Capture-9-1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/2018-07-25-10-53-16-192.168.100.111.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/"
+      },
+      "strong_native_coverage_percent": 99.92068223937655,
+      "validation_report": {
+        "bytes": 63872,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/validation/label-linkage-disk-v1/validation.json",
+        "sha256": "00bf31f00554407b8bc51a5ddef26f20402babd37597ca7b528c530f78dffe11"
+      }
+    }
+  },
+  "split_materialized": false,
+  "status": "design_only",
+  "task_validation": {
+    "application_browser_checks_rerun": false,
+    "expensive_extraction_linkage_repeated": false,
+    "explicit_new_document_whitespace_check": "passed",
+    "git_diff_check": "passed",
+    "integrity_checks": {
+      "actual_modified_existing_files": [
+        "documentation/integration_model/iot23_subset_and_groups.md"
+      ],
+      "all_three_frozen_subsets_unchanged": true,
+      "before_after_verification": "passed",
+      "expected_only_modified_existing_file": "documentation/integration_model/iot23_subset_and_groups.md",
+      "frozen_manifest_content_ids_verified": 3,
+      "frozen_record_digests_verified_against_before_snapshot": 3,
+      "historical_datasets_models_experiments_results_unchanged": true,
+      "pairwise_audit_summaries_verified": 3,
+      "pre_existing_files_hashed": 760,
+      "protected_roots": [
+        "ml/ (including historical data/models/results and SOC code)",
+        "documentation/ (except explicit status link)",
+        "data/external/iot23/subsets/",
+        "README.md",
+        "CLAUDE.md"
+      ],
+      "soc_code_unchanged": true,
+      "unchanged_pre_existing_files": 759
+    },
+    "model_trained": false,
+    "new_tests": "none: documentation only, no selector introduced",
+    "note": "Existing fixture tests exercise small validation graphs; no full Capture-9 extraction/linkage rerun or fitting experiment.",
+    "pre_change_baseline": {
+      "inference_tests_passed": 47,
+      "preprocessing_tests_passed": 188
+    },
+    "python_tests_passed": 452,
+    "python_tests_skipped": 0,
+    "reason": "documentation only; UI/server code unchanged",
+    "selector_executed": false,
+    "status": "passed",
+    "strategy_consistency_checks_passed": 86,
+    "suites": [
+      {
+        "command": "venv/bin/python -B -m unittest discover -s ml/preprocessing -p 'test_*.py'",
+        "reported_seconds": 3.2,
+        "tests_passed": 188
+      },
+      {
+        "command": "venv/bin/python -B -m unittest discover -s ml/inference -p 'test_*.py'",
+        "reported_seconds": 1.169,
+        "tests_passed": 47
+      },
+      {
+        "command": "venv/bin/python -B -m unittest discover -s ml/integration -p 'test_*.py'",
+        "reported_seconds": 87.839,
+        "tests_passed": 19
+      },
+      {
+        "command": "venv/bin/python -B -m unittest discover -s ml/incidents -p 'test_*.py'",
+        "reported_seconds": 71.581,
+        "tests_passed": 167
+      },
+      {
+        "command": "venv/bin/python -B -m unittest discover -s ml/pipeline -p 'test_*.py'",
+        "reported_seconds": 1.37,
+        "tests_passed": 19
+      },
+      {
+        "command": "venv/bin/python -B -m unittest discover -s ml/detection -p 'test_*.py'",
+        "reported_seconds": 0.003,
+        "tests_passed": 12
+      }
+    ],
+    "training_scripts_imported_or_executed": false,
+    "warnings": "Existing Python 3.14 SQLite ResourceWarnings in source-pinned freezer fixtures; tests pass, code unchanged."
+  },
+  "training_authorized": false
+}

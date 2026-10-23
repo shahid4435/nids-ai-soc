@@ -1,0 +1,1155 @@
+{
+  "architecture": {
+    "current_flow": [
+      "Pinned PCAP",
+      "FTP observations and two rules",
+      "DirectoryStore",
+      "IncidentRepository and Investigator",
+      "Observables",
+      "Uncertain timeline",
+      "Deterministic analysis",
+      "Guarded deterministic provider",
+      "T1110.001 candidate",
+      "Analyst judgment",
+      "Non-executing recommendations",
+      "JSON/Markdown report",
+      "PeelSight SPA"
+    ],
+    "proposed_minimum": "One managed host, one unprivileged application process, one operator/writer, up to nine viewers, separate bounded privileged capture utility, existing durable directory stores, controlled access boundary if independent browsers required, minimal configuration/logs/verified backup",
+    "technology": [
+      "Python standard-library ThreadingHTTPServer",
+      "Scapy 2.7.0",
+      "Static HTML/CSS/JavaScript",
+      "Directory-backed JSON, SHA-256, immutable revisions",
+      "tcpdump and pyftpdlib for optional laboratory acquisition",
+      "NumPy/pandas/scikit-learn and CICFlowMeter in separate research tooling"
+    ]
+  },
+  "assessment_date": "2026-10-20",
+  "audit_scope": {
+    "actual_web_package": "ml/demo",
+    "baseline_git_state": "Pre-existing modified README/retraining documentation/detect.py and many untracked source/documentation packages; preserved",
+    "documentation_json_before_task": 25,
+    "documentation_markdown_before_task": 30,
+    "frontend_backend_directories_present": false,
+    "method": "Inventory and AST parse all Python sources without executing; direct critical-path inspection; existing hash-pinned reports/results reused; explicit regression suite; no expensive dataset extraction or research reruns",
+    "public_launcher": "ml.peelsight.server",
+    "python_files": 152,
+    "python_lines": 29710,
+    "recent_commit": "76f926c"
+  },
+  "backend_persistence": {
+    "absolute_evidence_paths": true,
+    "backup_restore": "Not implemented/tested; first restore must preserve bound absolute path",
+    "crash_recovery": "Incomplete/interrupted artifacts fail closed; multi-write resume/reconciliation not implemented",
+    "cross_process_lock": false,
+    "default_workspace": "/tmp/peelsight-workspace",
+    "process_local_lock": true,
+    "raw_capture_hash_checked_on_reload": true,
+    "single_worker": true,
+    "storage": "Existing directory stores adequate for bounded single instance with hardening"
+  },
+  "backlog": [
+    {
+      "acceptance_criteria": "Interface/BPF/time/packet/byte limits, full snaplen, start/stop/drop/error/link/time/version/hash metadata; permission failure and cancellation preserve explicit incomplete status; web never privileged",
+      "area": "Capture",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`capture_localhost_ftp.py`, new small adapter beside it; existing hashing; no prerequisite beyond agreed lab/interface",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Add bounded authorized-interface acquisition/source manifest; current utility is loopback lab-only",
+      "priority": "P0",
+      "priority_qualification": "P0",
+      "requires_later_training_authorization": false,
+      "task_id": "C01"
+    },
+    {
+      "acceptance_criteria": "Operator selects an allowlisted source, digest verified, immutable source reference retained; repeated registration does not create independent evidence; existing fixture still works",
+      "area": "Intake",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "C01",
+        "D01",
+        "S01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`ml/demo/service.py`, `server.py`, pipeline/store; C01, D01, S01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Register completed local captures instead of one fixed fixture; no arbitrary upload",
+      "priority": "P0",
+      "priority_qualification": "P0",
+      "requires_later_training_authorization": false,
+      "task_id": "I01"
+    },
+    {
+      "acceptance_criteria": "Supported fresh capture produces traceable observations/rules; no-alert/unsupported/incomplete capture distinguishable; 16 MiB/100k/4 MiB/256 limits fail explicitly; no ML inference or silent loss",
+      "area": "Flow/detection",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "C01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`inspect_ftp_pcap.py`, `ftp_*rule.py`, `pipeline/offline.py`, native readiness tooling; C01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Validate capture completeness, session/exclusion/support envelope and downstream bounds; reuse both FTP rules",
+      "priority": "P0",
+      "priority_qualification": "P0",
+      "requires_later_training_authorization": false,
+      "task_id": "D01"
+    },
+    {
+      "acceptance_criteria": "Incident selector and empty states use actual IDs; no incident for no alert; selected evidence/report never crosses incidents; existing one-incident workflow preserved",
+      "area": "Incidents/UI",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "I01",
+        "D01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`ml/demo/{service,server}.py`, `static/app.js`, `ml/incidents/`; I01, D01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Handle zero/one/multiple incidents and partial derived stages; current view requires one",
+      "priority": "P0",
+      "priority_qualification": "P0",
+      "requires_later_training_authorization": false,
+      "task_id": "I02"
+    },
+    {
+      "acceptance_criteria": "Second process cannot mutate active workspace; port failure leaves state intact; restart retains complete runs; malformed job isolated with original bytes retained",
+      "area": "Persistence",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`ml/demo/{service,server}.py`, existing stores; none; parallel with C01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Durable configured workspace, process lock before recovery, per-job corruption isolation; existing lock is process-local",
+      "priority": "P0",
+      "priority_qualification": "P0",
+      "requires_later_training_authorization": false,
+      "task_id": "S01"
+    },
+    {
+      "acceptance_criteria": "Kill/disk-failure cases never publish false ready; reconciliation avoids duplicate judgments; stopped-writer backup restores at original absolute path with all hashes/IDs verified; no automatic evidence rewriting",
+      "area": "Evidence/recovery",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "S01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`pipeline/store.py`, `incidents/repository.py`, review/report sidecars, service; S01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Make interrupted multi-write operations inspectable/recoverable; add basic backup/restore runbook",
+      "priority": "P0",
+      "priority_qualification": "P0",
+      "requires_later_training_authorization": false,
+      "task_id": "S02"
+    },
+    {
+      "acceptance_criteria": "Shared-display mode explicitly limited to trusted operator, or independent browsers have protected access with viewer mutations denied; operator review works; Host/Origin protections retained; no root server",
+      "area": "Access",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": true,
+      "depends_on": [
+        "S01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`ml/demo/server.py`, service/UI, small deployment configuration; S01; before remote exposure",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Support chosen viewing model; current endpoint loopback-only, no authenticated roles",
+      "priority": "P0",
+      "priority_qualification": "P0 conditional",
+      "requires_later_training_authorization": false,
+      "task_id": "A01"
+    },
+    {
+      "acceptance_criteria": "All G01–G11 evidence-backed PASS, fresh protected H, unchanged Capture-34 diagnostic role; fixed targets and subsequent G12 authorization before fitting. No speculative capture download or threshold relaxation",
+      "area": "ML data gate",
+      "blocked_by_external_evidence": true,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [],
+      "difficulty": "HIGH",
+      "files_and_dependencies": "v2 plan/screening/reservation, existing native/annotation/linkage/freezing helpers; authoritative new evidence required",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Obtain/validate only defensible v2 critical C&C and overlapping Benign groups; current gate BLOCKED",
+      "priority": "P0",
+      "priority_qualification": "P0 ML branch",
+      "requires_later_training_authorization": false,
+      "task_id": "M01"
+    },
+    {
+      "acceptance_criteria": "Locked RF/contract/score policy, independent evaluation targets passed, source-to-inference parity, release allowlist, versioned prediction events; failed release withheld; old evidence and historical block still validate",
+      "area": "ML release/hook",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "M01"
+      ],
+      "difficulty": "HIGH",
+      "files_and_dependencies": "separate v2 namespace, strict inference patterns, `pipeline/schema.py`, correlation/investigation/report boundaries; M01 + later explicit authorization",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Later separately authorized RF v2 fit/evaluation/promotion and schema hook; v1 remains withheld",
+      "priority": "P0",
+      "priority_qualification": "P0 ML branch",
+      "requires_later_training_authorization": true,
+      "task_id": "M02"
+    },
+    {
+      "acceptance_criteria": "Intended sources packaged; raw data remains ignored; clean environment installs pinned runtime; source digest, writable durable path, port/disk/permissions checked; current ML disposition unambiguous; secrets not required",
+      "area": "Release/config",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "S01",
+        "C01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "README/guides, requirements, launcher, new small run/config files; S01; C01 for capture add-on",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Reproducible minimal install/start/stop/preflight and complete source release; current working files mostly untracked",
+      "priority": "P1",
+      "priority_qualification": "P1",
+      "requires_later_training_authorization": false,
+      "task_id": "R01"
+    },
+    {
+      "acceptance_criteria": "Run/capture IDs connect stage failures to retained artifacts without credentials; bounded storage/event budget and stop instructions; full disk stops cleanly; no heavy telemetry stack",
+      "area": "Operations",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "S01",
+        "C01"
+      ],
+      "difficulty": "LOW",
+      "files_and_dependencies": "server/service/acquisition and run guide; S01, C01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Basic bounded logs, failure diagnostics, retention/free-space checks; current HTTP/job errors only",
+      "priority": "P1",
+      "priority_qualification": "P1",
+      "requires_later_training_authorization": false,
+      "task_id": "O01"
+    },
+    {
+      "acceptance_criteria": "Ten-reader test with one writer has correct IDs, no lost/duplicate decisions or 500s; record latency/RSS/disk. Proposed budgets: p95 status ≤2 s, detail ≤10 s, report ≤30 s, supported analysis ≤60 s on designated host; failures block release pending bounded fixes",
+      "area": "Capacity",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "I02",
+        "A01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "server/service and focused integration/load controls; I02, A01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Measure and bound one operator plus up to nine readers; no load proof exists",
+      "priority": "P1",
+      "priority_qualification": "P1",
+      "requires_later_training_authorization": false,
+      "task_id": "Q01"
+    },
+    {
+      "acceptance_criteria": "Fresh-source evidence→report works in both themes/desktop/mobile; no/failed/multi incidents, disconnect/stale review, disabled Live and blocked ML remain honest; no console/runtime errors",
+      "area": "UI/workflow",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "I02",
+        "S02",
+        "A01"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`test_demo.py`, `browser_smoke.mjs`, theme tests, UI; I02, S02, A01",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Extend browser/API regression to actual accepted sources and failure states; existing smoke is fixture-only",
+      "priority": "P1",
+      "priority_qualification": "P1",
+      "requires_later_training_authorization": false,
+      "task_id": "Q02"
+    },
+    {
+      "acceptance_criteria": "Source and raw-copy digests match; deterministic IDs/replay; permission/malformed/truncated/oversize/stop/restart/disk/stale failures explicit; no historical experiment reruns; invariants preserved",
+      "area": "Regression/failure",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "C01",
+        "D01",
+        "I01",
+        "I02",
+        "S01",
+        "S02"
+      ],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "existing pipeline/incidents/inference/integration/FTP tests and capture tests; C01–S02",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Freeze repeatable target regression commands including capture/restore controls",
+      "priority": "P1",
+      "priority_qualification": "P1",
+      "requires_later_training_authorization": false,
+      "task_id": "Q03"
+    },
+    {
+      "acceptance_criteria": "One operator follows setup→capture→review→report and restore/restart without developer edits; viewers see actual current run and blocked ML; fallback replay labelled as replay",
+      "area": "Demo/runbook",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "R01",
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "difficulty": "LOW",
+      "files_and_dependencies": "product/integration/run guides; R01, Q01–Q03",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Rehearse owned-network controls with expected rule outcomes and limitations; existing guide uses prepared fixture",
+      "priority": "P1",
+      "priority_qualification": "P1",
+      "requires_later_training_authorization": false,
+      "task_id": "R02"
+    },
+    {
+      "acceptance_criteria": "Bounded history stays usable; no new data or risk metrics manufactured",
+      "area": "UI convenience",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "I02"
+      ],
+      "difficulty": "LOW",
+      "files_and_dependencies": "existing service/static UI; I02",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Optional run search/pagination or durable drafts only if measured history use warrants",
+      "priority": "P2",
+      "priority_qualification": "P2",
+      "requires_later_training_authorization": false,
+      "task_id": "P201"
+    },
+    {
+      "acceptance_criteria": "Credentials kept server-side, timeout/failure/rejection preserved, baseline authoritative; never required to call the current demonstration complete",
+      "area": "External LLM",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "`ai_analysis.py` provider interface; privacy/timeout policy and explicit separate scope",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Optional real provider behind existing guard; current provider is deterministic",
+      "priority": "P2",
+      "priority_qualification": "P2",
+      "requires_later_training_authorization": false,
+      "task_id": "P202"
+    },
+    {
+      "acceptance_criteria": "Each new claim has explicit packet-grounded support/version/tests; no full-catalog or generalized threat-coverage claim",
+      "area": "Broader rules/mappings",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [],
+      "difficulty": "MEDIUM",
+      "files_and_dependencies": "current rules/analysis/knowledge; new independently testable evidence requirements",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Optional additional protocol evidence and curated techniques after bounded target",
+      "priority": "P2",
+      "priority_qualification": "P2",
+      "requires_later_training_authorization": false,
+      "task_id": "P203"
+    },
+    {
+      "acceptance_criteria": "Excluded from this release; never enable Live as a cosmetic substitute",
+      "area": "Continuous monitoring",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [
+        "R02"
+      ],
+      "difficulty": "HIGH",
+      "files_and_dependencies": "future capture architecture; current bounded release first",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "Rotation/session continuity, sensor lifecycle and true Live UI",
+      "priority": "P3",
+      "priority_qualification": "P3",
+      "requires_later_training_authorization": false,
+      "task_id": "P301"
+    },
+    {
+      "acceptance_criteria": "Explicitly excluded, no implementation scheduled",
+      "area": "Enterprise/response",
+      "blocked_by_external_evidence": false,
+      "conditional_for_independent_browser_access": false,
+      "depends_on": [],
+      "difficulty": "HIGH",
+      "files_and_dependencies": "none required for target",
+      "implemented_by_this_task": false,
+      "objective_and_current_state": "HA/Kubernetes/distributed processing/enterprise identity/SOAR/autonomous containment",
+      "priority": "P3",
+      "priority_qualification": "P3",
+      "requires_later_training_authorization": false,
+      "task_id": "P302"
+    }
+  ],
+  "completion_matrix": [
+    {
+      "Actual working behavior and source": "`ml/training/` and saved `ml/results/`: RF baselines, distribution/output-shift triggers, periodic/adaptive updates, sample-size and multiseed work, retention, grouped/leakage checks, candidate acceptance research",
+      "Before target readiness": "Preserve; no rewrite or operational retraining claim",
+      "Dependency / limit": "CICIDS flow CSVs, offline/oracle labels; grouping identical feature vectors is not capture independence",
+      "Subsystem / status": "Historical RF/retraining — **COMPLETE, research scope**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/inference/predict.py`, `compatibility.py`; `ml/detection/detect.py` delegates to strict benchmark interface",
+      "Before target readiness": "Preserve hard block; M02 governs a separate future release",
+      "Dependency / limit": "Pinned 78-feature input/model; PCAP compatibility deliberately rejected",
+      "Subsystem / status": "Historical inference — **COMPLETE, benchmark scope**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/preprocessing/deterministic_flows.py`: deterministic flow IDs, packet ranges, ordered nine features, manifests",
+      "Before target readiness": "C01/D01 source-specific semantics and exclusion checks",
+      "Dependency / limit": "Classic PCAP DLT 1/113, unfragmented IPv4 TCP/UDP; timeout windows, not complete sessions",
+      "Subsystem / status": "Native extraction — **WORKING BUT NEEDS HARDENING for new sources**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "WORKING BUT NEEDS HARDENING"
+    },
+    {
+      "Actual working behavior and source": "`iot23_annotations.py`, `validate_iot23*.py`, freezers, materializer/checkpoint verifier; frozen 9/3/34 artifacts",
+      "Before target readiness": "Reuse helpers; do not repurpose v1 policies or frozen assignments",
+      "Dependency / limit": "Strict provenance, strong one-to-one linkage; retained-population limitations remain",
+      "Subsystem / status": "Dataset validation/freezing — **COMPLETE, existing releases**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/models/iot23-native-rf-integration-v1/`, diagnosis and v2 plan",
+      "Before target readiness": "M01 then M02; no model activation now",
+      "Dependency / limit": "Native v1 technical parity does not establish detection adequacy; no accepted v2 groups",
+      "Subsystem / status": "Operational RF / v2 — **BLOCKED**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "BLOCKED"
+    },
+    {
+      "Actual working behavior and source": "`ml/detection/capture_localhost_ftp.py` invokes tcpdump and generates real loopback FTP controls",
+      "Before target readiness": "C01",
+      "Dependency / limit": "Hardcoded loopback/filter/server port; existing permissions and pyftpdlib required; no general source adapter",
+      "Subsystem / status": "Real-interface acquisition — **PARTIAL**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "PARTIAL"
+    },
+    {
+      "Actual working behavior and source": "`ml/pipeline/offline.py`, `schema.py`, FTP rules/reassembly",
+      "Before target readiness": "D01; preserve unsupported/no-alert distinctions",
+      "Dependency / limit": "Plaintext TCP/21; 16 MiB, 100,000 packets, 4 MiB FTP payload; no generalized network threat coverage",
+      "Subsystem / status": "Offline evidence/rules — **WORKING BUT NEEDS HARDENING**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "WORKING BUT NEEDS HARDENING"
+    },
+    {
+      "Actual working behavior and source": "`ml/pipeline/store.py`: copy original, check hashes, manifest last, reject inconsistent reloads",
+      "Before target readiness": "S01/S02 for operational durability",
+      "Dependency / limit": "Local digests, not signatures or protection from complete store rewriting; incomplete directories need handling",
+      "Subsystem / status": "Evidence integrity — **COMPLETE, bounded contract**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/incidents/{correlation,repository,investigation}.py`: alert seeds, shared sessions, explicit evidence chain, OPEN→REVIEWED→CLOSED",
+      "Before target readiness": "I01/I02; administrative status is separate from review judgment",
+      "Dependency / limit": "Per-capture, conservative grouping; no alert yields no incident; UI does not expose lifecycle transitions",
+      "Subsystem / status": "Correlation/investigation/lifecycle — **COMPLETE, bounded contract**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/incidents/observables.py`: deduplicated values with all occurrences/provenance",
+      "Before target readiness": "Reuse unchanged in I02",
+      "Dependency / limit": "Verified incident fields only; no malicious IOC verdict or reputation service",
+      "Subsystem / status": "Observables — **COMPLETE, contextual candidate scope**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/incidents/timeline.py`: exact recorded times, open bounds, intervals, unknown/indeterminate ordering",
+      "Before target readiness": "D01/I02 surface limits without silent truncation",
+      "Dependency / limit": "Unverified capture clock; 256-entry ceiling; ordering is not causality",
+      "Subsystem / status": "Timeline — **COMPLETE, bounded contract**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/incidents/analysis.py`: cited facts/findings/hypotheses/unknowns",
+      "Before target readiness": "Reuse; A01 preserves visible limits",
+      "Dependency / limit": "FTP-specific deterministic reasoning, not general breach determination",
+      "Subsystem / status": "Evidence analysis — **COMPLETE, FTP scope**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/incidents/ai_analysis.py`, `ai_artifact.py`: provider-neutral request/guard/persistence, unavailable/rejected states",
+      "Before target readiness": "External provider optional P2, not required for this release",
+      "Dependency / limit": "Current provider is deterministic, explicitly not an actual LLM; no remote transport/configuration",
+      "Subsystem / status": "Guarded AI — **PARTIAL overall; deterministic path works**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "PARTIAL"
+    },
+    {
+      "Actual working behavior and source": "`attack_mapping.py`, `knowledge/attack-demo-v1.json`",
+      "Before target readiness": "Preserve candidate wording; no full-catalog requirement",
+      "Dependency / limit": "Only T1110.001; confirmation disabled for current evidence",
+      "Subsystem / status": "ATT&CK — **COMPLETE, curated candidate scope**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`analyst_review.py`, `response_recommendations.py`: exact-target, append-only judgments; three preservation/investigation proposals",
+      "Before target readiness": "S02/A01; no autonomous blocking",
+      "Dependency / limit": "Reviewer self-attributed; no action execution or response approval authority",
+      "Subsystem / status": "Review/recommendations — **COMPLETE for trusted local caller**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`reporting.py`: validated JSON/Markdown, source and latest-review binding",
+      "Before target readiness": "S02/A01",
+      "Dependency / limit": "Derived snapshots deliberately become stale; exports span multiple writes",
+      "Subsystem / status": "Reports — **COMPLETE, bounded contract**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "COMPLETE"
+    },
+    {
+      "Actual working behavior and source": "`ml/integration/offline_soc.py`, `ml/demo/service.py` compose existing stages",
+      "Before target readiness": "I01/I02",
+      "Dependency / limit": "CLI runner and web detail require exactly one incident; fixed web fixture",
+      "Subsystem / status": "End-to-end orchestration — **PARTIAL for new sources**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "PARTIAL"
+    },
+    {
+      "Actual working behavior and source": "`ml/demo/static/`: navigation, evidence drawer, Local/disabled Live, dark/light, responsive views, loading/error/reconnect states",
+      "Before target readiness": "I02/Q01/Q02; preserve current visual design",
+      "Dependency / limit": "Selected-run/one-incident scope; no live feed, arbitrary upload, users or devices",
+      "Subsystem / status": "Dashboard/product shell — **WORKING BUT NEEDS HARDENING**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "WORKING BUT NEEDS HARDENING"
+    },
+    {
+      "Actual working behavior and source": "Directory stores, immutable repository revisions, atomic job-file replacement, in-process RLock and one worker",
+      "Before target readiness": "S01/S02",
+      "Dependency / limit": "Single-process assumptions; absolute evidence paths; default `/tmp`; no transactional multi-step recovery",
+      "Subsystem / status": "Persistence/jobs — **WORKING BUT NEEDS HARDENING**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "WORKING BUT NEEDS HARDENING"
+    },
+    {
+      "Actual working behavior and source": "HTTP Host/Origin checks and shared mutation token exist in `ml/demo/server.py`",
+      "Before target readiness": "A01; shared-screen showing already possible",
+      "Dependency / limit": "Bound to 127.0.0.1; token is not user authentication",
+      "Subsystem / status": "Remote access/basic authorization — **MISSING for independent browser viewers**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "MISSING"
+    },
+    {
+      "Actual working behavior and source": "Public launcher, runtime pin, guides and HTTP/job errors exist",
+      "Before target readiness": "R01/O01/S02",
+      "Dependency / limit": "No service/backup/config deployment package, disk/port preflight or restore drill",
+      "Subsystem / status": "Packaging/preflight/logs/backup — **PARTIAL**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "PARTIAL"
+    },
+    {
+      "Actual working behavior and source": "No implementation claimed",
+      "Before target readiness": "Explicitly excluded",
+      "Dependency / limit": "Outside controlled single-instance scope",
+      "Subsystem / status": "HA, enterprise SOAR, autonomous response — **NOT REQUIRED FOR TARGET**",
+      "bounded_scope_is_not_deployment_ready": true,
+      "status": "NOT REQUIRED FOR TARGET"
+    }
+  ],
+  "dashboard": {
+    "current_analysis": "Deterministic baseline and guarded deterministic selections, not actual LLM",
+    "dark_light_themes": true,
+    "existing_scope": "Pinned capture, selected run, single incident; overview/alerts/evidence/timeline/analysis/ATT&CK/review/recommendations/report/system",
+    "external_llm_configured": false,
+    "future_scope": "Accepted capture selection, incident selection, zero/multiple/partial states and viewer/operator gating; preserve design",
+    "live_disabled": true,
+    "local_active": true
+  },
+  "demonstration": {
+    "cannot_demonstrate": [
+      "Validated operational PCAP RF predictions",
+      "Continuous live monitoring",
+      "Actual external LLM analysis",
+      "Confirmed malicious IOC/ATT&CK verdict from current rule evidence",
+      "Autonomous response",
+      "Independent ten-browser deployment without access/capacity work"
+    ],
+    "existing_fixture_expected": {
+      "incident_sessions": 5,
+      "non_executing_recommendations_after_review": 3,
+      "observables": 16,
+      "review_after_user_action": 1,
+      "rule_alerts": 2,
+      "timeline_entries": 22
+    },
+    "fresh_capture_counts_predetermined": false,
+    "target_steps": [
+      "Install pinned runtime and capture add-on on designated host; preflight durable workspace/interface/linktype/permissions",
+      "Unprivileged server and controlled operator/viewer route",
+      "Owned-lab disposable FTP successful/few-mistake control plus separate rapid-rejection exercise",
+      "Bounded capture with actual drop/count/hash/completion metadata",
+      "Register completed immutable source; use existing evidence contract and unchanged rules",
+      "Select actual incident or show no-alert/unsupported failure outcome without fabrication",
+      "Inspect packet/session/capture provenance, observables and uncertain timeline",
+      "Show deterministic analysis and qualifying ATT&CK candidate only",
+      "Record exact-target analyst judgment; recommendations remain proposals",
+      "Export report and trace claim to retained PCAP digest",
+      "Restart/reload and verify; separately rehearse restore; fallback replay explicitly labelled"
+    ],
+    "today": "Pinned FTP evidence-to-report workflow for a trusted local operator; saved laboratory captures can be processed/replayed at lower layers"
+  },
+  "deployment": {
+    "authentication": false,
+    "bind_address": "127.0.0.1",
+    "capture_addon_requirements": [
+      "tcpdump",
+      "pyftpdlib",
+      "OS capture permission",
+      "Supported interface/link type"
+    ],
+    "current_start_command": "venv/bin/python -B -m ml.peelsight.server --workspace /tmp/peelsight-workspace --port 8766",
+    "current_url": "http://127.0.0.1:8766",
+    "normal_runtime_env_credentials_required": false,
+    "observed_environment": {
+      "cicflowmeter": "0.5.0",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "pyftpdlib": "2.2.0",
+      "python": "3.14.7",
+      "scapy": "2.7.0",
+      "scikit_learn": "1.9.1"
+    },
+    "raw_captures_and_models_ignored_by_git": true,
+    "runtime_required_package": "scapy==2.7.0",
+    "runtime_requirements": "ml/demo/requirements.txt",
+    "shared_mutation_token_is_user_authentication": false,
+    "ten_independent_remote_clients_supported": false
+  },
+  "deployment_ready_definition": "For this project, release readiness requires a designated single-host environment with reproducible install and explicit viewing model; a bounded authorized fresh capture supported by the documented parser; actual rule evidence traceable to retained bytes; correct zero/one/multi incident handling; all existing investigation/review/report invariants; durable restart, writer isolation and tested restore; bounded storage/errors/logging; and passing targeted regression, browser and measured viewer tests. Capture privilege stays outside the server; raw evidence is access-restricted. Unsupported traffic and unavailable stages are explicit.\n\nThe rule/SOC release must say exactly that ML is blocked, AI is deterministic, mappings are candidates and recommendations are unexecuted. It is **not** the full real-network ML release. That additional claim requires the unchanged v2 gate, subsequent training authorization, qualified evaluation and explicit release promotion/inference parity. Unknown prerequisites mean BLOCKED, not a deadline-driven exception.",
+  "execution_stages": [
+    {
+      "Depends on / parallel work": "No implementation",
+      "Exit criterion": "Two audit documents and honest baseline; no behavior changed",
+      "Stage": "0 Audit/freeze — this task",
+      "Tasks": "Current-state map and protected artifact inventory"
+    },
+    {
+      "Depends on / parallel work": "S01 can run in parallel",
+      "Exit criterion": "Complete authorized capture yields supported replayable evidence; ML blocked",
+      "Stage": "1 Bounded real-network ingestion",
+      "Tasks": "C01, D01"
+    },
+    {
+      "Depends on / parallel work": "May start with stage 1",
+      "Exit criterion": "Second-process/restart/interruption/backup controls pass",
+      "Stage": "2 Durable single instance",
+      "Tasks": "S01, S02"
+    },
+    {
+      "Depends on / parallel work": "Stages 1/2; reuse all SOC stages",
+      "Exit criterion": "Fresh source and zero/one/multi incident outcomes visible through existing UI",
+      "Stage": "3 Source-to-dashboard integration",
+      "Tasks": "I01, I02"
+    },
+    {
+      "Depends on / parallel work": "Stage 2; packaging parallel with stage 3",
+      "Exit criterion": "Viewing model secure, runtime reproducible, privileges/logs/storage bounded",
+      "Stage": "4 Controlled access/configuration",
+      "Tasks": "A01, R01, O01"
+    },
+    {
+      "Depends on / parallel work": "Stages 3/4",
+      "Exit criterion": "Measured reader/writer, browser, evidence, failure and restore checks pass",
+      "Stage": "5 Workflow/capacity regression",
+      "Tasks": "Q01, Q02, Q03"
+    },
+    {
+      "Depends on / parallel work": "Stage 5",
+      "Exit criterion": "Repeatable event package and rehearsal without developer intervention",
+      "Stage": "6 Packaging and operator rehearsal",
+      "Tasks": "R02, final R01 check"
+    },
+    {
+      "Depends on / parallel work": "Stage 6",
+      "Exit criterion": "Fresh network→reviewed evidence report shown with supported-scope statement",
+      "Stage": "7 Final bounded demonstration",
+      "Tasks": "Execute section 15 and record actual results"
+    },
+    {
+      "Depends on / parallel work": "May screen metadata in parallel; fitting waits on gate/authorization",
+      "Exit criterion": "Qualified independent evaluation + explicit promotion; repeat application regression before any ML claim",
+      "Stage": "M Separate ML milestone",
+      "Tasks": "M01 then later M02"
+    }
+  ],
+  "executive_summary": {
+    "biggest_five_blockers": [
+      "No supported fresh-capture source intake; fixed web fixture and one-incident detail",
+      "Native RF v1 withheld; v2 data/feature gate blocked",
+      "Workspace writer isolation, interruption recovery and backup/restore unproven",
+      "Independent-browser protected access and ten-client capacity absent",
+      "Source release, source-artifact provisioning, dependencies and preflight packaging incomplete"
+    ],
+    "strongest_completed_scope": "Evidence-linked saved-PCAP FTP investigation through reviewed non-executing recommendations and reports"
+  },
+  "files_changed_by_this_task": [
+    "documentation/project_readiness/project_readiness_audit.md",
+    "documentation/project_readiness/project_readiness_audit.json"
+  ],
+  "ml": {
+    "capture34_role": "DIAGNOSTIC_ONLY",
+    "capture49_role": "HOLDOUT_CANDIDATE_INGESTION_DEFERRED; metadata only; untouched",
+    "ctu13_scenario5": "DEFER; 24 current explicit C&C labels; historical 206 unresolved; full-payload Benign controls and packet linkage unresolved",
+    "current_operational_status": "pcap_unvalidated",
+    "future_insertion": "After separate data/fit/evaluation/promotion approval, versioned native inference hook with strict feature batch, allowlisted artifact and distinct evidence-linked prediction event; preserve old schema/historical block and test downstream non-FTP assumptions",
+    "gate_status_scope": "Reuse latest v2 screening status for the recorded collection; current CTU-13 assessment remains DEFER. No fresh gate execution or clearance by this audit.",
+    "historical_feature_count": 78,
+    "historical_model": "historical-rf-standalone-v1",
+    "historical_pcap_compatibility": "BLOCKED",
+    "missed_bidirectional_payload_cc": 1395,
+    "missed_publisher_cc": 1397,
+    "native_disposition": "WITHHELD",
+    "native_feature_count": 9,
+    "native_feature_order": [
+      "duration_seconds",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_ip_bytes",
+      "bwd_ip_bytes",
+      "fwd_payload_bytes",
+      "bwd_payload_bytes",
+      "fwd_tcp_flag_or",
+      "bwd_tcp_flag_or"
+    ],
+    "native_model": "iot23-native-rf-integration-v1",
+    "operational_boundary": "Current pipeline creates blocked status; current schema rejects predictions. Standalone native engine remains callable but returns operational false; later WITHHELD policy is not a constructor prohibition.",
+    "saved_benign_fpr": {
+      "denominator": 869,
+      "numerator": 33,
+      "percent": 3.7975
+    },
+    "saved_final_attack_recall": {
+      "denominator": 1615,
+      "numerator": 218,
+      "percent": 13.4985
+    },
+    "training_malicious_exact_vectors": 2,
+    "v2_gate_items": {
+      "G01": "PARTIAL",
+      "G02": "BLOCKED",
+      "G03": "BLOCKED",
+      "G04": "BLOCKED",
+      "G05": "PARTIAL",
+      "G06": "PARTIAL",
+      "G07": "NOT YET TESTED",
+      "G08": "NOT YET TESTED",
+      "G09": "PARTIAL",
+      "G10": "BLOCKED",
+      "G11": "PASS",
+      "G12": "BLOCKED"
+    },
+    "v2_gate_status": "BLOCKED"
+  },
+  "out_of_scope": [
+    "Enterprise HA",
+    "Kubernetes",
+    "Multi-region",
+    "Distributed processing",
+    "Production-scale traffic",
+    "Enterprise RBAC/tenancy",
+    "Enterprise SOC connectors",
+    "Autonomous blocking",
+    "Advanced SOAR",
+    "Full ATT&CK catalog",
+    "Threat-intelligence enrichment",
+    "Arbitrary public uploads",
+    "Continuous monitoring for this bounded release",
+    "External AI configuration for minimum release",
+    "Deep learning/additional classifiers/anomaly detector",
+    "Automated retraining deployment",
+    "Framework/microservice rewrite",
+    "Heavy observability stack"
+  ],
+  "parallelism": [
+    "C01 and S01 can begin in parallel",
+    "Small metadata-first ML data screening can proceed without influencing protected holdout",
+    "Packaging starts after durable configuration",
+    "Model fit/hook waits for full v2 gate and subsequent authorization"
+  ],
+  "preservation": {
+    "comparison_status": "PASS",
+    "full_sha256_files": 815,
+    "pre_existing_changes_preserved": true,
+    "pre_existing_differences": [],
+    "pre_existing_files": 1094,
+    "remaining_external_data_check": "size and nanosecond mtime",
+    "source_model_history_frozen_subset_partition_hashes": {
+      "data/external/iot23/partitions/iot23-native-rf-split-v1/manifest.json": {
+        "bytes": 22033,
+        "sha256": "cee8dcf27730203e6aa03d7fa19da0d4e4efff640ea8cd743ce0ad53521b613b"
+      },
+      "data/external/iot23/subsets/iot23-capture3-strong-v1/records.jsonl.gz": {
+        "bytes": 2417332,
+        "sha256": "2afc7174be5d46e3e0a42383420a668b0ddb47c2c47c2625e9ca3278e12a7d8d"
+      },
+      "data/external/iot23/subsets/iot23-capture34-strong-v1/records.jsonl": {
+        "bytes": 5774720,
+        "sha256": "16afd2f8f7158a9f71ee7641fd96e0213c2a90e69c341159a7932e5ec0b3b678"
+      },
+      "data/external/iot23/subsets/iot23-capture9-strong-v1/records.jsonl.gz": {
+        "bytes": 2989714576,
+        "sha256": "868200a39e30b05b1bd34d38d34438ad8bf37475c632f2031124f14c0461e01d"
+      },
+      "documentation/integration_model/ctu13_scenario5_assessment.json": {
+        "bytes": 118658,
+        "sha256": "1cba170709b77589909d77959e8a522b62ad800678407c86b851d72cf0ea1be9"
+      },
+      "documentation/integration_model/integration_rf_generalization_diagnosis.json": {
+        "bytes": 187520,
+        "sha256": "c2bf09f81c7348814f4986b161ed7fb9a3d43b1b4c6b080e9c02d028aec9b8ca"
+      },
+      "documentation/integration_model/v2_data_feature_plan.json": {
+        "bytes": 28052,
+        "sha256": "50fd69d98fc86dd8da98c873eb46a118403b3bb85a2799db9a2b8894258d4046"
+      },
+      "documentation/integration_model/v2_holdout_reservation.json": {
+        "bytes": 2315,
+        "sha256": "1ac84b096895beda25b6872f8a9747834e82e19e19e16216070c8fa1670ffbd7"
+      },
+      "ml/models/iot23-native-rf-integration-v1/manifest.json": {
+        "bytes": 13145,
+        "sha256": "76d6c6c1fa17ba7474712c6b449333bb95e781d6f6ae71635282c7b32dcf576a"
+      },
+      "ml/models/iot23-native-rf-integration-v1/model.joblib": {
+        "bytes": 52115,
+        "sha256": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3"
+      },
+      "ml/preprocessing/deterministic_flows.py": {
+        "bytes": 11465,
+        "sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579"
+      },
+      "ml/training/random_forest_model.pkl": {
+        "bytes": 10071673,
+        "sha256": "0d3712afb303fdb8ae8fe8f71d0244a955b4d325518861fccd82e20879072f16"
+      }
+    }
+  },
+  "priorities": {
+    "P0_conditional_independent_browser_access": [
+      "A01"
+    ],
+    "P0_core": [
+      "C01",
+      "I01",
+      "D01",
+      "I02",
+      "S01",
+      "S02"
+    ],
+    "P0_separately_gated_ml": [
+      "M01",
+      "M02"
+    ],
+    "P1": [
+      "R01",
+      "O01",
+      "Q01",
+      "Q02",
+      "Q03",
+      "R02"
+    ],
+    "P2": [
+      "P201",
+      "P202",
+      "P203"
+    ],
+    "P3_excluded": [
+      "P301",
+      "P302"
+    ]
+  },
+  "readiness": {
+    "deployment_ready": false,
+    "engineering_estimate_percent": 65,
+    "estimate_is_measurement": false,
+    "operational_pcap_ml_ready": false,
+    "remaining_core_engineering_stages": 7,
+    "rule_soc_release_can_proceed_without_ml": true,
+    "scope": "Controlled single-host, approximately ten-person real-network rule/SOC demonstration plus an explicitly blocked future ML branch",
+    "separate_gated_ml_milestone": true
+  },
+  "real_network": {
+    "capture_permissions": "OS capture-device permissions; port-21 laboratory server binding may require privileges depending on host. Do not elevate HTTP process.",
+    "current_capture": "Standalone hardcoded loopback FTP tcpdump driver",
+    "event_contract": "nids-evidence-v1",
+    "existing_limits": {
+      "capture_bytes": 16777216,
+      "ftp_payload_bytes": 4194304,
+      "packets": 100000,
+      "timeline_entries": 256
+    },
+    "fresh_capture_web_ingestion": false,
+    "general_interface_capture_service": false,
+    "native_darwin_loopback_compatibility": "Not established; DLT_NULL unsupported by native extractor",
+    "native_linktypes": [
+      1,
+      113
+    ],
+    "native_transport_scope": "Classic PCAP; unfragmented IPv4 TCP/UDP",
+    "recommended_task": "C01",
+    "reusable_entry": "ml.pipeline.offline.run(pcap, output)",
+    "rules_are_malicious_labels": false
+  },
+  "recommendation": {
+    "first_task": "C01",
+    "first_task_objective": "Bounded capture-source adapter/manifest around existing tcpdump pattern; completed authorized lab PCAP enters existing offline pipeline with ML still blocked",
+    "ml_parallel_branch": "M01 evidence gate, then separate authorization and M02; no model work authorized here",
+    "next_sequence": [
+      "C01/D01 alongside S01",
+      "S02",
+      "I01/I02",
+      "A01/R01/O01",
+      "Q01/Q02/Q03",
+      "R02",
+      "Controlled rule/SOC demonstration"
+    ],
+    "no_roadmap_features_implemented": true
+  },
+  "reliability_risks": [
+    {
+      "ID": "R01",
+      "Minimum treatment; current claim boundary": "Acquire process lock before recovery; S01. No cross-process safety today",
+      "Observed mechanism / practical risk": "`DemoService.__init__` marks running jobs interrupted before HTTP bind. A second process using the same workspace can alter the first process's active metadata even if its port bind fails"
+    },
+    {
+      "ID": "R02",
+      "Minimum treatment; current claim boundary": "Preserve bad bytes, isolate/display failure; S01",
+      "Observed mechanism / practical risk": "One malformed `job.json` can interrupt startup/history because all jobs are read without per-job isolation"
+    },
+    {
+      "ID": "R03",
+      "Minimum treatment; current claim boundary": "Durable path + source preflight + restore-to-original-path drill; S01/S02/R01",
+      "Observed mechanism / practical risk": "Temporary workspace, absolute evidence paths and ignored assets can cause missing state or broken relocation"
+    },
+    {
+      "ID": "R04",
+      "Minimum treatment; current claim boundary": "Forced-stop/disk-failure tests and explicit recovery/reconciliation; S02. No silent overwrite",
+      "Observed mechanism / practical risk": "Multi-file review/recommendation/report writes can stop between stages; manifest-last evidence can remain incomplete"
+    },
+    {
+      "ID": "R05",
+      "Minimum treatment; current claim boundary": "Measure ten readers/one writer; Q01. Cache only verified immutable results if measurement requires it",
+      "Observed mechanism / practical risk": "Each investigation rehashes raw evidence/recomputes correlation; derived presentation repeats checks under a global service lock"
+    },
+    {
+      "ID": "R06",
+      "Minimum treatment; current claim boundary": "Bound traffic/history for the event; Q01/O01. No claimed load capacity",
+      "Observed mechanism / practical risk": "One worker rejects simultaneous starts; ThreadingHTTPServer has no application request timeout/rate limit; run history grows unbounded"
+    },
+    {
+      "ID": "R07",
+      "Minimum treatment; current claim boundary": "Validate supported envelope, preserve evidence and expose unavailable stage; D01/I02",
+      "Observed mechanism / practical risk": "16 MiB/100k/4 MiB and 256 timeline limits differ; a valid input can exceed a later stage"
+    },
+    {
+      "ID": "R08",
+      "Minimum treatment; current claim boundary": "Validate capture completion/container separately; D01. Native rejection behavior cannot be attributed to the FTP path",
+      "Observed mechanism / practical risk": "Scapy operational reader is not the strict native container validator; truncated input may not receive equivalent completeness checks"
+    },
+    {
+      "ID": "R09",
+      "Minimum treatment; current claim boundary": "Explicit exclusion/support metadata, packet-grounded supported-source checks; C01/D01",
+      "Observed mechanism / practical risk": "Missing packets, reordering/gaps, encrypted/unsupported protocols and partial sessions limit FTP findings; native link types differ"
+    },
+    {
+      "ID": "R10",
+      "Minimum treatment; current claim boundary": "Explicit stale/rebuild and zero/multi/partial API/UI tests; I02/S02/Q02",
+      "Observed mechanism / practical risk": "Source/code/knowledge/review changes invalidate derived artifacts; UI assumes one incident and populated derived sections"
+    },
+    {
+      "ID": "R11",
+      "Minimum treatment; current claim boundary": "Keep local path; test unavailable/rejected states. No remote availability claim",
+      "Observed mechanism / practical risk": "Provider errors are sanitized, but remote timeouts are delegated to a future provider; current provider is local deterministic"
+    },
+    {
+      "ID": "R12",
+      "Minimum treatment; current claim boundary": "Fetch authoritative current review/report before retry; Q02/S02",
+      "Observed mechanism / practical risk": "Client disconnect can leave a completed review uncertain to the user; HTTP latest-review preconditions reject stale resubmission, but target digests alone do not deduplicate repository-level repeated reviews; multi-write failure remains"
+    },
+    {
+      "ID": "R13",
+      "Minimum treatment; current claim boundary": "Preflight free space, bounded event budget, manual verified backup; O01/S02",
+      "Observed mechanism / practical risk": "No disk-reserve/retention policy or backup scheduler exists; evidence is copied per run"
+    },
+    {
+      "ID": "R14",
+      "Minimum treatment; current claim boundary": "Current disposition index/runbook must point to completed diagnosis/v2 gate; R01/M02. Do not rewrite historical results",
+      "Observed mechanism / practical risk": "Early training/partition docs and release manifest retain earlier readiness language"
+    }
+  ],
+  "required_report_sections": [
+    {
+      "number": 1,
+      "title": "Executive summary"
+    },
+    {
+      "number": 2,
+      "title": "Current architecture and audit scope"
+    },
+    {
+      "number": 3,
+      "title": "Current-state completion matrix"
+    },
+    {
+      "number": 4,
+      "title": "Real-network readiness"
+    },
+    {
+      "number": 5,
+      "title": "ML readiness and practical future insertion"
+    },
+    {
+      "number": 6,
+      "title": "Backend and persistence readiness"
+    },
+    {
+      "number": 7,
+      "title": "Dashboard readiness"
+    },
+    {
+      "number": 8,
+      "title": "Deployment readiness"
+    },
+    {
+      "number": 9,
+      "title": "Reliability risks"
+    },
+    {
+      "number": 10,
+      "title": "Security risks for the small deployment"
+    },
+    {
+      "number": 11,
+      "title": "Complete remaining-work backlog"
+    },
+    {
+      "number": 12,
+      "title": "P0 / P1 / P2 / P3 classification"
+    },
+    {
+      "number": 13,
+      "title": "Dependencies"
+    },
+    {
+      "number": 14,
+      "title": "Proposed execution sequence"
+    },
+    {
+      "number": 15,
+      "title": "End-to-end demonstration plan"
+    },
+    {
+      "number": 16,
+      "title": "Definition of deployment-ready"
+    },
+    {
+      "number": 17,
+      "title": "Explicitly out of scope"
+    },
+    {
+      "number": 18,
+      "title": "Final recommendation, baseline validation and preservation"
+    }
+  ],
+  "schema_version": "peelsight-project-readiness-audit-v1",
+  "security": {
+    "existing_controls": [
+      "Loopback binding",
+      "Host/Origin validation",
+      "Shared per-process mutation token",
+      "32 KiB JSON request cap",
+      "Strict request fields",
+      "Fixed assets/catalog",
+      "CSP/nosniff/referrer headers",
+      "DOM text-safe rendering",
+      "No response execution mechanism"
+    ],
+    "needed_for_target": [
+      "Unprivileged server and separate capture privilege",
+      "Restricted raw-evidence/backups filesystem access and retention",
+      "Disposable authorized lab traffic",
+      "Protected read-only viewing boundary if independently accessed",
+      "Trusted hash-pinned model artifacts only"
+    ],
+    "no_enterprise_identity_requirement": true
+  },
+  "task_type": "AUDIT_AND_PLAN_ONLY",
+  "validation": {
+    "broad_suite": {
+      "code_failures": 0,
+      "command": "venv/bin/python -B -m unittest ml.demo.test_demo ml.peelsight.test_server ml.pipeline.test_offline ml.incidents.test_incidents ml.incidents.test_observables ml.incidents.test_timeline ml.incidents.test_analysis ml.incidents.test_ai_analysis ml.incidents.test_attack_mapping ml.incidents.test_analyst_review ml.incidents.test_reporting ml.integration.test_offline_soc ml.inference.test_predict ml.inference.test_compatibility_audit ml.inference.test_semantic_disposition ml.inference.test_integration ml.preprocessing.test_deterministic_flows ml.preprocessing.test_iot23_annotations ml.preprocessing.test_compare_iot23_validated_groups ml.training.test_diagnose_integration_rf",
+      "elapsed_seconds": 259.888,
+      "passed_in_sandbox": 353,
+      "sandbox_bind_errors": 3,
+      "skipped": 0,
+      "tests_run": 356
+    },
+    "browser_smoke_rerun": false,
+    "capture_privilege_test_performed": false,
+    "capture_replay": {
+      "command": "venv/bin/python -B ml/detection/validate_ftp_attempts.py --captures ml/results/localhost_ftp/20260923T174916_687756Z ml/results/localhost_ftp/20260923T175935_819561Z --output /tmp/peelsight-readiness-replay",
+      "passed": 7,
+      "total": 7
+    },
+    "distinct_python_tests_passed": 368,
+    "document_consistency_checks_passed": 112,
+    "ftp_unit": {
+      "command": "venv/bin/python -B ml/detection/test_ftp_attempt_rule.py",
+      "passed": 12
+    },
+    "git_diff_check": "PASS",
+    "http_permission_rerun": {
+      "command": "venv/bin/python -B -m unittest ml.demo.test_demo.HTTPTests",
+      "elapsed_seconds": 20.652,
+      "passed": 3,
+      "reason": "Sandbox denied loopback server binding; rerun with binding allowed",
+      "tests_run": 3
+    },
+    "new_document_consistency_check": "PASS",
+    "new_tests_needed": false,
+    "node_theme": {
+      "command": "node --test ml/demo/test_theme.mjs",
+      "passed": 10
+    },
+    "other_checks": [
+      "node --check ml/demo/static/app.js",
+      "node --check ml/demo/static/theme.js",
+      "venv/bin/python -B -m ml.peelsight.server --help"
+    ],
+    "project_model_training_performed": false,
+    "session_controls": {
+      "command": "venv/bin/python -B ml/detection/ftp_rule_validation.py --output /tmp/peelsight-readiness-session-controls",
+      "passed": 17,
+      "total": 17
+    },
+    "ten_client_load_test_performed": false,
+    "test_toy_fit_note": "Existing feature-contract fixtures may fit temporary tiny RFs; no project/historical/native-v1 model is fit or modified"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "actual_packets_replayed": 3526992,
+  "all_native_packet_facts_verified": true,
+  "benign_capture_coverage": "unresolved",
+  "candidate_status_counts": {
+    "unmatched": 32912,
+    "unique_candidate": 10304,
+    "multiple_same_label": 156,
+    "conflicting_labels": 0
+  },
+  "capture_sha256": "dd31911957f744eaa96da6c3b10237d622c3d2e3f33c8f8a1f12c894b31309ac",
+  "corroborated_checks": {
+    "all_four_corroborators_and_one_to_one": 6255,
+    "duration_exact_numeric_equal": 6586,
+    "no_other_flow_packets_in_source_interval": 6616,
+    "one_to_one_source_reference": 6616,
+    "transaction_bytes_equal_native_ip_bytes": 6284
+  },
+  "corroborated_flow_count": 6616,
+  "corroborated_source_attack_category_counts": {
+    "": 6361,
+    " Fuzzers ": 74,
+    " Reconnaissance ": 54,
+    " Shellcode ": 9,
+    "Backdoor": 2,
+    "DoS": 10,
+    "Exploits": 93,
+    "Generic": 12,
+    "Worms": 1
+  },
+  "corroborated_source_label_counts": {
+    "0": 6361,
+    "1": 255
+  },
+  "coverage_percent": {
+    "candidate": 24.11694180577331,
+    "corroborated": 15.254080973900212,
+    "trusted_labelled": 0.0,
+    "stronger_empirical": 14.42174674905469
+  },
+  "disposition": "NOT_SUITABLE_FOR_INTEGRATION_MODEL_TRAINING",
+  "files": {
+    "flow_linkage_checks.jsonl": "bd8b1c98efaedc4d46a3602bf5ba37f5abaf069fa1db342f6b071d9456577e80"
+  },
+  "input_audit_sha256": "ce9d201c7c19987097decf13d96144b19cc061fda40c3fbf88a5e5dd8267510f",
+  "mapping_graph": {
+    "byte_equivalent_candidate_row_groups": 143,
+    "candidate_edges": 10687,
+    "distinct_source_rows": 10687,
+    "duplicate_key_extra_candidate_rows": 221,
+    "duplicate_key_groups_in_candidate_source_rows": 160,
+    "duplicate_keys_with_binary_conflicts": 0,
+    "native_flows_to_multiple_source_rows": 156,
+    "scope": "All source rows participating in candidate graph, not global CSV duplicate census",
+    "source_rows_to_multiple_native_flows": 0
+  },
+  "native_flow_count": 43372,
+  "policy_version": "unsw-no-transfer-without-established-membership-v1",
+  "publisher_membership_evidence_present": false,
+  "reason": "Reproducible empirical links do not establish authoritative source row packet membership or complete benign coverage; no publisher mapping/clock/segmentation contract is present.",
+  "schema_version": "nids-unsw-actual-linkage-validation-v1",
+  "source_sha256": {
+    "audit": "395c2435db8e02faf475e76edc9b18d97526a9c91a05e8b015c2ecd87ed4a959",
+    "dictionary": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+    "native_extractor": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+    "validator": "9109d79652c3f4c0542e317d5e07ba7e5ae3341226cd463f4c6d0bf38b34a682"
+  },
+  "training_ready": false,
+  "transferred_labels": 0,
+  "trusted_attack_labelled_flows": 0,
+  "trusted_benign_labelled_flows": 0,
+  "trusted_label_distribution": {},
+  "unique_candidate_source_label_counts": {
+    "0": 9509,
+    "1": 795
+  },
+  "additional_empirical_evidence": {
+    "stronger_empirical_source_label_counts": {
+      "0": 6202,
+      "1": 53
+    },
+    "examples": {
+      "transaction_bytes_equal_native_ip_bytes": {
+        "actual_packet_facts_verified": true,
+        "assigned_attack_cat": null,
+        "assigned_label": null,
+        "capture_id": "capture:sha256:dd31911957f744eaa96da6c3b10237d622c3d2e3f33c8f8a1f12c894b31309ac",
+        "corroborated": true,
+        "flow_id": "flow:ae0286a3d8838388f61e97e5b4d54411d0066e35ce72140e2f2a91ba75ce003a",
+        "source_evidence": [
+          {
+            "attack_category_raw": "",
+            "directional_packet_counts_equal": true,
+            "duration_exact_numeric_equal": true,
+            "floor_time_bounds_equal": true,
+            "source_degree": 1,
+            "source_label": "0",
+            "source_reference": "csv:sha256:6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8#data-row=387214",
+            "transaction_bytes_equal_native_ip_bytes": false
+          }
+        ],
+        "source_interval_packet_check": {
+          "extra_packet_count": 0,
+          "flow_id": "flow:ae0286a3d8838388f61e97e5b4d54411d0066e35ce72140e2f2a91ba75ce003a",
+          "lower": 1424219010000000000,
+          "packet_count": 90,
+          "upper": 1424219013000000000
+        },
+        "status": "unique_candidate",
+        "transfer_decision": "withheld; publisher packet membership/clock/boundaries not established"
+      },
+      "duration_exact_numeric_equal": {
+        "actual_packet_facts_verified": true,
+        "assigned_attack_cat": null,
+        "assigned_label": null,
+        "capture_id": "capture:sha256:dd31911957f744eaa96da6c3b10237d622c3d2e3f33c8f8a1f12c894b31309ac",
+        "corroborated": true,
+        "flow_id": "flow:83553bf2c126a34a4551144a68bc651f3a0f38150836f96322edf44973422b0c",
+        "source_evidence": [
+          {
+            "attack_category_raw": "",
+            "directional_packet_counts_equal": true,
+            "duration_exact_numeric_equal": false,
+            "floor_time_bounds_equal": true,
+            "source_degree": 1,
+            "source_label": "0",
+            "source_reference": "csv:sha256:6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8#data-row=387914",
+            "transaction_bytes_equal_native_ip_bytes": true
+          }
+        ],
+        "source_interval_packet_check": {
+          "extra_packet_count": 0,
+          "flow_id": "flow:83553bf2c126a34a4551144a68bc651f3a0f38150836f96322edf44973422b0c",
+          "lower": 1424219860000000000,
+          "packet_count": 18,
+          "upper": 1424219890000000000
+        },
+        "status": "unique_candidate",
+        "transfer_decision": "withheld; publisher packet membership/clock/boundaries not established"
+      }
+    }
+  },
+  "label_distribution": {
+    "trusted_benign": 0,
+    "trusted_attack": 0,
+    "unassigned_native_flows": 43372
+  },
+  "repeat_validation": {
+    "full_csv_audit_recomputed_identical": true,
+    "packet_replay_validations_byte_identical": true,
+    "first_run": "/tmp/nids-unsw-actual-linkage-1",
+    "repeat_run": "/tmp/nids-unsw-actual-linkage-2",
+    "canonical_artifacts": "data/external/unsw_nb15/validation/actual-linkage-v1/1-pcap",
+    "validation_sha256": "f37a03a07ba1416fd8e6810c2533fa12002a87045954fccd9aaf94e48915739a"
+  },
+  "verification": {
+    "tests": {
+      "preprocessing": 68,
+      "inference_compatibility": 47,
+      "integration": 19,
+      "incidents": 167,
+      "pipeline": 19,
+      "ftp": 12,
+      "total": 332,
+      "skips_reported": 0
+    },
+    "new_linkage_regression_tests": 12,
+    "session_controls": "17/17 passed",
+    "capture_replay": "7/7 passed",
+    "model_trained": false,
+    "labels_transferred": false,
+    "historical_artifacts_or_extractor_modified": false,
+    "git_diff_check": "passed",
+    "protected_preexisting_files_sha256_checked": 715,
+    "protected_preexisting_files_changed": 0,
+    "existing_regression_suites_passed": true,
+    "compatibility_gate": {
+      "status": "pcap_unvalidated",
+      "reason": "compatibility_unvalidated",
+      "pcap_inference_allowed": false,
+      "model_version": "historical-rf-standalone-v1",
+      "assessment_version": "historical-pcap-disposition-v1",
+      "assessment_sha256": "5b91ed0bf537af926742bbb203e8ec92a12b55c04fe366fc90af0b8158175760",
+      "feature_contract_version": null,
+      "extractor_version": "0.5.0",
+      "historical_schema_version": "cicids2017-historical-78-v1",
+      "assessment_integrity": "verified",
+      "unresolved_features": 78
+    }
+  },
+  "metric_definitions": {
+    "byte_equivalent_candidate_row_groups": "Identical canonical parsed 49-field records; this compares field values, not physical CSV quoting/line bytes."
+  }
+}

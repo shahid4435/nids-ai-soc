@@ -527,3 +527,308 @@ Across these five resamplings of the **same dataset**, adaptive retraining reach
 The older sample-size experiments above considered **10%** a promising candidate under their setups. The current trigger comparison fixed its retraining sample at **5%**; the five-seed result is **not a 5%-versus-10% sample-size comparison** and establishes no optimal size. The next focused question is how labelled sample size affects recall, old-attack retention, false positives and retraining cost under the **same** validated trigger, using held-out rows and carefully checking for duplicate or session leakage. Chronological/independent traffic and analyst-label delay are separate future validations.
 
 The runner stores its detailed per-seed outputs, logs, paired differences and notes in `ml/results/multiseed_validation/`. This section records results reported by the completed five-seed terminal summary; it should be checked against those CSVs before using exact numbers in a research paper.
+
+## 14.5 Controlled localhost FTP validation preparation (23 September 2026)
+
+Starting evidence reported for `bruteforce.pcap`: 30 benign ML predictions,
+30 failed FTP login sessions from packet inspection, one separate FTP rule
+alert, and 17/17 passing synthetic rule controls. These do not establish ML
+improvement or malicious intent. No model was loaded or retrained for this step.
+
+Environment checked using the project `venv`: Scapy **2.7.0**, tcpdump **4.99.1**
+(Apple 158, libpcap 1.10.1). pyftpdlib was initially missing; **2.2.0** was
+installed with its pyasyncore/pyasynchat dependencies. Loopback interface: `lo0`.
+
+Added `ml/detection/capture_localhost_ftp.py`. It starts a temporary FTP server
+bound only to `127.0.0.1:21`, with a disposable account and no file-write
+permission. Port 21 preserves compatibility with the existing parser. Each
+scenario gets a separate real packet capture:
+
+| Scenario | Sessions | Expected 230 / 530 replies | Expected rule alerts |
+| --- | ---: | --- | ---: |
+| Successful logins | 10 | 10 / 0 | 0 |
+| Few login mistakes | 3 | 0 / 3 | 0 |
+| Rapid failure burst | 10 | 0 / 10 | 1 |
+
+The runner waits for tcpdump readiness before sending traffic, checks client
+authentication outcomes, stops capture, and runs the existing parser and rule.
+It verifies session, USER, PASS and reply counts, absence of reported gaps,
+ambiguity and missing SYNs, and alert counts. PCAPs, tcpdump logs, session CSVs,
+alerts, hashes and summaries go to a fresh timestamped directory under
+`ml/results/localhost_ftp/`. PCAPs contain disposable lab credentials; extracted
+summaries contain counts. Existing captures and models are not overwritten.
+
+**Execution status:** capture validation is pending. The sandbox blocked binding;
+outside the sandbox, macOS denied binding to privileged port 21. `sudo -n`
+reported that a password is required. Run in a local terminal from the project
+root (sudo will request the local administrator password):
+
+```bash
+sudo venv/bin/python ml/detection/capture_localhost_ftp.py
+```
+
+Expect three PASS lines, then an output directory. Do not record success until
+the real capture checks pass. Results created by sudo may be owned by root.
+These controls validate extraction and rule behaviour on loopback, not field
+precision/recall or ML generalization. The rule still uses session-end timing
+and cannot distinguish benign repeated mistakes from hostile intent. Slow
+failures and multiple attempts in one connection remain separate future capture
+controls. No retraining is authorized at this stage.
+
+### First capture run and corrective changes
+
+Run `20260923T173944_374134Z` completed with only **1/3 controls passing**:
+successful logins recorded 9/10 sessions and nine 230 replies; the three-mistake
+control passed; the burst recorded ten sessions but only nine 530 replies.
+The burst still produced one alert, which alone does not pass capture validation.
+tcpdump reported 198/220 captured/received packets for successes and 210/220
+for the burst, with zero kernel drops. This supports pending capture-buffer
+data at shutdown as the likely cause; zero drops and zero parser gaps do not
+establish that a capture includes its final packets or complete sessions.
+
+The runner now requests tcpdump `--immediate-mode` (supported by the installed
+binary), retains `-U` output flushing, and allows one second after traffic.
+The original 0.5-second wait with `-U` alone did not ensure kernel-buffer delivery.
+Checks remain unchanged. The original captures are retained as failed evidence.
+
+The run also exposed a `Bad file descriptor` exception when the main thread
+closed the server while the worker was polling kqueue. Server polling now uses
+bounded iterations and an explicit stop event; the worker closes its own server
+in `finally`, and worker errors are propagated. Local checks passed for normal
+shutdown and simulated polling-error cleanup in the same thread, plus Python
+compilation and whitespace checks. These checks do not validate live capture.
+
+**Retest pending:** automated sudo execution still requires a password. Rerun
+the command above in a local terminal. All three real capture controls must
+pass before proceeding to further FTP scenarios or ML comparison. No model
+was loaded or retrained.
+
+### Completed extended FTP controls and frozen-model comparison
+
+The extended capture run `ml/results/localhost_ftp/20260923T174916_687756Z`
+passed all five session/command/reply and rule checks. Comparison results are
+in `ml/results/ftp_ml_comparison/20260923T175101_989751Z`:
+
+| Control | Sessions / extracted flows | ML benign / attack | Rule alerts |
+| --- | ---: | ---: | ---: |
+| Successful logins | 10 / 10 | 10 / 0 | 0 |
+| Few login mistakes | 3 / 3 | 3 / 0 | 0 |
+| Rapid failure burst | 10 / 10 | 10 / 0 | 1 |
+| Slow failures | 5 / 5 | 5 / 0 | 0 |
+| Ten failures in one connection | 1 / 1 | 1 / 0 | 0 |
+
+The slow control spanned 72.546 seconds, with at most four qualifying sessions
+in 60 seconds. The single-connection control contained ten PASS commands and
+ten 530 replies but counted as only one qualifying session. The lab server's
+login-attempt limit was raised to 20 to permit this control. These are confirmed
+limitations of the current session-based rule, not successful attack detections.
+
+All 29 extracted flows passed the checked adapter; all were predicted benign.
+`compare_ftp_ml.py` verifies capture hashes, the model's 78-feature schema and
+training duplicate-header consistency, saves predictions and rejected rows,
+and checks that the model file hash remains unchanged. No retraining occurred.
+The installed CICFlowMeter 0.5.0 CLI has a positional-argument failure; the
+comparison uses its API and stops wall-clock garbage collection for offline
+replay. Feature-extractor parity with CICIDS2017 remains unverified, so these
+predictions are exploratory and are not an accuracy or recall estimate.
+
+tcpdump reported zero kernel drops for all controls. The slow-control log has
+110 captured versus 126 received-by-filter packets despite all expected FTP
+evidence being present; the cause is unresolved. Passing application-level
+checks must not be described as proof of packet-complete capture.
+
+Next: investigate exact authentication-event extraction and pairing, preserving
+this rule as a baseline; validate multiple failures within a connection and
+benign recovery before changing detection thresholds. Slow-pattern coverage
+needs a separately evaluated longer-window policy.
+
+### Authentication-attempt pairing verified against saved captures
+
+The workspace already contained `ftp_attempt_rule.py`, its transport-record
+tests, and the recovery capture run `20260923T175935_819561Z`. Replayed those
+recovery captures and extended run `20260923T174916_687756Z` with the new
+`ml/detection/validate_ftp_attempts.py`. The validator verifies original PCAP
+hashes, requires all seven distinct controls, reruns both extractors and rules,
+checks exact outcome sequences and session counts, rejects excluded or
+incomplete sessions, and saves event evidence and comparison results.
+
+All **7/7 capture controls** passed. All **10 transport-record unit tests**
+also passed, covering retransmission, segmentation, ambiguous/incomplete
+streams, command/reply pairing, recovery, and window boundaries.
+
+| Control | Failures / successes | Session alerts | Attempt alerts |
+| --- | ---: | ---: | ---: |
+| Successful logins | 0 / 10 | 0 | 0 |
+| Few login mistakes | 3 / 0 | 0 | 0 |
+| Rapid failure burst | 10 / 0 | 1 | 1 |
+| Slow failures | 5 / 0 | 0 | 0 |
+| Ten failures in one connection | 10 / 0 | 0 | 1 |
+| Two failures then success | 2 / 1 | 0 | 0 |
+| Five failures then success | 5 / 1 | 0 | 1 |
+
+Results: `ml/results/ftp_attempt_validation/20260923T180756_954186Z/summary.json`.
+Reproduce from the project root:
+
+```bash
+venv/bin/python -m unittest discover -s ml/detection -p test_ftp_attempt_rule.py -v
+venv/bin/python ml/detection/validate_ftp_attempts.py --captures ml/results/localhost_ftp/20260923T174916_687756Z ml/results/localhost_ftp/20260923T175935_819561Z
+```
+
+The existing attempt rule pairs PASS with its response and uses reply line
+completion times. Five failures within an inclusive 60-second window trigger
+one review alert per endpoint pair per run. A later success does not erase
+earlier failures. This also means five benign mistakes can trigger an alert;
+the controls verify behavior, not malicious intent or field accuracy. Whole
+sessions with ambiguous or incomplete exchanges are conservatively excluded.
+No thresholds were changed, no fresh traffic was generated, and no model was
+loaded or retrained. The capture completeness caveat above still applies.
+
+Next: separately evaluate a longer-window policy using slow-failure and benign
+recovery controls before choosing thresholds or integrating live detection.
+
+### Longer-window experiment: coverage versus benign recovery
+
+Added `ml/detection/compare_ftp_windows.py` to compare five failures within
+60, 120, and 300 seconds. The evaluator accepts an explicit experimental
+window; the default remains 60 seconds and alternative windows use distinct
+experimental rule IDs. Successes still do not erase failures. Existing capture
+hashes and extracted outcome sequences are checked before comparison.
+
+Seven saved capture controls and six synthetic event scenarios matched their
+expected behavior across all three windows (**39/39 comparisons**). The
+12 parser/rule unit tests and seven baseline capture regression controls passed.
+
+| Evidence / scenario | 60s alerts | 120s alerts | 300s alerts |
+| --- | ---: | ---: | ---: |
+| Saved slow failures (~72s) | 0 | 1 | 1 |
+| Synthetic five failures over 240s | 0 | 0 | 1 |
+| Synthetic five failures over 360s | 0 | 0 | 0 |
+| Synthetic two mistakes then recovery | 0 | 0 | 0 |
+| Synthetic five mistakes over 80s then recovery | 0 | 1 | 1 |
+| Synthetic failures interspersed with successes over 240s | 0 | 0 | 1 |
+
+The synthetic benign/attack intent labels are assumptions. The identical
+failure patterns demonstrate that a longer window cannot establish intent.
+These controls quantify scenario behavior, not field false-positive rates.
+The saved capture completeness limitations still apply.
+
+Reproduce:
+
+```bash
+venv/bin/python ml/detection/compare_ftp_windows.py --captures ml/results/localhost_ftp/20260923T174916_687756Z ml/results/localhost_ftp/20260923T175935_819561Z
+```
+
+Each run saves `summary.json`, `report.md`, event fixtures, alert evidence,
+source hashes and capture hashes under `ml/results/ftp_window_comparison/`.
+Decision: keep the default 5-in-60 policy. The 120-second candidate covers the
+saved slow pattern but needs representative labelled benign traffic and an
+acceptable alert budget before promotion. The 300-second candidate adds
+coverage and additional benign-recovery alerts. No model was loaded or retrained.
+
+Next: validate candidates against representative labelled benign and attack
+traffic; resolve ML feature compatibility before integrating model predictions
+and rule alerts into the application.
+
+### Available-data validation and extractor semantic audit
+
+Used the available project data as requested. The inspected training data are
+labelled flow CSVs, not packet-level authentication sequences. No independently
+labelled representative benign FTP PCAP set was found. Consequently they cannot
+establish the field false-positive rate of the longer-window attempt policies.
+
+Replayed `data/pcap/bruteforce.pcap`: 30 sessions, zero excluded sessions,
+30 paired PASS/530 failures, and one review alert for each of the 60-, 120-,
+and 300-second windows. Results and capture hash are in
+`ml/results/ftp_attempt_rule/20260923T181832_991612Z/`; the window comparison
+is in `window_comparison.json`. The filename does not establish malicious intent.
+
+Added `ml/preprocessing/audit_extractor_semantics.py`. It uses constructed
+packets with explicit Ethernet addresses, known lengths, flags and timestamps;
+no packets are sent and no model is loaded. Five checks confirmed adapter
+behavior and three checks found semantic mismatches in installed CICFlowMeter
+0.5.0:
+
+- Two seconds converts to 2,000,000 microseconds and packet rates stay per second.
+- The same IP/TCP packets gain 28 total feature bytes when two Ethernet headers
+  are included. Packet lengths count whole captured packets rather than only
+  TCP payload; the two Ethernet packets total 118 bytes for 10 payload bytes.
+- One CWR flag reports zero; one URG flag reports one CWR. The field aliases
+  forward URG rather than counting CWR independently.
+- A 16-second gap exceeding configured active/clump thresholds leaves the
+  direct Flow API's idle list empty. This isolates Flow.add_packet behavior;
+  it does not validate session expiration or the Java reference implementation.
+
+Final audit: `ml/results/extractor_semantics/20260923T181832_537972Z/report.md`.
+Reproduce with `venv/bin/python ml/preprocessing/audit_extractor_semantics.py`.
+The command reports mismatches as findings; successful execution is not parity
+certification. No reference Java extractor or paired reference output was
+available in the inspected project files. Full training/extraction parity and
+representative-traffic evaluation remain incomplete. Model integration remains
+unvalidated and existing prediction outputs remain exploratory.
+
+Next prerequisite: establish the training extractor version and compare it with
+the current extractor on identical packet fixtures, covering lengths, headers,
+flags, flow boundaries, subflows and active/idle features. Do not patch individual
+fields and infer complete compatibility. The current rule defaults and model
+remain unchanged.
+
+### Pinned Java feature-core comparison
+
+Traced the model training script to `ml/data/processed/network_traffic.csv`.
+The project identifies its data as CICIDS2017; the official
+[dataset page](https://www.unb.ca/cic/datasets/ids-2017.html) names CICFlowMeter
+but does not identify the generation commit. The inspected local training
+script does not preserve that extractor revision either. Thus the exact
+training extractor remains unknown.
+
+Downloaded the official Java repository and pinned comparison to
+[`98a5ebad0df579cc8b43eedd3421b3ae87699901`](https://github.com/ahlashkari/CICFlowMeter/tree/98a5ebad0df579cc8b43eedd3421b3ae87699901).
+Added `ml/preprocessing/compare_reference_core.py` and
+`ml/preprocessing/reference/CompareFlow.java`. The harness compiles the
+unmodified upstream BasicFlow/BasicPacketInfo core with its Commons Math 3.5
+dependency and bundled jNetPcap JAR. It feeds TCP payload/header metadata using
+the conventions inspected in upstream PacketReader. The Python core receives
+the same constructed packets via its API. Saved PCAPs/metadata, raw results,
+source/dependency hashes and the reference revision make the experiment auditable.
+
+**54/78 comparisons matched; 24 differed** (six fixtures times 13 features,
+not a check of all 78 distinct model features). Cases cover two packet lengths,
+bidirectional traffic, CWR, URG, idle gaps and TCP options. Examples:
+
+| Feature / fixture | Pinned Java core | Python + adapter |
+| --- | ---: | ---: |
+| Forward bytes / lengths | 10 | 118 |
+| Forward length standard deviation / lengths | 1.414214 | 1 |
+| Bytes per second / lengths | 5 | 59 |
+| CWR / CWR-only packets | 1 | 0 |
+| CWR / URG-only packets | 0 | 1 |
+| Forward header bytes / TCP options | 64 | 40 |
+| Idle max / idle-gap fixture (microseconds) | 17,000,000 | 0 |
+
+Subflow counts also differ. These are implementation differences, not a claim
+that every Java value is correct. In particular, the Java idle value must not
+be silently substituted for the known fixture gap. Full native PCAP parsing,
+flow termination/segmentation and all other model features remain untested.
+The pinned repository identifies itself as V4; it is not established as the
+revision that generated the original 2017 CSVs.
+
+Report: `ml/results/reference_core_comparison/20260923T193347_289814Z/report.md`.
+Run again with the already downloaded dependencies:
+
+```bash
+venv/bin/python ml/preprocessing/compare_reference_core.py --reference /private/tmp/nids-cicflowmeter-reference --math-jar /private/tmp/nids-commons-math3-3.5.jar
+```
+
+For another environment, clone the official repository and check out the pinned
+revision. Obtain `org.apache.commons:commons-math3:3.5` from Maven Central and
+pass its JAR path. Java and javac are required. Temporary dependency downloads
+are not part of the repository; the result summary records their SHA-256 hashes.
+
+Decision: current Python features cannot be treated as equivalent to the pinned
+Java core, and the current ML output remains exploratory. No extractor patch,
+model retraining, rule-threshold change or live integration was performed.
+The next engineering decision is a reproducible extraction pipeline shared by
+training and inference: either recover/validate the historical extractor with
+paired packet/feature evidence, or build a newly labelled PCAP-derived training
+set with a pinned, tested extractor and retrain separately. Neither path is
+established by relabelling or renaming the current columns.

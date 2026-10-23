@@ -1,0 +1,1666 @@
+{
+  "artifacts": {
+    "contract.json": {
+      "bytes": 2438,
+      "sha256": "0fb0bbb68591e9ec9624513febb934cb71fcdd2c5faabdab3b5193bc0ebe774e"
+    },
+    "final_test_lock.json": {
+      "bytes": 714,
+      "sha256": "e25b10b066904ec2cba0fe66aa09d55b25c010085e18ff9b2b3110ba25e21790"
+    },
+    "final_test_metrics.json": {
+      "bytes": 9404,
+      "sha256": "bb1dd6d84ef6c1faea121da5b13ee406b3fd5a703f1ef8b3760b3b20883ad9c4"
+    },
+    "final_test_started.json": {
+      "bytes": 185,
+      "sha256": "d2af5a75005e4310c1ffb07bc891945549634420abf032614faba4e3f94395e9"
+    },
+    "fit_lock.json": {
+      "bytes": 8259,
+      "sha256": "a377dc25fb15f03a5b5298d9f229dfb01e770d55284eaa53cef9a1ed5bc05053"
+    },
+    "model.joblib": {
+      "bytes": 52115,
+      "sha256": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3"
+    },
+    "test_predictions.jsonl.gz": {
+      "bytes": 445416,
+      "sha256": "9a10718a50a792944dc135b63f3456dbd4800f84ac6f3f0e35e72e713c326a8c"
+    },
+    "validation_metrics.json": {
+      "bytes": 5585,
+      "sha256": "d5a946fe3b99969c43e55f48cc15abc56a613a0b2d071a06b7802a20dd6824b2"
+    },
+    "validation_predictions.jsonl.gz": {
+      "bytes": 987859,
+      "sha256": "2d9885481e9e654af58773bbada09635102445ff5ea4a666ac9ba0b162f5750b"
+    }
+  },
+  "configuration": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": "balanced",
+    "criterion": "gini",
+    "max_depth": null,
+    "max_features": "sqrt",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 100,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "dataset_manifest": {
+    "bytes": 22033,
+    "sha256": "cee8dcf27730203e6aa03d7fa19da0d4e4efff640ea8cd743ce0ad53521b613b"
+  },
+  "deterministic_reload": {
+    "prediction_backend": "joblib sequential; trained n_jobs=-1 unchanged",
+    "predictions_byte_identical": true,
+    "scores_byte_identical": true,
+    "training_rows_checked": 256
+  },
+  "effective_class_weights": {
+    "Benign": 3.0226091161890944,
+    "Malicious": 0.5991037408037576
+  },
+  "feature_contract": {
+    "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+    "extractor_version": "native-integration-flows-v1",
+    "feature_count": 9,
+    "feature_order": [
+      "duration_seconds",
+      "fwd_packets",
+      "bwd_packets",
+      "fwd_ip_bytes",
+      "bwd_ip_bytes",
+      "fwd_payload_bytes",
+      "bwd_payload_bytes",
+      "fwd_tcp_flag_or",
+      "bwd_tcp_flag_or"
+    ],
+    "feature_semantics": {
+      "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+      "bwd_packets": "packets; reverse orientation",
+      "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+      "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+      "duration_seconds": "seconds; last minus first recorded packet epoch",
+      "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+      "fwd_packets": "packets; first-observed orientation",
+      "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+      "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+    },
+    "fitted_transform": "none proposed; any future fitted transform is training-only",
+    "metadata_excluded_from_predictors": [
+      "labels",
+      "detailed labels",
+      "IPs",
+      "ports",
+      "protocol",
+      "absolute timestamps",
+      "capture IDs",
+      "row/flow IDs",
+      "official UIDs",
+      "provenance"
+    ],
+    "missing_extra_reordered_nonfinite_features": "reject; no zero-fill or implicit imputation",
+    "schema_version": "native-packet-features-v1",
+    "segmentation": {
+      "active_ns": 90000000000,
+      "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+      "direction": "first_observed",
+      "idle_ns": 240000000000
+    },
+    "supported_scope": "native extractor supported unfragmented IPv4 TCP/UDP; unsupported packets excluded by frozen contract",
+    "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+  },
+  "files_changed": {
+    "existing_documentation_status_pointers": [
+      "documentation/integration_model/train_validation_test_strategy.md",
+      "documentation/integration_model/iot23_partition_materialization.md",
+      "ml/inference/README.md"
+    ],
+    "generated_model_release": [
+      "ml/models/iot23-native-rf-integration-v1/contract.json",
+      "ml/models/iot23-native-rf-integration-v1/final_test_lock.json",
+      "ml/models/iot23-native-rf-integration-v1/final_test_metrics.json",
+      "ml/models/iot23-native-rf-integration-v1/final_test_started.json",
+      "ml/models/iot23-native-rf-integration-v1/fit_lock.json",
+      "ml/models/iot23-native-rf-integration-v1/model.joblib",
+      "ml/models/iot23-native-rf-integration-v1/test_predictions.jsonl.gz",
+      "ml/models/iot23-native-rf-integration-v1/validation_metrics.json",
+      "ml/models/iot23-native-rf-integration-v1/validation_predictions.jsonl.gz",
+      "ml/models/iot23-native-rf-integration-v1/manifest.json"
+    ],
+    "new_implementation_and_tests": [
+      "ml/training/train_integration_rf.py",
+      "ml/training/integration_metrics.py",
+      "ml/training/verify_integration_rf.py",
+      "ml/training/test_train_integration_rf.py",
+      "ml/training/test_integration_metrics.py",
+      "ml/inference/integration.py",
+      "ml/inference/test_integration.py"
+    ],
+    "new_reports": [
+      "documentation/integration_model/integration_rf_training.md",
+      "documentation/integration_model/integration_rf_training.json"
+    ]
+  },
+  "final_held_out_test": {
+    "full": {
+      "accuracy": 0.4243156199677939,
+      "attack_f1": 0.23365487674169347,
+      "attack_precision": 0.8685258964143426,
+      "attack_recall": 0.13498452012383902,
+      "class_order": [
+        "Benign",
+        "Malicious"
+      ],
+      "confusion_matrix": [
+        [
+          836,
+          33
+        ],
+        [
+          1397,
+          218
+        ]
+      ],
+      "confusion_matrix_axes": {
+        "columns": "predicted",
+        "rows": "actual"
+      },
+      "count": 2484,
+      "false_positive_rate": 0.0379746835443038,
+      "false_positive_rate_denominator": 869,
+      "per_class": {
+        "Benign": {
+          "f1": 0.5390070921985816,
+          "label_value": 0,
+          "precision": 0.37438423645320196,
+          "predicted_support": 2233,
+          "recall": 0.9620253164556962,
+          "support": 869
+        },
+        "Malicious": {
+          "f1": 0.23365487674169347,
+          "label_value": 1,
+          "precision": 0.8685258964143426,
+          "predicted_support": 251,
+          "recall": 0.13498452012383902,
+          "support": 1615
+        }
+      },
+      "prediction_distribution": {
+        "Benign": 2233,
+        "Malicious": 251
+      },
+      "score_distribution": {
+        "count": 2484,
+        "histogram": {
+          "counts": [
+            2229,
+            0,
+            0,
+            3,
+            1,
+            0,
+            0,
+            2,
+            0,
+            249
+          ],
+          "edges": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+        },
+        "maximum": 1.0,
+        "mean": 0.10143317230273753,
+        "median": 0.0,
+        "minimum": 0.0,
+        "quantile_05": 0.0,
+        "quantile_95": 1.0
+      },
+      "score_is_calibrated": false,
+      "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+      "scores_by_actual_class": {
+        "Benign": {
+          "count": 869,
+          "histogram": {
+            "counts": [
+              834,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              33
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 1.0,
+          "mean": 0.03871116225546605,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 0.0
+        },
+        "Malicious": {
+          "count": 1615,
+          "histogram": {
+            "counts": [
+              1395,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              2,
+              0,
+              216
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 1.0,
+          "mean": 0.13518266253869968,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 1.0
+        }
+      }
+    },
+    "mixed_label_exact_vectors": 1,
+    "pattern_membership": {
+      "not_seen_in_validation": {
+        "count": 1925,
+        "original_label_counts": {
+          "Benign": 312,
+          "Malicious": 1613
+        }
+      },
+      "seen_in_validation": {
+        "count": 559,
+        "original_label_counts": {
+          "Benign": 557,
+          "Malicious": 2
+        }
+      },
+      "train_seen": {
+        "count": 830,
+        "original_label_counts": {
+          "Benign": 614,
+          "Malicious": 216
+        }
+      },
+      "train_unseen": {
+        "count": 1654,
+        "original_label_counts": {
+          "Benign": 255,
+          "Malicious": 1399
+        }
+      }
+    },
+    "repeated_exact_vector_rows": 890,
+    "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+    "strata": {
+      "not_seen_in_validation": {
+        "accuracy": 0.2571428571428571,
+        "attack_f1": 0.23200859291084855,
+        "attack_precision": 0.8674698795180723,
+        "attack_recall": 0.13391196528208307,
+        "class_order": [
+          "Benign",
+          "Malicious"
+        ],
+        "confusion_matrix": [
+          [
+            279,
+            33
+          ],
+          [
+            1397,
+            216
+          ]
+        ],
+        "confusion_matrix_axes": {
+          "columns": "predicted",
+          "rows": "actual"
+        },
+        "count": 1925,
+        "false_positive_rate": 0.10576923076923077,
+        "false_positive_rate_denominator": 312,
+        "per_class": {
+          "Benign": {
+            "f1": 0.2806841046277666,
+            "label_value": 0,
+            "precision": 0.16646778042959426,
+            "predicted_support": 1676,
+            "recall": 0.8942307692307693,
+            "support": 312
+          },
+          "Malicious": {
+            "f1": 0.23200859291084855,
+            "label_value": 1,
+            "precision": 0.8674698795180723,
+            "predicted_support": 249,
+            "recall": 0.13391196528208307,
+            "support": 1613
+          }
+        },
+        "prediction_distribution": {
+          "Benign": 1676,
+          "Malicious": 249
+        },
+        "score_distribution": {
+          "count": 1925,
+          "histogram": {
+            "counts": [
+              1672,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              0,
+              0,
+              249
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 1.0,
+          "mean": 0.13012987012987012,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 1.0
+        },
+        "score_is_calibrated": false,
+        "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+        "scores_by_actual_class": {
+          "Benign": {
+            "count": 312,
+            "histogram": {
+              "counts": [
+                277,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                33
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 1.0,
+            "mean": 0.10782051282051282,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 1.0
+          },
+          "Malicious": {
+            "count": 1613,
+            "histogram": {
+              "counts": [
+                1395,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                216
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 1.0,
+            "mean": 0.1344451332920025,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 1.0
+          }
+        }
+      },
+      "seen_in_validation": {
+        "accuracy": 1.0,
+        "attack_f1": 1.0,
+        "attack_precision": 1.0,
+        "attack_recall": 1.0,
+        "class_order": [
+          "Benign",
+          "Malicious"
+        ],
+        "confusion_matrix": [
+          [
+            557,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "confusion_matrix_axes": {
+          "columns": "predicted",
+          "rows": "actual"
+        },
+        "count": 559,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_denominator": 557,
+        "per_class": {
+          "Benign": {
+            "f1": 1.0,
+            "label_value": 0,
+            "precision": 1.0,
+            "predicted_support": 557,
+            "recall": 1.0,
+            "support": 557
+          },
+          "Malicious": {
+            "f1": 1.0,
+            "label_value": 1,
+            "precision": 1.0,
+            "predicted_support": 2,
+            "recall": 1.0,
+            "support": 2
+          }
+        },
+        "prediction_distribution": {
+          "Benign": 557,
+          "Malicious": 2
+        },
+        "score_distribution": {
+          "count": 559,
+          "histogram": {
+            "counts": [
+              557,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 0.73,
+          "mean": 0.0026118067978533094,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 0.0
+        },
+        "score_is_calibrated": false,
+        "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+        "scores_by_actual_class": {
+          "Benign": {
+            "count": 557,
+            "histogram": {
+              "counts": [
+                557,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 0.0
+          },
+          "Malicious": {
+            "count": 2,
+            "histogram": {
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.73,
+            "mean": 0.73,
+            "median": 0.73,
+            "minimum": 0.73,
+            "quantile_05": 0.73,
+            "quantile_95": 0.73
+          }
+        }
+      },
+      "train_seen": {
+        "accuracy": 0.9602409638554217,
+        "attack_f1": 0.9290322580645162,
+        "attack_precision": 0.8674698795180723,
+        "attack_recall": 1.0,
+        "class_order": [
+          "Benign",
+          "Malicious"
+        ],
+        "confusion_matrix": [
+          [
+            581,
+            33
+          ],
+          [
+            0,
+            216
+          ]
+        ],
+        "confusion_matrix_axes": {
+          "columns": "predicted",
+          "rows": "actual"
+        },
+        "count": 830,
+        "false_positive_rate": 0.05374592833876222,
+        "false_positive_rate_denominator": 614,
+        "per_class": {
+          "Benign": {
+            "f1": 0.9723849372384937,
+            "label_value": 0,
+            "precision": 1.0,
+            "predicted_support": 581,
+            "recall": 0.9462540716612378,
+            "support": 614
+          },
+          "Malicious": {
+            "f1": 0.9290322580645162,
+            "label_value": 1,
+            "precision": 0.8674698795180723,
+            "predicted_support": 249,
+            "recall": 1.0,
+            "support": 216
+          }
+        },
+        "prediction_distribution": {
+          "Benign": 581,
+          "Malicious": 249
+        },
+        "score_distribution": {
+          "count": 830,
+          "histogram": {
+            "counts": [
+              581,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              249
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 1.0,
+          "mean": 0.3,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 1.0
+        },
+        "score_is_calibrated": false,
+        "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+        "scores_by_actual_class": {
+          "Benign": {
+            "count": 614,
+            "histogram": {
+              "counts": [
+                581,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                33
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 1.0,
+            "mean": 0.05374592833876222,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 1.0
+          },
+          "Malicious": {
+            "count": 216,
+            "histogram": {
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                216
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 1.0,
+            "mean": 1.0,
+            "median": 1.0,
+            "minimum": 1.0,
+            "quantile_05": 1.0,
+            "quantile_95": 1.0
+          }
+        }
+      },
+      "train_unseen": {
+        "accuracy": 0.15538089480048367,
+        "attack_f1": 0.0028551034975017845,
+        "attack_precision": 1.0,
+        "attack_recall": 0.0014295925661186562,
+        "class_order": [
+          "Benign",
+          "Malicious"
+        ],
+        "confusion_matrix": [
+          [
+            255,
+            0
+          ],
+          [
+            1397,
+            2
+          ]
+        ],
+        "confusion_matrix_axes": {
+          "columns": "predicted",
+          "rows": "actual"
+        },
+        "count": 1654,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_denominator": 255,
+        "per_class": {
+          "Benign": {
+            "f1": 0.26743576297850025,
+            "label_value": 0,
+            "precision": 0.15435835351089588,
+            "predicted_support": 1652,
+            "recall": 1.0,
+            "support": 255
+          },
+          "Malicious": {
+            "f1": 0.0028551034975017845,
+            "label_value": 1,
+            "precision": 1.0,
+            "predicted_support": 2,
+            "recall": 0.0014295925661186562,
+            "support": 1399
+          }
+        },
+        "prediction_distribution": {
+          "Benign": 1652,
+          "Malicious": 2
+        },
+        "score_distribution": {
+          "count": 1654,
+          "histogram": {
+            "counts": [
+              1648,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 0.73,
+          "mean": 0.0017896009673518743,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 0.0
+        },
+        "score_is_calibrated": false,
+        "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+        "scores_by_actual_class": {
+          "Benign": {
+            "count": 255,
+            "histogram": {
+              "counts": [
+                253,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.32,
+            "mean": 0.0025098039215686275,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 0.0
+          },
+          "Malicious": {
+            "count": 1399,
+            "histogram": {
+              "counts": [
+                1395,
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                2,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.73,
+            "mean": 0.0016583273766976414,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 0.0
+          }
+        }
+      }
+    },
+    "strata_policy": "supplementary exact-vector membership; all retained rows remain in full metrics",
+    "unique_exact_vectors": 1594
+  },
+  "interpretation": {
+    "causality": "Training scan-only detailed labels and test composition differ; this comparison does not isolate a causal explanation",
+    "final_attack_recall": "218/1615; 1397 missed attacks",
+    "final_train_unseen_attack_recall": "2/1399; 1397 missed attacks",
+    "historical_comparison": "Separate 9-feature native IoT-23 model vs historical 78-feature CICIDS benchmark; not comparable evaluation populations or reproduced research metrics",
+    "scope": "Retained labelled laboratory windows only; poor transfer to unseen patterns; no calibrated scores or deployment/general/zero-day performance claim"
+  },
+  "label_encoding": {
+    "Benign": 0,
+    "Malicious": 1
+  },
+  "limitations": [
+    "Only one shared-laboratory capture per role; no between-capture uncertainty estimate or statistical independence proof.",
+    "Millions of scan-labelled rows do not imply millions of independent attack instances.",
+    "Capture-3 severe class-dependent selection and unresolved checksum diagnostics.",
+    "Capture-34 selection coverage 37.86%; earlier investigation rules out blind-test claim.",
+    "Repeated patterns and cross-label exact-vector collisions limit representation; semantic replay not exhaustively assessed.",
+    "Validation predates training; no fully chronological deployment experiment.",
+    "Class weighting/downsampling change fitting prior; RF scores uncalibrated.",
+    "No real-network prevalence, broad-family generalization, unknown-attack or zero-day performance claim."
+  ],
+  "metric_reproduction": {
+    "artifact_hashes_verified": true,
+    "metric_replay": {
+      "test": {
+        "count": 2484,
+        "metrics_byte_identical": true
+      },
+      "validation": {
+        "count": 4125,
+        "metrics_byte_identical": true
+      }
+    },
+    "model_reloaded": true,
+    "model_version": "iot23-native-rf-integration-v1",
+    "new_final_test_predictions": 0,
+    "new_model_fits": 0
+  },
+  "model_directory": "ml/models/iot23-native-rf-integration-v1",
+  "model_manifest": {
+    "manifest_id": "model-release:sha256:bb41bb8e67a80ef83bfb394c985c4094444fc20fe532d1e029f19b45a9f2be87",
+    "path": "ml/models/iot23-native-rf-integration-v1/manifest.json",
+    "sha256": "76d6c6c1fa17ba7474712c6b449333bb95e781d6f6ae71635282c7b32dcf576a"
+  },
+  "model_version": "iot23-native-rf-integration-v1",
+  "next_stage": "Bounded native PCAP extractor-to-new-contract parity/provenance integration; preserve scores, label results as model predictions, keep historical gate blocked; no tuning against exposed Capture-34",
+  "partitions": {
+    "test": {
+      "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+      "count": 2484,
+      "original_label_counts": {
+        "Benign": 869,
+        "Malicious": 1615
+      }
+    },
+    "training": {
+      "capture_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "count": 100000,
+      "original_label_counts": {
+        "Benign": 16542,
+        "Malicious": 83458
+      }
+    },
+    "validation": {
+      "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+      "count": 4125,
+      "original_label_counts": {
+        "Benign": 2898,
+        "Malicious": 1227
+      }
+    }
+  },
+  "preservation": {
+    "frozen_sources_unchanged": true,
+    "historical_ml_unchanged": true,
+    "intentional_documentation_changes": [
+      "documentation/integration_model/iot23_partition_materialization.md",
+      "documentation/integration_model/train_validation_test_strategy.md",
+      "ml/inference/README.md"
+    ],
+    "missing": [],
+    "partition_files_sha256_reverified": 4,
+    "preexisting_files": 774,
+    "soc_unchanged": true,
+    "source_files_sha256_reverified": 24,
+    "unchanged": 771,
+    "unexpected_changes": []
+  },
+  "reproduction_command": "venv/bin/python -B -m ml.training.verify_integration_rf",
+  "runtime": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "python": "3.14.7",
+    "scikit_learn": "1.9.1"
+  },
+  "schema_version": "nids-integration-rf-training-report-v1",
+  "stage": "P0 #5",
+  "status": {
+    "final_test_assessment_count": 1,
+    "final_test_evaluated": true,
+    "historical_pcap_ml_status": "pcap_unvalidated",
+    "operational_deployment_ready": false,
+    "operational_pcap_connected": false,
+    "readiness_scope": "Technical readiness for pinned native extractor wiring/parity tests only",
+    "trained": true,
+    "validated": true,
+    "verdict": "READY FOR PCAP INTEGRATION"
+  },
+  "tests": {
+    "capture_replay": {
+      "passed": 7,
+      "total": 7
+    },
+    "http_environment": "3 localhost HTTP tests passed after sandbox bind restriction was removed; 5 service tests passed in sandbox",
+    "new_tests": 50,
+    "session_controls": {
+      "passed": 17,
+      "total": 17
+    },
+    "suites": {
+      "application": 8,
+      "detection": 12,
+      "focused_training_metrics": 25,
+      "incidents": 167,
+      "inference": 72,
+      "integration": 19,
+      "launcher": 4,
+      "pipeline": 19,
+      "preprocessing": 221
+    },
+    "total_unique_python_tests": 547
+  },
+  "validation": {
+    "full": {
+      "accuracy": 0.8887272727272727,
+      "attack_f1": 0.7699248120300752,
+      "attack_precision": 1.0,
+      "attack_recall": 0.6259168704156479,
+      "class_order": [
+        "Benign",
+        "Malicious"
+      ],
+      "confusion_matrix": [
+        [
+          2898,
+          0
+        ],
+        [
+          459,
+          768
+        ]
+      ],
+      "confusion_matrix_axes": {
+        "columns": "predicted",
+        "rows": "actual"
+      },
+      "count": 4125,
+      "false_positive_rate": 0.0,
+      "false_positive_rate_denominator": 2898,
+      "per_class": {
+        "Benign": {
+          "f1": 0.9266187050359712,
+          "label_value": 0,
+          "precision": 0.8632707774798928,
+          "predicted_support": 3357,
+          "recall": 1.0,
+          "support": 2898
+        },
+        "Malicious": {
+          "f1": 0.7699248120300752,
+          "label_value": 1,
+          "precision": 1.0,
+          "predicted_support": 768,
+          "recall": 0.6259168704156479,
+          "support": 1227
+        }
+      },
+      "prediction_distribution": {
+        "Benign": 3357,
+        "Malicious": 768
+      },
+      "score_distribution": {
+        "count": 4125,
+        "histogram": {
+          "counts": [
+            2919,
+            0,
+            0,
+            130,
+            308,
+            0,
+            0,
+            768,
+            0,
+            0
+          ],
+          "edges": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0
+          ],
+          "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+        },
+        "maximum": 0.73,
+        "mean": 0.18272727272727274,
+        "median": 0.0,
+        "minimum": 0.0,
+        "quantile_05": 0.0,
+        "quantile_95": 0.73
+      },
+      "score_is_calibrated": false,
+      "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+      "scores_by_actual_class": {
+        "Benign": {
+          "count": 2898,
+          "histogram": {
+            "counts": [
+              2898,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 0.08,
+          "mean": 0.0001173222912353347,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 0.0
+        },
+        "Malicious": {
+          "count": 1227,
+          "histogram": {
+            "counts": [
+              21,
+              0,
+              0,
+              130,
+              308,
+              0,
+              0,
+              768,
+              0,
+              0
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 0.73,
+          "mean": 0.6140260798696007,
+          "median": 0.73,
+          "minimum": 0.0,
+          "quantile_05": 0.37,
+          "quantile_95": 0.73
+        }
+      }
+    },
+    "mixed_label_exact_vectors": 0,
+    "pattern_membership": {
+      "train_seen": {
+        "count": 11,
+        "original_label_counts": {
+          "Benign": 11,
+          "Malicious": 0
+        }
+      },
+      "train_unseen": {
+        "count": 4114,
+        "original_label_counts": {
+          "Benign": 2887,
+          "Malicious": 1227
+        }
+      }
+    },
+    "repeated_exact_vector_rows": 792,
+    "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+    "strata": {
+      "train_seen": {
+        "accuracy": 1.0,
+        "attack_f1": null,
+        "attack_precision": null,
+        "attack_recall": null,
+        "class_order": [
+          "Benign",
+          "Malicious"
+        ],
+        "confusion_matrix": [
+          [
+            11,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "confusion_matrix_axes": {
+          "columns": "predicted",
+          "rows": "actual"
+        },
+        "count": 11,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_denominator": 11,
+        "per_class": {
+          "Benign": {
+            "f1": 1.0,
+            "label_value": 0,
+            "precision": 1.0,
+            "predicted_support": 11,
+            "recall": 1.0,
+            "support": 11
+          },
+          "Malicious": {
+            "f1": null,
+            "label_value": 1,
+            "precision": null,
+            "predicted_support": 0,
+            "recall": null,
+            "support": 0
+          }
+        },
+        "prediction_distribution": {
+          "Benign": 11,
+          "Malicious": 0
+        },
+        "score_distribution": {
+          "count": 11,
+          "histogram": {
+            "counts": [
+              11,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 0.0
+        },
+        "score_is_calibrated": false,
+        "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+        "scores_by_actual_class": {
+          "Benign": {
+            "count": 11,
+            "histogram": {
+              "counts": [
+                11,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 0.0
+          },
+          "Malicious": {
+            "count": 0,
+            "histogram": {
+              "counts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": null,
+            "mean": null,
+            "median": null,
+            "minimum": null,
+            "quantile_05": null,
+            "quantile_95": null
+          }
+        }
+      },
+      "train_unseen": {
+        "accuracy": 0.8884297520661157,
+        "attack_f1": 0.7699248120300752,
+        "attack_precision": 1.0,
+        "attack_recall": 0.6259168704156479,
+        "class_order": [
+          "Benign",
+          "Malicious"
+        ],
+        "confusion_matrix": [
+          [
+            2887,
+            0
+          ],
+          [
+            459,
+            768
+          ]
+        ],
+        "confusion_matrix_axes": {
+          "columns": "predicted",
+          "rows": "actual"
+        },
+        "count": 4114,
+        "false_positive_rate": 0.0,
+        "false_positive_rate_denominator": 2887,
+        "per_class": {
+          "Benign": {
+            "f1": 0.9263596983795925,
+            "label_value": 0,
+            "precision": 0.8628212791392708,
+            "predicted_support": 3346,
+            "recall": 1.0,
+            "support": 2887
+          },
+          "Malicious": {
+            "f1": 0.7699248120300752,
+            "label_value": 1,
+            "precision": 1.0,
+            "predicted_support": 768,
+            "recall": 0.6259168704156479,
+            "support": 1227
+          }
+        },
+        "prediction_distribution": {
+          "Benign": 3346,
+          "Malicious": 768
+        },
+        "score_distribution": {
+          "count": 4114,
+          "histogram": {
+            "counts": [
+              2908,
+              0,
+              0,
+              130,
+              308,
+              0,
+              0,
+              768,
+              0,
+              0
+            ],
+            "edges": [
+              0.0,
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9,
+              1.0
+            ],
+            "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+          },
+          "maximum": 0.73,
+          "mean": 0.1832158483228002,
+          "median": 0.0,
+          "minimum": 0.0,
+          "quantile_05": 0.0,
+          "quantile_95": 0.73
+        },
+        "score_is_calibrated": false,
+        "score_semantics": "uncalibrated RF positive-class score; not deployment probability",
+        "scores_by_actual_class": {
+          "Benign": {
+            "count": 2887,
+            "histogram": {
+              "counts": [
+                2887,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.08,
+            "mean": 0.00011776931070315205,
+            "median": 0.0,
+            "minimum": 0.0,
+            "quantile_05": 0.0,
+            "quantile_95": 0.0
+          },
+          "Malicious": {
+            "count": 1227,
+            "histogram": {
+              "counts": [
+                21,
+                0,
+                0,
+                130,
+                308,
+                0,
+                0,
+                768,
+                0,
+                0
+              ],
+              "edges": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "interval_policy": "left-inclusive/right-exclusive; last includes 1.0"
+            },
+            "maximum": 0.73,
+            "mean": 0.6140260798696007,
+            "median": 0.73,
+            "minimum": 0.0,
+            "quantile_05": 0.37,
+            "quantile_95": 0.73
+          }
+        }
+      }
+    },
+    "strata_policy": "supplementary exact-vector membership; all retained rows remain in full metrics",
+    "unique_exact_vectors": 3333
+  }
+}

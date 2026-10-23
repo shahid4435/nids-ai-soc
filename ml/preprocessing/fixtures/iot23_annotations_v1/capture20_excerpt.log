@@ -1,0 +1,11 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	conn
+#open	2019-10-18-15-06-44
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state	local_orig	local_resp	missed_bytes	history	orig_pkts	orig_ip_bytes	resp_pkts	resp_ip_bytes	tunnel_parents   label   detailed-label
+#types	time	string	addr	port	addr	port	enum	string	interval	count	count	string	bool	bool	count	string	count	count	count	count	set[string]   string   string
+1538478769.600293	CSQG794riQ4XnzTxP2	192.168.100.103	37082	192.168.100.1	53	udp	dns	5.005151	78	0	S0	-	-	0	D	2	134	0	0	-   Benign   -
+1538479103.951732	CNgUZj2l83jIcPrLi2	192.168.100.103	38086	66.85.157.90	443	tcp	-	3.154212	0	0	S0	-	-	0	S	3	180	0	0	-   Malicious   C&C-Torii
+1538565109.550107	Cr70I22hK5v40Wu9mh	192.168.100.103	123	217.30.75.147	123	udp	-	0.042471	48	48	SF	-	-	0	Dd	1	76	1	76	-   Benign   -

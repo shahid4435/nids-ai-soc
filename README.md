@@ -1,14 +1,36 @@
-# NIDS-AI-SOC
+# PeelSight
 
-An engineering major project extending earlier network intrusion detection work. The intended system combines **ML-based network anomaly detection** with **AI-assisted incident analysis** in an operational SOC workflow.
+**AI-Assisted Network Detection & Investigation**
 
-> **Review status (September 2026):** The offline ML detection and retraining experiments are implemented and documented. Live capture and the investigation/AI-SOC stages remain planned; they have not been demonstrated.
+PeelSight brings capture analysis, evidence-linked investigation and analyst judgment
+into one workspace. **Local** mode supports saved-capture processing; **Live** mode
+is unavailable until continuous monitoring is implemented. The NIDS-AI-SOC
+historical ML research baseline remains separate from operational PCAP inference.
+
+> **Current status:** The historical offline ML/retraining baseline is preserved. A separate offline FTP evidence-to-report SOC workflow is implemented and can be reproduced with the [integration workflow and audit](ml/integration/README.md). PCAP Random Forest inference remains explicitly `pcap_unvalidated`; Analysis uses the current deterministic provider; external provider configuration is not available in the UI. Live monitoring and response execution are not implemented.
+
+## Run PeelSight
+
+For a reproducible installation and private workspace setup, follow the
+[single-instance deployment runbook](documentation/project_readiness/deployment_runbook.md).
+The installed startup is `peelsight serve --workspace /absolute/workspace --port 8766`.
+The existing repository command remains compatible:
+
+```bash
+venv/bin/python -B -m ml.peelsight.server --workspace /tmp/peelsight-workspace --port 8766
+```
+
+Open **http://127.0.0.1:8766** to run the existing FTP evidence pipeline, investigate
+the incident, inspect citations/timeline, review the ATT&CK candidate and generate
+the existing report. No frontend build or external services are needed. See the
+[setup and investigation guide](ml/demo/README.md) for prerequisites, honest AI/ML
+boundaries and regression checks.
 
 ## Intended workflow
 
 Packet Capture → Detection → Investigation → IOC Extraction → Timeline → AI Incident Analysis → MITRE Mapping → Response → Report
 
-The current code and measurements concentrate on **Detection** and the question of **when, how often, and with how many labelled samples to retrain**.
+The historical research measurements concentrate on **Detection** and the question of **when, how often, and with how many labelled samples to retrain**. The offline SOC workflow independently consumes verified FTP rule/evidence records; it does not claim PCAP/ML compatibility or change those research results.
 
 ## Implemented and tested
 
@@ -61,6 +83,6 @@ Run `multiseed_validation.py` before the two sample-size scripts: they use its s
 - These are controlled, offline mixtures of traffic from **CICIDS2017**; they do not establish real-time performance, verified chronological concept drift, or detection of actual zero-day attacks.
 - Retraining assumes accurate attack labels are immediately available after a trigger. The project has not yet implemented analyst verification or label delay.
 - Source-row-disjoint training, test and stream windows do not eliminate duplicate flows, common sessions, host overlap or capture-specific cues. Independent or chronological validation is needed.
-- Next implementation phases are live packet capture with matching flow features, alert investigation and IOC extraction, a timeline, AI incident analysis, MITRE ATT&CK mapping, response suggestions and report generation. These components should be described as implemented only once built and demonstrated.
+- The implemented offline SOC stages include bounded incident investigation, contextual observables, uncertain timelines, deterministic analysis, a guarded deterministic analysis adapter, ATT&CK candidates, caller-attributed analyst review, non-executing recommendations and evidence-linked reporting. See the [integration scope and limitations](ml/integration/README.md); live monitoring, validated PCAP ML and actual response execution are not demonstrated.
 
 For earlier strategy comparisons, sample-size experiments, exact methods and per-experiment caveats, see [the project experiment document](documentation/retraining_experiments.md).

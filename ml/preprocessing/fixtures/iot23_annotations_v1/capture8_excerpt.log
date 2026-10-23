@@ -1,0 +1,11 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	conn
+#open	2018-08-08-12-22-16
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state	local_orig	local_resp	missed_bytes	history	orig_pkts	orig_ip_bytes	resp_pkts	resp_ip_bytes	tunnel_parents   label   detailed-label
+#types	time	string	addr	port	addr	port	enum	string	interval	count	count	string	bool	bool	count	string	count	count	count	count	set[string]   string   string
+1533042911.474174	C5JLGOoxIw2dBZt47	192.168.100.113	123	81.2.254.224	123	udp	-	0.005490	48	48	SF	-	-	0	Dd	1	76	1	76	(empty)   Benign   -
+1533047044.299948	C3eDKm2wnG96wuJNmc	192.168.100.113	43324	178.128.185.250	50	tcp	-	3.151458	0	0	S0	-	-	0	S	3	180	0	0	(empty)   Malicious   C&C
+1533129253.475215	CC4Tss16O1KtMckgZj	192.168.100.113	123	147.251.48.140	123	udp	-	0.005233	48	48	SF	-	-	0	Dd	1	76	1	76	(empty)   Benign   -

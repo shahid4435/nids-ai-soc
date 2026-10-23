@@ -1,0 +1,544 @@
+{
+  "additional_locally_validated_capture_groups": 0,
+  "alternatives": {
+    "capture21": "Different recorded execution, device and binary from Capture-20, but same publisher family/lab; 14 source malicious rows and ICMP outside native scope. Do not assume independent attack instances without PCAP review.",
+    "capture42": "Six source malicious rows; README generic capture name 41 disagrees with folder 42 and contains inconsistent date text. Clarify provenance before selecting."
+  },
+  "candidates": [
+    {
+      "annotation_first_utc": "2018-07-31T13:15:11.474174000+00:00",
+      "annotation_last_known_or_anchor_utc": "2018-08-01T13:15:06.734905000+00:00",
+      "collection_context": {
+        "generic_dataset_name": null,
+        "malware_binary_sha256": "f05e731a3dca8868af3a05ae4867a39f397e0d54221229c0be74c8a20d00e364",
+        "malware_hash_is_not_pcap_hash": true,
+        "origin_device": null
+      },
+      "defensibly_linked_flows": null,
+      "independence_from_capture34": {
+        "annotation_time_ranges_overlap": false,
+        "decision": "promising_separate_collection_pending_packet_level_checks",
+        "distinct_capture_collection_supported": true,
+        "duplicate_capture_or_packet_overlap_checked": false,
+        "limitations": [
+          "same publisher/laboratory; host/IP or family differences alone do not prove independence",
+          "original PCAP bytes unavailable locally; duplicate, replay and session-overlap checks pending"
+        ],
+        "malware_binary_sha256_differs": true,
+        "statistical_independence_established": false
+      },
+      "label_audit": {
+        "appended_label_fields": [
+          "tunnel_parents",
+          "label",
+          "detailed-label"
+        ],
+        "declared_tab_fields": [
+          "ts",
+          "uid",
+          "id.orig_h",
+          "id.orig_p",
+          "id.resp_h",
+          "id.resp_p",
+          "proto",
+          "service",
+          "duration",
+          "orig_bytes",
+          "resp_bytes",
+          "conn_state",
+          "local_orig",
+          "local_resp",
+          "missed_bytes",
+          "history",
+          "orig_pkts",
+          "orig_ip_bytes",
+          "resp_pkts",
+          "resp_ip_bytes",
+          "tunnel_parents   label   detailed-label"
+        ],
+        "defensibly_linked_native_flows": null,
+        "duplicate_uid_extras": 0,
+        "first_epoch_ns": 1533042911474174000,
+        "last_known_or_anchor_epoch_ns": 1533129306734905000,
+        "layout": "tab_columns_with_explicit_three_space_label_tail",
+        "limitation": "Metadata inspection only; requires reviewed lossless schema adapter before existing linkage validator can consume this layout",
+        "original_detail_counts": {
+          "-": 2181,
+          "C&C": 8222
+        },
+        "original_label_counts": {
+          "Benign": 2181,
+          "Malicious": 8222
+        },
+        "protocols": {
+          "tcp": 8224,
+          "udp": 2179
+        },
+        "records": 10403,
+        "sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+        "strict_linkage_parser_compatible": false,
+        "strict_parser_error": "Missing Zeek connection/label identity"
+      },
+      "linkage_prerequisites": [
+        "obtain original PCAP and verify source integrity; do not use malware-binary hash as capture hash",
+        "review a lossless adapter for the exact mixed label-tail schema without altering source labels",
+        "extract twice deterministically; run strict tuple/time/counter/UID graph and packet replay checks",
+        "measure accepted benign/malicious coverage and exclusions; do not assume source counts survive linkage"
+      ],
+      "metadata_snapshots": [
+        {
+          "bytes": 1505,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-8-1/directory.html",
+          "sha256": "9db7fedfdab0aa99aabaaee02a216ebc5a69212d3cad58f1260efab4bad6ff03",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/"
+        },
+        {
+          "bytes": 1688,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-8-1/README.md",
+          "sha256": "1788755a075f580c3628e4698ba4dad699f91c058dede73bae3f480bb5cba840",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/README.md"
+        },
+        {
+          "bytes": 1109,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-8-1/bro_directory.html",
+          "sha256": "953412a065fc87073ef598d848208a840e52d844015190d3740a63fbeac02f5c",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/bro/"
+        },
+        {
+          "bytes": 1431000,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-8-1/conn.log.labeled",
+          "sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/bro/conn.log.labeled"
+        }
+      ],
+      "official_labels_fetched": true,
+      "official_pcap_listed": true,
+      "original_pcap_present_locally": false,
+      "pcap_downloaded_in_this_task": false,
+      "publisher_pcap_digest": null,
+      "scenario_id": "CTU-IoT-Malware-Capture-8-1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/2018-07-31-15-15-09-192.168.100.113.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/"
+      }
+    },
+    {
+      "annotation_first_utc": "2018-10-02T11:12:49.600293000+00:00",
+      "annotation_last_known_or_anchor_utc": "2018-10-03T11:12:27.243622000+00:00",
+      "collection_context": {
+        "generic_dataset_name": "CTU-IoT-Malware-Capture-20",
+        "malware_binary_sha256": "df1e57a0cd4f6475d41949dff1cf2af426c52a6107c3039745f135370031e49d",
+        "malware_hash_is_not_pcap_hash": true,
+        "origin_device": "RPi-01"
+      },
+      "defensibly_linked_flows": null,
+      "independence_from_capture34": {
+        "annotation_time_ranges_overlap": false,
+        "decision": "promising_separate_collection_pending_packet_level_checks",
+        "distinct_capture_collection_supported": true,
+        "duplicate_capture_or_packet_overlap_checked": false,
+        "limitations": [
+          "same publisher/laboratory; host/IP or family differences alone do not prove independence",
+          "original PCAP bytes unavailable locally; duplicate, replay and session-overlap checks pending"
+        ],
+        "malware_binary_sha256_differs": true,
+        "statistical_independence_established": false
+      },
+      "label_audit": {
+        "appended_label_fields": [
+          "tunnel_parents",
+          "label",
+          "detailed-label"
+        ],
+        "declared_tab_fields": [
+          "ts",
+          "uid",
+          "id.orig_h",
+          "id.orig_p",
+          "id.resp_h",
+          "id.resp_p",
+          "proto",
+          "service",
+          "duration",
+          "orig_bytes",
+          "resp_bytes",
+          "conn_state",
+          "local_orig",
+          "local_resp",
+          "missed_bytes",
+          "history",
+          "orig_pkts",
+          "orig_ip_bytes",
+          "resp_pkts",
+          "resp_ip_bytes",
+          "tunnel_parents   label   detailed-label"
+        ],
+        "defensibly_linked_native_flows": null,
+        "duplicate_uid_extras": 0,
+        "first_epoch_ns": 1538478769600293000,
+        "last_known_or_anchor_epoch_ns": 1538565147243622000,
+        "layout": "tab_columns_with_explicit_three_space_label_tail",
+        "limitation": "Metadata inspection only; requires reviewed lossless schema adapter before existing linkage validator can consume this layout",
+        "original_detail_counts": {
+          "-": 3193,
+          "C&C-Torii": 16
+        },
+        "original_label_counts": {
+          "Benign": 3193,
+          "Malicious": 16
+        },
+        "protocols": {
+          "tcp": 17,
+          "udp": 3192
+        },
+        "records": 3209,
+        "sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711",
+        "strict_linkage_parser_compatible": false,
+        "strict_parser_error": "Missing Zeek connection/label identity"
+      },
+      "linkage_prerequisites": [
+        "obtain original PCAP and verify source integrity; do not use malware-binary hash as capture hash",
+        "review a lossless adapter for the exact mixed label-tail schema without altering source labels",
+        "extract twice deterministically; run strict tuple/time/counter/UID graph and packet replay checks",
+        "measure accepted benign/malicious coverage and exclusions; do not assume source counts survive linkage"
+      ],
+      "metadata_snapshots": [
+        {
+          "bytes": 1507,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-20-1/directory.html",
+          "sha256": "82f735cb5ae4a562586ba79bf7a2f43677062dcac3307548d5687e19bbc1d170",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/"
+        },
+        {
+          "bytes": 1786,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-20-1/README.md",
+          "sha256": "67a196f4c4203865df1e5ffe767551590d611d60aaab1b2df0ff865cfaee3e3c",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/README.md"
+        },
+        {
+          "bytes": 1112,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-20-1/bro_directory.html",
+          "sha256": "6c5265de4c4f63b5f924a2650ea997b96e342414af9d7cfe72d60247911d1e9d",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/bro/"
+        },
+        {
+          "bytes": 419604,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-20-1/conn.log.labeled",
+          "sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/bro/conn.log.labeled"
+        }
+      ],
+      "official_labels_fetched": true,
+      "official_pcap_listed": true,
+      "original_pcap_present_locally": false,
+      "pcap_downloaded_in_this_task": false,
+      "publisher_pcap_digest": null,
+      "scenario_id": "CTU-IoT-Malware-Capture-20-1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/2018-10-02-13-12-30-192.168.100.103.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/"
+      }
+    },
+    {
+      "annotation_first_utc": "2018-10-03T13:22:33.710599000+00:00",
+      "annotation_last_known_or_anchor_utc": "2018-10-04T13:22:30.216987000+00:00",
+      "collection_context": {
+        "generic_dataset_name": "CTU-IoT-Malware-Capture-21",
+        "malware_binary_sha256": "8e3a282bf25e767dc97b3f8b5d85130d90ffe7cc398904a51f5b3a2a92515e4f",
+        "malware_hash_is_not_pcap_hash": true,
+        "origin_device": "RPi-05"
+      },
+      "defensibly_linked_flows": null,
+      "independence_from_capture34": {
+        "annotation_time_ranges_overlap": false,
+        "decision": "promising_separate_collection_pending_packet_level_checks",
+        "distinct_capture_collection_supported": true,
+        "duplicate_capture_or_packet_overlap_checked": false,
+        "limitations": [
+          "same publisher/laboratory; host/IP or family differences alone do not prove independence",
+          "original PCAP bytes unavailable locally; duplicate, replay and session-overlap checks pending"
+        ],
+        "malware_binary_sha256_differs": true,
+        "statistical_independence_established": false
+      },
+      "label_audit": {
+        "appended_label_fields": [
+          "tunnel_parents",
+          "label",
+          "detailed-label"
+        ],
+        "declared_tab_fields": [
+          "ts",
+          "uid",
+          "id.orig_h",
+          "id.orig_p",
+          "id.resp_h",
+          "id.resp_p",
+          "proto",
+          "service",
+          "duration",
+          "orig_bytes",
+          "resp_bytes",
+          "conn_state",
+          "local_orig",
+          "local_resp",
+          "missed_bytes",
+          "history",
+          "orig_pkts",
+          "orig_ip_bytes",
+          "resp_pkts",
+          "resp_ip_bytes",
+          "tunnel_parents   label   detailed-label"
+        ],
+        "defensibly_linked_native_flows": null,
+        "duplicate_uid_extras": 0,
+        "first_epoch_ns": 1538572953710599000,
+        "last_known_or_anchor_epoch_ns": 1538659350216987000,
+        "layout": "tab_columns_with_explicit_three_space_label_tail",
+        "limitation": "Metadata inspection only; requires reviewed lossless schema adapter before existing linkage validator can consume this layout",
+        "original_detail_counts": {
+          "-": 3272,
+          "C&C-Torii": 14
+        },
+        "original_label_counts": {
+          "Benign": 3272,
+          "Malicious": 14
+        },
+        "protocols": {
+          "icmp": 1,
+          "tcp": 15,
+          "udp": 3270
+        },
+        "records": 3286,
+        "sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb",
+        "strict_linkage_parser_compatible": false,
+        "strict_parser_error": "Missing Zeek connection/label identity"
+      },
+      "linkage_prerequisites": [
+        "obtain original PCAP and verify source integrity; do not use malware-binary hash as capture hash",
+        "review a lossless adapter for the exact mixed label-tail schema without altering source labels",
+        "extract twice deterministically; run strict tuple/time/counter/UID graph and packet replay checks",
+        "measure accepted benign/malicious coverage and exclusions; do not assume source counts survive linkage"
+      ],
+      "metadata_snapshots": [
+        {
+          "bytes": 1507,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-21-1/directory.html",
+          "sha256": "4dfefafab681899009f4e265fde7ae1e1e019972d938a380498026a176e5c5b9",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/"
+        },
+        {
+          "bytes": 1787,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-21-1/README.md",
+          "sha256": "bfbafe60b85f7425f888ebfb5a2c37cc5beb9eb2a98cb76bc17e4f5b52143c0b",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/README.md"
+        },
+        {
+          "bytes": 1112,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-21-1/bro_directory.html",
+          "sha256": "400e556ec686bb955ccc14f16c99b2c699105378c729755529272d072c9aca97",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/bro/"
+        },
+        {
+          "bytes": 428943,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-21-1/conn.log.labeled",
+          "sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/bro/conn.log.labeled"
+        }
+      ],
+      "official_labels_fetched": true,
+      "official_pcap_listed": true,
+      "original_pcap_present_locally": false,
+      "pcap_downloaded_in_this_task": false,
+      "publisher_pcap_digest": null,
+      "scenario_id": "CTU-IoT-Malware-Capture-21-1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/2018-10-03-15-22-32-192.168.100.113.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/"
+      }
+    },
+    {
+      "annotation_first_utc": "2019-01-10T13:34:42.523476000+00:00",
+      "annotation_last_known_or_anchor_utc": "2019-01-10T21:55:58.211193000+00:00",
+      "collection_context": {
+        "generic_dataset_name": "CTU-IoT-Malware-Capture-41",
+        "malware_binary_sha256": "eff4251be3096d09c22400e60da5c2400ad7e3d37a4feb8b75426e9979eca4e8",
+        "malware_hash_is_not_pcap_hash": true,
+        "origin_device": "RPi-04"
+      },
+      "defensibly_linked_flows": null,
+      "independence_from_capture34": {
+        "annotation_time_ranges_overlap": false,
+        "decision": "promising_separate_collection_pending_packet_level_checks",
+        "distinct_capture_collection_supported": true,
+        "duplicate_capture_or_packet_overlap_checked": false,
+        "limitations": [
+          "same publisher/laboratory; host/IP or family differences alone do not prove independence",
+          "original PCAP bytes unavailable locally; duplicate, replay and session-overlap checks pending"
+        ],
+        "malware_binary_sha256_differs": true,
+        "statistical_independence_established": false
+      },
+      "label_audit": {
+        "appended_label_fields": [
+          "tunnel_parents",
+          "label",
+          "detailed-label"
+        ],
+        "declared_tab_fields": [
+          "ts",
+          "uid",
+          "id.orig_h",
+          "id.orig_p",
+          "id.resp_h",
+          "id.resp_p",
+          "proto",
+          "service",
+          "duration",
+          "orig_bytes",
+          "resp_bytes",
+          "conn_state",
+          "local_orig",
+          "local_resp",
+          "missed_bytes",
+          "history",
+          "orig_pkts",
+          "orig_ip_bytes",
+          "resp_pkts",
+          "resp_ip_bytes",
+          "tunnel_parents   label   detailed-label"
+        ],
+        "defensibly_linked_native_flows": null,
+        "duplicate_uid_extras": 0,
+        "first_epoch_ns": 1547127282523476000,
+        "last_known_or_anchor_epoch_ns": 1547157358211193000,
+        "layout": "tab_columns_with_explicit_three_space_label_tail",
+        "limitation": "Metadata inspection only; requires reviewed lossless schema adapter before existing linkage validator can consume this layout",
+        "original_detail_counts": {
+          "-": 4420,
+          "C&C-FileDownload": 3,
+          "FileDownload": 3
+        },
+        "original_label_counts": {
+          "Benign": 4420,
+          "Malicious": 6
+        },
+        "protocols": {
+          "tcp": 2001,
+          "udp": 2425
+        },
+        "records": 4426,
+        "sha256": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa",
+        "strict_linkage_parser_compatible": false,
+        "strict_parser_error": "Missing Zeek connection/label identity"
+      },
+      "linkage_prerequisites": [
+        "obtain original PCAP and verify source integrity; do not use malware-binary hash as capture hash",
+        "review a lossless adapter for the exact mixed label-tail schema without altering source labels",
+        "extract twice deterministically; run strict tuple/time/counter/UID graph and packet replay checks",
+        "measure accepted benign/malicious coverage and exclusions; do not assume source counts survive linkage"
+      ],
+      "metadata_snapshots": [
+        {
+          "bytes": 1503,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-42-1/directory.html",
+          "sha256": "e8afd0750a078994a6d5d4d3696041dc0c598f9b38a5a590540aea6f76a4cc82",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/"
+        },
+        {
+          "bytes": 1528,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-42-1/README.md",
+          "sha256": "3b3ca5b655db82a93e7f69fcbba76bb9de3f4fff3ea2938726062abe4ff889b3",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/README.md"
+        },
+        {
+          "bytes": 1112,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-42-1/bro_directory.html",
+          "sha256": "9382b7889de82177a914800b7a4756ae8aa45e79e4886171d242eef4b4ee6bf3",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/bro/"
+        },
+        {
+          "bytes": 585829,
+          "path": "data/external/iot23/candidate_metadata_20261018/CTU-IoT-Malware-Capture-42-1/conn.log.labeled",
+          "sha256": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa",
+          "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/bro/conn.log.labeled"
+        }
+      ],
+      "official_labels_fetched": true,
+      "official_pcap_listed": true,
+      "original_pcap_present_locally": false,
+      "pcap_downloaded_in_this_task": false,
+      "publisher_pcap_digest": null,
+      "scenario_id": "CTU-IoT-Malware-Capture-42-1",
+      "source_urls": {
+        "labels": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/bro/conn.log.labeled",
+        "pcap": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/2019-01-10-14-34-38-192.168.1.197.pcap",
+        "readme": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/README.md",
+        "scenario": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/"
+      }
+    }
+  ],
+  "checked_on": "2026-10-18",
+  "current_group": {
+    "original_labels": {
+      "Benign": 869,
+      "Malicious": 1615
+    },
+    "partition": null,
+    "scenario_id": "CTU-IoT-Malware-Capture-34-1",
+    "strong_links": 2484
+  },
+  "enough_validated_groups_for_partitioned_dataset_preparation": false,
+  "frozen_subset": {
+    "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+    "count": 2484,
+    "manifest_id": "subset:sha256:df2d7a93840adcbdac1c9deefea21a421d03fb19d413e98b64fe4e1b44bb3af2",
+    "original_label_counts": {
+      "Benign": 869,
+      "Malicious": 1615
+    },
+    "path": "data/external/iot23/subsets/iot23-capture34-strong-v1/manifest.json",
+    "records_path": "data/external/iot23/subsets/iot23-capture34-strong-v1/records.jsonl",
+    "records_sha256": "16afd2f8f7158a9f71ee7641fd96e0213c2a90e69c341159a7932e5ec0b3b678",
+    "scenario_id": "CTU-IoT-Malware-Capture-34-1",
+    "sha256": "b3a3f60df634152fb814061b6d33eed99b302fddb91a98a00685c013c6b0f181"
+  },
+  "historical_pcap_ml_status": "pcap_unvalidated",
+  "locally_validated_capture_groups": 1,
+  "metadata_inventory": {
+    "path": "data/external/iot23/candidate_metadata_20261018/inventory.json",
+    "sha256": "0f935c88c228cc60a470b2a6151b71efdcbdc235161ca4f5841af5a633caa28c"
+  },
+  "minimum_conditional_arrangement": {
+    "caveats": [
+      "Capture-20 has only 16 source Malicious records: fewer may link; this is below the preferred class-count target and may require a larger independent validation group",
+      "three small groups support only a limited demonstration; no claim of real-network generalisation",
+      "collection order is not chronological in this minimum reuse plan; document temporal/domain limitations",
+      "all capture/session/duplicate-origin groups must remain indivisible; no random row splits"
+    ],
+    "final_test": [
+      "CTU-IoT-Malware-Capture-8-1"
+    ],
+    "rationale": "Capture-34 is already investigated; reserve a new capture for final testing. Capture-8 has much larger source malicious-label coverage than the small alternatives. No model outcomes used in this acquisition proposal.",
+    "status": "proposal_only_not_an_accepted_split",
+    "training": [
+      "CTU-IoT-Malware-Capture-34-1"
+    ],
+    "validation": [
+      "CTU-IoT-Malware-Capture-20-1"
+    ]
+  },
+  "model_trained": false,
+  "next_action": "Review a lossless mixed-tail annotation adapter; obtain Capture-20 and Capture-8 original PCAPs with integrity metadata, then validate packet linkage and cross-group duplicates before accepting any split.",
+  "no_labels_inferred": true,
+  "no_partition_assignments_created": true,
+  "pcaps_downloaded": false,
+  "schema_version": "nids-iot23-independent-groups-assessment-v1",
+  "training_ready": false
+}

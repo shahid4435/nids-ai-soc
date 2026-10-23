@@ -1,0 +1,126 @@
+{
+  "application_architecture": "existing loopback HTTP server, one service/analysis worker, directory evidence/incident repositories",
+  "authentication": {
+    "credential_role_revocation": "next authenticated request; in-flight work may complete",
+    "iterations": 600000,
+    "maximum_accounts": 32,
+    "mechanism": "HTTP Basic",
+    "password_hash": "PBKDF2-HMAC-SHA256",
+    "per_account_csrf": true,
+    "remote_transport": "operator-provisioned encrypted SSH forwarding or explicitly configured TLS gateway required"
+  },
+  "authorization": {
+    "acquired_sources": "private owner.json sidecar assigned by authenticated CLI",
+    "admin": "explicit workspace-wide access",
+    "analyst": "own runs/sources only",
+    "legacy_unassigned": "admin only",
+    "new_runs": "authenticated owner assigned server-side",
+    "reviewer": "must equal authenticated account; client spoof rejected",
+    "viewer": "own records read-only"
+  },
+  "date": "2026-10-22",
+  "deferred": [
+    "MU-05 multi-file operation commit/recovery; retain fail-closed inspection",
+    "MU-06 standalone mutating CLI coordination; one service owns active workspace",
+    "MU-07 shared report invalidation and stale-page notifications",
+    "Strict OS/filesystem disk quota if a hard physical cap is required",
+    "Operator provisioning of encrypted remote transport, retention/backups and representative sustained-load acceptance"
+  ],
+  "files_changed": [
+    ".gitignore",
+    "documentation/product/peelsight_ux_spec.md",
+    "documentation/project_readiness/controlled_access_hardening.json",
+    "documentation/project_readiness/controlled_access_hardening.md",
+    "documentation/project_readiness/controlled_multi_user_readiness.json",
+    "documentation/project_readiness/controlled_multi_user_readiness.md",
+    "ml/demo/README.md",
+    "ml/demo/browser_access_smoke.mjs",
+    "ml/demo/browser_smoke.mjs",
+    "ml/demo/browser_sources_smoke.mjs",
+    "ml/demo/server.py",
+    "ml/demo/service.py",
+    "ml/demo/static/app.js",
+    "ml/demo/test_demo.py",
+    "ml/demo/test_multi_user_audit.py",
+    "ml/peelsight/access.py",
+    "ml/peelsight/capture.py",
+    "ml/peelsight/capture_intake.py",
+    "ml/peelsight/storage.py",
+    "ml/peelsight/test_access.py",
+    "ml/peelsight/test_capture_http.py",
+    "ml/peelsight/test_capture_intake.py",
+    "ml/pipeline/persistence.py",
+    "ml/pipeline/store.py"
+  ],
+  "implementation_status": "P0_IMPLEMENTED_FOR_CONTROLLED_LOCAL_OR_ENCRYPTED_TUNNEL_USE",
+  "preservation": {
+    "baseline": "/tmp/peelsight-access-before.json",
+    "baseline_file_count": 1113,
+    "existing_evidence_semantics_unchanged": true,
+    "final_checks": {
+      "all_changed_file_whitespace": "PASS",
+      "baseline_files": 1113,
+      "expected_existing_changes": 18,
+      "git_diff_check": "PASS",
+      "json_parse": "PASS",
+      "python_syntax": "PASS",
+      "unchanged_existing_files": 1095,
+      "unexpected_existing_changes": []
+    },
+    "ml_status": "pcap_unvalidated",
+    "protected_models_frozen_data_research_unchanged": true,
+    "unchanged_baseline_file_count": 1095,
+    "unexpected_changes": []
+  },
+  "resource_limits": {
+    "absolute_input_deadline_seconds": 10,
+    "failed_logins_per_peer_per_minute": 30,
+    "json_body_bytes": 32768,
+    "max_connections": 16,
+    "request_headers_bytes": 16384,
+    "requests_per_account_per_minute": 300,
+    "response_bytes": 33554432,
+    "service_lock_wait_seconds": 15
+  },
+  "schema_version": "peelsight-controlled-access-hardening-v1",
+  "storage_limits": {
+    "byte_guard_semantics": "conservative shared reservations and polling/stage checks; not a hard filesystem quota; an in-flight write/stage can overshoot before the next check",
+    "committed_evidence_rewritten": false,
+    "count_limits": "checked before new directory admission, including failed/interrupted records",
+    "default_admission_max_bytes": 2147483648,
+    "default_min_free_bytes": 268435456,
+    "evidence_deletion": false,
+    "max_captures": 100,
+    "max_runs": 100,
+    "run_reserve_bytes": 268435456
+  },
+  "tests": {
+    "browser": {
+      "account_isolation_spoof_and_cache_clear": "PASS",
+      "authenticated_workflows": 2,
+      "page_exceptions": 0,
+      "workflow_page_theme_checks": 40,
+      "zero_multi_incident_layout_checks": 120
+    },
+    "pre_hardening_saved_evidence": {
+      "alerts": 2,
+      "attempts": 6,
+      "incidents": 1,
+      "sessions": 6,
+      "unchanged_files": 11,
+      "validation": "PASS"
+    },
+    "python": {
+      "elapsed_seconds": 271.247,
+      "errors": 0,
+      "excluded": "ml/training/test_ddos_generalization.py (historical full-dataset training experiment executes at import)",
+      "failures": 0,
+      "log": "/tmp/peelsight-access-full-regression-final.log",
+      "passed": 660,
+      "skipped": 0
+    },
+    "theme": {
+      "passed": 10
+    }
+  }
+}

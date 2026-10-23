@@ -13,3 +13,12 @@ ml/results/
 *.pcapng
 *.pkl
 *.joblib
+# Private local service credentials, limits, locks and storage reservations.
+.peelsight-*
+# Runtime release packaging outputs (raw evidence remains outside the package).
+build/
+dist/
+*.egg-info/
+
+# Local IoT-23 annotation artifact
+conn.log.labeled

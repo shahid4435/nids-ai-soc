@@ -1,20 +1,13 @@
+"""Compatibility entry point for strict benchmark inference; PCAP is unvalidated."""
 
-import pandas as pd
-import joblib
+from pathlib import Path
+import sys
 
-# Load model and dataset
-model = joblib.load("ml/training/random_forest_model.pkl")
-df = pd.read_csv("ml/data/processed/network_traffic.csv")
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-# Select features
-X = df.drop("Label", axis=1)
-X = X.apply(pd.to_numeric, errors="coerce").fillna(0)
+from ml.inference.predict import main
 
-# Predict first 5 traffic records
-predictions = model.predict(X.head(5))
 
-for prediction in predictions:
-    if prediction == 0:
-        print("Prediction: BENIGN")
-    else:
-        print("Prediction: ATTACK")
+if __name__ == "__main__":
+    main()

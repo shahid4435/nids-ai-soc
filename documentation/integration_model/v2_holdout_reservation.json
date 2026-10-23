@@ -1,0 +1,44 @@
+{
+  "accepted_as_independent_group": false,
+  "allowed_exposure": "Publisher aggregate counts, directory listing and scenario README only",
+  "annotation_sha256": null,
+  "dataset_role": "HOLDOUT",
+  "labelled_rows_or_feature_vectors_inspected": false,
+  "metadata_files": {
+    "data/external/iot23/screening_metadata_20261018/CTU-IoT-Malware-Capture-49-1/README.md": {
+      "bytes": 1582,
+      "sha256": "7554343f0f2e2eceaf06f000e911a1c0bc5b4b07ccf14529a9c1f67d3b8eafdd"
+    },
+    "data/external/iot23/screening_metadata_20261018/CTU-IoT-Malware-Capture-49-1/bro_directory.html": {
+      "bytes": 1112,
+      "sha256": "448ba28474b074b89e7e90a836274fe8eadb570c2e98d878e6d4cb7c73080ba1"
+    },
+    "data/external/iot23/screening_metadata_20261018/CTU-IoT-Malware-Capture-49-1/directory.html": {
+      "bytes": 1503,
+      "sha256": "f2714812496c4a0cf60e8419ed680002c8cd498eb03ee11f822ff7b34b972ed9"
+    }
+  },
+  "missing_hash_reason": "Original PCAP and annotation not acquired; metadata hashes do not identify their contents",
+  "model_predictions_or_metrics_computed": false,
+  "pcap_filename": "2019-02-28-20-50-15-192.168.1.193.pcap",
+  "pcap_sha256": null,
+  "reservation_basis": "Publisher aggregate C&C and Benign labels and original PCAP availability; not proof of native R coverage or linkage",
+  "reserved_on": "2026-10-20",
+  "restrictions": [
+    "No role use until independent-origin checks and auditor mechanical gates pass",
+    "Defer ingestion until development feature contract is locked and an independent auditor is available",
+    "Do not use individual labels, vectors, distributions or outcomes for feature/dataset/threshold/model selection",
+    "Capture34 remains diagnostic-only"
+  ],
+  "scenario": "CTU-IoT-Malware-Capture-49-1",
+  "schema_version": "peelsight-v2-holdout-reservation-v1",
+  "source_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-49-1/",
+  "status": "HOLDOUT_CANDIDATE_INGESTION_DEFERRED",
+  "unresolved": [
+    "Packet and annotation hashes unknown",
+    "R cohort, vector support and strict linkage unknown",
+    "No independent auditor designated",
+    "Shared laboratory and near-contemporaneous Capture48 origin relationship unresolved",
+    "Cannot claim sufficient independent T1/T2/V/H groups"
+  ]
+}

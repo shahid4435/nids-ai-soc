@@ -1,0 +1,406 @@
+# Retraining Experiments
+
+## 1. Purpose
+
+The purpose of these experiments is to study how the ML-based NIDS model can adapt to new network attacks while retaining its ability to detect previously known attacks.
+
+The experiments focus on three questions:
+
+1. Does retraining improve detection of new attacks?
+2. Does retraining cause the model to forget previously known attacks?
+3. How much new attack data is required for effective retraining?
+
+The experiments use the CIC-IDS2017 dataset and a Random Forest classifier.
+
+---
+
+# 2. Retraining Strategies
+
+Three approaches were compared.
+
+### 2.1 Baseline
+
+The original model is used without any retraining.
+
+This shows how well the existing model handles new attack traffic.
+
+### 2.2 Batch-only Retraining
+
+The model is retrained using only the newly observed attack data.
+
+This represents a simple adaptation strategy where the old training data is not included.
+
+### 2.3 Incremental Retraining
+
+The model is retrained using:
+
+**Old training data + selected new attack data**
+
+This allows the model to learn the new attack while retaining knowledge of previously known attacks.
+
+> Note: In this project, "incremental retraining" means retraining a new Random Forest using old + new data. It is not true online learning using `partial_fit`.
+
+---
+
+# 3. Experiment 1 — Retraining Strategy Comparison
+
+## Objective
+
+To determine how different retraining strategies respond to previously unseen attack traffic.
+
+The experiment compared:
+
+* Baseline
+* Batch-only retraining
+* Incremental retraining
+
+The new traffic consisted of DDoS traffic.
+
+## Results
+
+| Strategy    | New DDoS Recall |   FPR | Training Time |
+| ----------- | --------------: | ----: | ------------: |
+| Baseline    |          63.00% | 0.00% |       68.09 s |
+| Batch-only  |          99.93% | 0.00% |        0.10 s |
+| Incremental |          99.79% | 0.00% |       71.26 s |
+
+## Observation
+
+The baseline model detected only 63% of the new DDoS traffic.
+
+Both retraining approaches greatly improved detection of the new attack.
+
+Batch-only retraining was much faster because it used only the new data.
+
+However, this experiment alone does not show whether the model still remembers previously known attacks.
+
+---
+
+# 4. Experiment 2 — Old Attack Retention
+
+## Objective
+
+To determine whether retraining on only new attack data causes the model to forget previously learned attacks.
+
+Previously known attack traffic from the training scenarios was used for evaluation.
+
+## Results
+
+| Model                  | Old Attack Recall |
+| ---------------------- | ----------------: |
+| Baseline               |            99.99% |
+| Batch-only Retraining  |             0.15% |
+| Incremental Retraining |            99.99% |
+
+## Observation
+
+Batch-only retraining almost completely lost its ability to detect previously known attacks.
+
+This is an example of **catastrophic forgetting**.
+
+Incremental retraining retained the previous attack detection capability while also adapting to the new traffic.
+
+## Importance
+
+This experiment shows that simply retraining the model using the newest attack samples is unsafe for a continuously operating NIDS.
+
+The model needs access to previous knowledge during retraining.
+
+---
+
+# 5. Experiment 3 — Multiple New Attacks
+
+## Objective
+
+To verify whether the previous observation also occurs when multiple new attack types are introduced.
+
+The new traffic consisted of:
+
+* DDoS
+* PortScan
+
+The model was evaluated on both new attacks and previously known attacks.
+
+## Results
+
+### New Attack Detection
+
+| Strategy    | New Attack Recall |   FPR |
+| ----------- | ----------------: | ----: |
+| Baseline    |            31.05% | 0.05% |
+| Batch-only  |            99.82% | 0.00% |
+| Incremental |            99.64% | 0.05% |
+
+### Old Attack Retention
+
+| Strategy    | Old Attack Recall |
+| ----------- | ----------------: |
+| Baseline    |            99.99% |
+| Batch-only  |             0.00% |
+| Incremental |            99.99% |
+
+## Observation
+
+The baseline model performed poorly on the new attack traffic.
+
+Batch-only retraining learned the new attacks effectively but completely lost detection capability for the old attacks.
+
+Incremental retraining achieved high detection of the new attacks while retaining the old attack detection capability.
+
+## Conclusion
+
+The experiment provides stronger evidence that retraining should include both previous knowledge and newly observed attack data.
+
+---
+
+# 6. Experiment 4 — Retraining Sample Size
+
+## Objective
+
+After selecting incremental retraining, the next question was:
+
+**How much new attack data should be used during retraining?**
+
+Four sample sizes were tested:
+
+* 10%
+* 25%
+* 50%
+* 100%
+
+The experiments were performed separately for DDoS, PortScan, and combined DDoS + PortScan traffic.
+
+---
+
+# 7. DDoS Sample-Size Experiment
+
+## Results
+
+| New Attack Data Used | DDoS Recall | Old Attack Recall |     FPR |
+| -------------------- | ----------: | ----------------: | ------: |
+| 10%                  |      99.82% |            99.99% | 0.0246% |
+| 25%                  |      99.90% |            99.99% | 0.0246% |
+| 50%                  |      99.93% |            99.99% | 0.3541% |
+| 100%                 |      99.96% |            99.99% | 9.5397% |
+
+## Observation
+
+Increasing the amount of new DDoS data produced only a small improvement in recall.
+
+However, using all available attack data caused a large increase in false positive rate.
+
+The 10% sample already achieved very high detection while maintaining a very low FPR.
+
+---
+
+# 8. PortScan Sample-Size Experiment
+
+## Results
+
+| New Attack Data Used | PortScan Recall | Old Attack Recall |     FPR |
+| -------------------- | --------------: | ----------------: | ------: |
+| 10%                  |          99.95% |            99.99% | 0.0282% |
+| 25%                  |          99.97% |            99.99% | 0.0282% |
+| 50%                  |          99.98% |            99.99% | 0.0282% |
+| 100%                 |          99.98% |            99.99% | 0.0282% |
+
+## Observation
+
+All tested sample sizes achieved very high PortScan recall.
+
+Increasing the sample size produced only a very small improvement.
+
+The FPR remained almost unchanged.
+
+---
+
+# 9. Combined DDoS + PortScan Sample-Size Experiment
+
+## Results
+
+| New Attack Data Used | New Attack Recall | Old Attack Recall |     FPR |
+| -------------------- | ----------------: | ----------------: | ------: |
+| 10%                  |            99.87% |           100.00% | 0.0373% |
+| 25%                  |            99.95% |            99.99% | 1.6816% |
+| 50%                  |            99.97% |           100.00% | 4.4589% |
+| 100%                 |            99.98% |            99.99% | 4.5681% |
+
+## Observation
+
+The 10% sample produced very high new-attack recall while maintaining a very low FPR.
+
+Increasing the sample size provided only small recall improvements but caused a significant increase in FPR.
+
+---
+
+# 10. Overall Findings
+
+The experiments produced three important findings.
+
+### Finding 1 — Retraining is necessary
+
+The baseline model performed significantly worse when exposed to new attack traffic.
+
+Retraining substantially improved detection of the new attacks.
+
+### Finding 2 — Batch-only retraining causes forgetting
+
+Training only on newly observed attacks resulted in almost complete loss of previously learned attack detection.
+
+Therefore, old knowledge must be retained during retraining.
+
+### Finding 3 — More training data is not always better
+
+Increasing the amount of new attack data did not always improve the model significantly.
+
+In the DDoS and combined experiments, larger samples increased the false positive rate considerably.
+
+A smaller sample can therefore provide effective adaptation with less retraining data.
+
+---
+
+# 11. Current Retraining Strategy
+
+Based on these controlled experiments, the current project approach is:
+
+**Old Training Data + Selected New Attack Samples → Retraining → Evaluation**
+
+A **10% new-attack sample** is currently considered a promising candidate for efficient retraining because it produced strong results across the tested scenarios.
+
+However, 10% is **not yet considered a universal optimum**.
+
+The appropriate sample size may depend on:
+
+* Attack type
+* Amount of new traffic
+* Data diversity
+* Model performance
+* Concept drift
+* False positive rate
+
+Therefore, the final retraining policy will be determined after studying concept drift and retraining triggers.
+
+---
+
+# 12. Important Experimental Limitations
+
+These experiments are controlled experiments using CIC-IDS2017.
+
+They should not be interpreted as proof that the model will achieve the same performance on real-world network traffic.
+
+Some training and testing data originate from the same dataset/capture environment. Therefore, similarity between training and testing traffic may contribute to the high results.
+
+The experiments also do not yet represent true chronological concept drift in a live network.
+
+The 10% sample-size result should therefore be treated as a **candidate strategy**, not a universal rule.
+
+Further experiments are required using concept-drift scenarios and realistic temporal evaluation.
+
+---
+
+# 13. Next Research Step
+
+The next stage is to determine:
+
+**When should the NIDS model retrain?**
+
+The system should not retrain continuously because retraining consumes computational resources.
+
+Instead, a retraining trigger should be investigated using indicators such as:
+
+* Detection performance degradation
+* False positive increase
+* New attack patterns
+* Distribution changes in network traffic
+* Concept drift detection
+
+The next experiments will therefore focus on designing and evaluating a **concept-drift-based retraining trigger**.
+
+...................
+
+## Experiment 6: Label-Independent Retraining Trigger
+
+### Objective
+
+The previous experiments used true labels to measure attack recall and decide when model performance had degraded. However, a real live NIDS does not immediately know whether incoming traffic is malicious or benign.
+
+Therefore, this experiment investigates whether retraining can be triggered using only information available from the incoming traffic and the model's predictions.
+
+### Signals Used
+
+Three observable signals were tested:
+
+1. **PSI (Population Stability Index)**
+   Detects whether the distribution of incoming traffic has changed compared with the reference traffic.
+
+2. **Attack Prediction Rate Change**
+   Measures whether the percentage of traffic predicted as attacks changes significantly.
+
+3. **Average Attack Probability Change**
+   Measures whether the model's average confidence in attack predictions changes significantly.
+
+The experiment required at least two signals to be active for two consecutive batches before producing a `RETRAIN` decision.
+
+### Experimental Settings
+
+* PSI threshold: `0.10`
+* Attack prediction rate change threshold: `20` percentage points
+* Average attack probability change threshold: `0.15`
+* Consecutive batches required: `2`
+* Batch size: `5,000`
+* New traffic: DDoS + PortScan
+* New traffic proportion: `0%` to `100%`
+* Model: Random Forest
+* Ground-truth labels were **not used for the trigger decision**
+
+### Results
+
+| New Traffic |    PSI | Attack Rate | Average Probability | Signals | Decision |
+| ----------: | -----: | ----------: | ------------------: | ------: | -------- |
+|          0% | 0.0013 |      15.58% |              0.1562 |       0 | Monitor  |
+|          5% | 0.0043 |      15.84% |              0.1582 |       0 | Monitor  |
+|         10% | 0.0063 |      15.28% |              0.1517 |       0 | Monitor  |
+|         20% | 0.0220 |      16.06% |              0.1564 |       0 | Monitor  |
+|         30% | 0.0453 |      15.32% |              0.1473 |       0 | Monitor  |
+|         40% | 0.0854 |      16.22% |              0.1543 |       0 | Monitor  |
+|         50% | 0.1170 |      16.50% |              0.1544 |       1 | Monitor  |
+|         70% | 0.2211 |      15.84% |              0.1438 |       1 | Monitor  |
+|         85% | 0.3254 |      16.36% |              0.1440 |       1 | Monitor  |
+|        100% | 0.4360 |      16.06% |              0.1384 |       1 | Monitor  |
+
+### Observation
+
+PSI increased substantially as the proportion of new traffic increased. However, the model's prediction rate and average attack probability remained relatively stable.
+
+As a result, only the PSI signal was activated. The requirement for two simultaneous signals was never satisfied, so the trigger did not recommend retraining.
+
+This demonstrates that **distribution drift and model-output drift do not necessarily occur at the same time**.
+
+### Comparison With Previous Experiment
+
+The earlier performance experiment showed that attack recall decreased substantially as the proportion of new traffic increased:
+
+* 20% new traffic → 66.94% recall
+* 40% → 48.68% recall
+* 70% → 34.94% recall
+* 100% → 29.11% recall
+
+However, the label-independent trigger still produced `MONITOR`.
+
+This indicates that the tested observable signals were not sufficient to identify the degradation in detection performance in this experiment.
+
+### Research Finding
+
+The experiment provides an important finding for the retraining problem:
+
+> A change in traffic distribution can be detected without necessarily producing a corresponding change in the model's prediction behavior. Therefore, PSI and model-output statistics alone may not be sufficient to determine when retraining is required.
+
+### Limitation
+
+The experiment was conducted using CIC-IDS2017 data and controlled mixtures of old and new traffic. It does not represent a continuous live network environment.
+
+The experiment also does not prove that label-independent retraining is impossible. It only shows that the three tested signals and thresholds were insufficient for this particular scenario.
+
+### Next Step
+
+The next experiment will investigate additional label-independent observable signals that may provide stronger evidence of model degradation. The goal is to combine multiple complementary signals rather than relying on a single drift metric.

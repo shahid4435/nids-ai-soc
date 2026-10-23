@@ -1,0 +1,2 @@
+# Only runtime dependency of the local offline SOC dashboard; no RF/LLM SDK.
+scapy==2.7.0

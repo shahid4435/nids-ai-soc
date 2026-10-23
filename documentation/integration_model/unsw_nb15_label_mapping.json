@@ -1,0 +1,1484 @@
+{
+  "schema_version": "nids-unsw-label-mapping-v1",
+  "mapping_status": "partial",
+  "pcap_files_identifiable": false,
+  "can_select_trustworthy_binary_sample": false,
+  "inventory": [
+    {
+      "path": "data/external/unsw_nb15/metadata/The UNSW-NB15 description.pdf",
+      "bytes": 189112,
+      "sha256": "20784d87509db0185b5d816f01a4ea04e60be180798e2d38cabb500f6dd13999"
+    },
+    {
+      "path": "data/external/unsw_nb15/metadata/UNSW-NB15_GT.csv",
+      "bytes": 86426111,
+      "sha256": "6d27542cb6457db599e0a78274ac141fec0296531f00ac5569551a276c5ab1a8"
+    },
+    {
+      "path": "data/external/unsw_nb15/metadata/UNSW-NB15_LIST_EVENTS.csv",
+      "bytes": 4639,
+      "sha256": "5b40f8128e2c87e691157c76debde04c328b0eb66bab97f1e7e17625f84497f2"
+    },
+    {
+      "path": "data/external/unsw_nb15/metadata/UNSW-NB15_features.csv",
+      "bytes": 4044,
+      "sha256": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce"
+    }
+  ],
+  "gt": {
+    "rows": 174347,
+    "columns": [
+      "Start time",
+      "Last time",
+      "Attack category",
+      "Attack subcategory",
+      "Protocol",
+      "Source IP",
+      "Source Port",
+      "Destination IP",
+      "Destination Port",
+      "Attack Name",
+      "Attack Reference",
+      "."
+    ],
+    "categories": {
+      "Reconnaissance": 20136,
+      "Exploits": 68217,
+      "DoS": 24582,
+      "Generic": 19860,
+      "Shellcode": 1511,
+      "Fuzzers": 33638,
+      "Worms": 169,
+      "Backdoors": 256,
+      "Analysis": 1881,
+      "Backdoor": 4097
+    },
+    "protocols": {
+      "tcp": 56596,
+      "udp": 27078,
+      "ospf": 9524,
+      "sctp": 4350,
+      "sep": 740,
+      "mobile": 750,
+      "sun-nd": 750,
+      "swipe": 750,
+      "pim": 750,
+      "ggp": 389,
+      "ip": 389,
+      "ipnip": 389,
+      "st2": 389,
+      "cbt": 389,
+      "egp": 389,
+      "argus": 389,
+      "bbn-rcc": 389,
+      "chaos": 389,
+      "emcon": 389,
+      "igp": 389,
+      "nvp": 389,
+      "pup": 389,
+      "xnet": 389,
+      "mux": 389,
+      "dcn": 389,
+      "hmp": 389,
+      "prm": 389,
+      "trunk-1": 389,
+      "xns-idp": 389,
+      "trunk-2": 389,
+      "leaf-1": 389,
+      "leaf-2": 389,
+      "irtp": 389,
+      "rdp": 389,
+      "iso-tp4": 389,
+      "netblt": 389,
+      "merit-inp": 389,
+      "mfe-nsp": 389,
+      "3pc": 389,
+      "idpr": 389,
+      "xtp": 389,
+      "ddp": 389,
+      "idpr-cmtp": 389,
+      "tp++": 389,
+      "il": 389,
+      "ipv6": 815,
+      "idrp": 389,
+      "ipv6-frag": 389,
+      "ipv6-route": 389,
+      "sdrp": 389,
+      "gre": 855,
+      "mhrp": 389,
+      "rsvp": 778,
+      "bna": 389,
+      "i-nlsp": 389,
+      "rvd": 389,
+      "narp": 389,
+      "ipv6-no": 389,
+      "skip": 389,
+      "tlsp": 389,
+      "ipv6-opts": 389,
+      "any": 1160,
+      "cftp": 389,
+      "kryptolan": 389,
+      "sat-expak": 389,
+      "ippc": 389,
+      "sat-mon": 389,
+      "cpnx": 389,
+      "ipcv": 389,
+      "visa": 389,
+      "cphb": 389,
+      "wsn": 389,
+      "br-sat-mon": 389,
+      "pvp": 389,
+      "wb-expak": 389,
+      "wb-mon": 389,
+      "iso-ip": 389,
+      "secure-vmtp": 389,
+      "vmtp": 389,
+      "ttp": 389,
+      "vines": 389,
+      "nsfnet-igp": 389,
+      "dgp": 389,
+      "eigrp": 389,
+      "tcf": 389,
+      "sprite-rpc": 389,
+      "larp": 389,
+      "mtp": 389,
+      "ax.25": 389,
+      "ipip": 389,
+      "micp": 389,
+      "aes-sp3-d": 389,
+      "encap": 389,
+      "etherip": 389,
+      "gmtp": 389,
+      "pri-enc": 389,
+      "ifmp": 389,
+      "pnni": 389,
+      "aris": 389,
+      "a/n": 389,
+      "qnx": 389,
+      "scps": 389,
+      "compaq-peer": 389,
+      "ipcomp": 389,
+      "snp": 389,
+      "ipx-n-ip": 389,
+      "vrrp": 389,
+      "pgm": 389,
+      "zero": 389,
+      "ddx": 389,
+      "iatp": 389,
+      "l2tp": 389,
+      "srp": 389,
+      "stp": 389,
+      "smp": 389,
+      "uti": 389,
+      "sm": 389,
+      "ptp": 389,
+      "crtp": 389,
+      "fire": 389,
+      "isis": 389,
+      "crudp": 389,
+      "sccopmce": 389,
+      "iplt": 389,
+      "pipe": 389,
+      "sps": 389,
+      "fc": 389,
+      "unas": 24716,
+      "ib": 389
+    },
+    "start_dates_utc": {
+      "2015-01-22": 14776,
+      "2015-02-18": 159571
+    },
+    "minimum_start_epoch": 1421927414,
+    "maximum_end_epoch": 1424262069,
+    "minimum_start_utc": "2015-01-22T11:50:14+00:00",
+    "maximum_end_utc": "2015-02-18T12:21:09+00:00",
+    "reversed_intervals": 0,
+    "zero_duration_intervals": 119367,
+    "exact_duplicate_rows": 6,
+    "repeated_tuple_interval_keys": 4756,
+    "extra_rows_on_repeated_keys": 92656,
+    "keys_with_multiple_attack_descriptions": 4754,
+    "missing_values": {
+      "Start time": 0,
+      "Last time": 0,
+      "Attack category": 0,
+      "Attack subcategory": 280,
+      "Protocol": 0,
+      "Source IP": 0,
+      "Source Port": 0,
+      "Destination IP": 0,
+      "Destination Port": 0,
+      "Attack Name": 0,
+      "Attack Reference": 160,
+      ".": 0
+    },
+    "source_port_nonstandard": {},
+    "destination_port_nonstandard": {},
+    "keys_with_multiple_categories": 1935,
+    "protocol_count": 129
+  },
+  "events": {
+    "rows": 208,
+    "columns": [
+      "Attack category",
+      "Attack subcategory",
+      "Number of events"
+    ],
+    "aggregate_comparison": [
+      {
+        "category": "analysis",
+        "subcategory": "html",
+        "listed_events": 616,
+        "gt_rows": 433
+      },
+      {
+        "category": "analysis",
+        "subcategory": "port scanner",
+        "listed_events": 2055,
+        "gt_rows": 200
+      },
+      {
+        "category": "analysis",
+        "subcategory": "port scanners",
+        "listed_events": 0,
+        "gt_rows": 1242
+      },
+      {
+        "category": "analysis",
+        "subcategory": "spam",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "backdoor",
+        "subcategory": "null",
+        "listed_events": 0,
+        "gt_rows": 4097
+      },
+      {
+        "category": "backdoors",
+        "subcategory": "",
+        "listed_events": 2329,
+        "gt_rows": 256
+      },
+      {
+        "category": "dos",
+        "subcategory": "asterisk",
+        "listed_events": 1210,
+        "gt_rows": 1130
+      },
+      {
+        "category": "dos",
+        "subcategory": "browser",
+        "listed_events": 1061,
+        "gt_rows": 1048
+      },
+      {
+        "category": "dos",
+        "subcategory": "cisco skinny",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "dos",
+        "subcategory": "common unix print system (cups)",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "dos",
+        "subcategory": "cups",
+        "listed_events": 1,
+        "gt_rows": 1
+      },
+      {
+        "category": "dos",
+        "subcategory": "dcerpc",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "dos",
+        "subcategory": "dns",
+        "listed_events": 375,
+        "gt_rows": 313
+      },
+      {
+        "category": "dos",
+        "subcategory": "ethernet",
+        "listed_events": 860,
+        "gt_rows": 699
+      },
+      {
+        "category": "dos",
+        "subcategory": "ftp",
+        "listed_events": 69,
+        "gt_rows": 69
+      },
+      {
+        "category": "dos",
+        "subcategory": "http",
+        "listed_events": 1357,
+        "gt_rows": 1093
+      },
+      {
+        "category": "dos",
+        "subcategory": "hypervisor",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "dos",
+        "subcategory": "icmp",
+        "listed_events": 1478,
+        "gt_rows": 1700
+      },
+      {
+        "category": "dos",
+        "subcategory": "igmp",
+        "listed_events": 1267,
+        "gt_rows": 993
+      },
+      {
+        "category": "dos",
+        "subcategory": "iis web server",
+        "listed_events": 23,
+        "gt_rows": 22
+      },
+      {
+        "category": "dos",
+        "subcategory": "imap",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "dos",
+        "subcategory": "irc",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "dos",
+        "subcategory": "isakmp",
+        "listed_events": 14,
+        "gt_rows": 14
+      },
+      {
+        "category": "dos",
+        "subcategory": "ldap",
+        "listed_events": 20,
+        "gt_rows": 20
+      },
+      {
+        "category": "dos",
+        "subcategory": "microsoft office",
+        "listed_events": 341,
+        "gt_rows": 339
+      },
+      {
+        "category": "dos",
+        "subcategory": "miscellaneous",
+        "listed_events": 3528,
+        "gt_rows": 12005
+      },
+      {
+        "category": "dos",
+        "subcategory": "netbios/smb",
+        "listed_events": 1262,
+        "gt_rows": 1016
+      },
+      {
+        "category": "dos",
+        "subcategory": "ntp",
+        "listed_events": 2,
+        "gt_rows": 2
+      },
+      {
+        "category": "dos",
+        "subcategory": "oracle",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "dos",
+        "subcategory": "rdp",
+        "listed_events": 1319,
+        "gt_rows": 1033
+      },
+      {
+        "category": "dos",
+        "subcategory": "rtsp",
+        "listed_events": 27,
+        "gt_rows": 27
+      },
+      {
+        "category": "dos",
+        "subcategory": "sip",
+        "listed_events": 60,
+        "gt_rows": 52
+      },
+      {
+        "category": "dos",
+        "subcategory": "smtp",
+        "listed_events": 25,
+        "gt_rows": 25
+      },
+      {
+        "category": "dos",
+        "subcategory": "snmp",
+        "listed_events": 34,
+        "gt_rows": 34
+      },
+      {
+        "category": "dos",
+        "subcategory": "ssl",
+        "listed_events": 20,
+        "gt_rows": 20
+      },
+      {
+        "category": "dos",
+        "subcategory": "sunrpc",
+        "listed_events": 20,
+        "gt_rows": 20
+      },
+      {
+        "category": "dos",
+        "subcategory": "tcp",
+        "listed_events": 1742,
+        "gt_rows": 2671
+      },
+      {
+        "category": "dos",
+        "subcategory": "telnet",
+        "listed_events": 13,
+        "gt_rows": 13
+      },
+      {
+        "category": "dos",
+        "subcategory": "tftp",
+        "listed_events": 21,
+        "gt_rows": 21
+      },
+      {
+        "category": "dos",
+        "subcategory": "vnc",
+        "listed_events": 13,
+        "gt_rows": 13
+      },
+      {
+        "category": "dos",
+        "subcategory": "windows explorer",
+        "listed_events": 122,
+        "gt_rows": 120
+      },
+      {
+        "category": "dos",
+        "subcategory": "xinetd",
+        "listed_events": 24,
+        "gt_rows": 24
+      },
+      {
+        "category": "exploits",
+        "subcategory": "all",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "exploits",
+        "subcategory": "apache",
+        "listed_events": 1915,
+        "gt_rows": 1821
+      },
+      {
+        "category": "exploits",
+        "subcategory": "backup appliance",
+        "listed_events": 162,
+        "gt_rows": 162
+      },
+      {
+        "category": "exploits",
+        "subcategory": "browser",
+        "listed_events": 7925,
+        "gt_rows": 7902
+      },
+      {
+        "category": "exploits",
+        "subcategory": "browser ftp",
+        "listed_events": 1981,
+        "gt_rows": 1976
+      },
+      {
+        "category": "exploits",
+        "subcategory": "cisco ios",
+        "listed_events": 579,
+        "gt_rows": 578
+      },
+      {
+        "category": "exploits",
+        "subcategory": "clientside",
+        "listed_events": 5137,
+        "gt_rows": 5018
+      },
+      {
+        "category": "exploits",
+        "subcategory": "clientside microsoft",
+        "listed_events": 120,
+        "gt_rows": 120
+      },
+      {
+        "category": "exploits",
+        "subcategory": "clientside microsoft media player",
+        "listed_events": 18,
+        "gt_rows": 18
+      },
+      {
+        "category": "exploits",
+        "subcategory": "clientside microsoft office",
+        "listed_events": 130,
+        "gt_rows": 130
+      },
+      {
+        "category": "exploits",
+        "subcategory": "clientside microsoft paint",
+        "listed_events": 8,
+        "gt_rows": 8
+      },
+      {
+        "category": "exploits",
+        "subcategory": "dameware",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "exploits",
+        "subcategory": "dcerpc",
+        "listed_events": 121,
+        "gt_rows": 121
+      },
+      {
+        "category": "exploits",
+        "subcategory": "dns",
+        "listed_events": 181,
+        "gt_rows": 117
+      },
+      {
+        "category": "exploits",
+        "subcategory": "evasions",
+        "listed_events": 249,
+        "gt_rows": 247
+      },
+      {
+        "category": "exploits",
+        "subcategory": "ftp",
+        "listed_events": 244,
+        "gt_rows": 244
+      },
+      {
+        "category": "exploits",
+        "subcategory": "icmp",
+        "listed_events": 1229,
+        "gt_rows": 1487
+      },
+      {
+        "category": "exploits",
+        "subcategory": "ids",
+        "listed_events": 99,
+        "gt_rows": 105
+      },
+      {
+        "category": "exploits",
+        "subcategory": "igmp",
+        "listed_events": 350,
+        "gt_rows": 279
+      },
+      {
+        "category": "exploits",
+        "subcategory": "imap",
+        "listed_events": 42,
+        "gt_rows": 42
+      },
+      {
+        "category": "exploits",
+        "subcategory": "interbase",
+        "listed_events": 21,
+        "gt_rows": 21
+      },
+      {
+        "category": "exploits",
+        "subcategory": "ldap",
+        "listed_events": 75,
+        "gt_rows": 75
+      },
+      {
+        "category": "exploits",
+        "subcategory": "lpd",
+        "listed_events": 41,
+        "gt_rows": 41
+      },
+      {
+        "category": "exploits",
+        "subcategory": "microsoft iis",
+        "listed_events": 347,
+        "gt_rows": 345
+      },
+      {
+        "category": "exploits",
+        "subcategory": "miscellaneous",
+        "listed_events": 5178,
+        "gt_rows": 26674
+      },
+      {
+        "category": "exploits",
+        "subcategory": "miscellaneous batch",
+        "listed_events": 1578,
+        "gt_rows": 993
+      },
+      {
+        "category": "exploits",
+        "subcategory": "mssql",
+        "listed_events": 26,
+        "gt_rows": 26
+      },
+      {
+        "category": "exploits",
+        "subcategory": "nntp",
+        "listed_events": 21,
+        "gt_rows": 21
+      },
+      {
+        "category": "exploits",
+        "subcategory": "office document",
+        "listed_events": 2850,
+        "gt_rows": 2835
+      },
+      {
+        "category": "exploits",
+        "subcategory": "oracle",
+        "listed_events": 187,
+        "gt_rows": 185
+      },
+      {
+        "category": "exploits",
+        "subcategory": "php",
+        "listed_events": 1016,
+        "gt_rows": 1046
+      },
+      {
+        "category": "exploits",
+        "subcategory": "pop3",
+        "listed_events": 35,
+        "gt_rows": 35
+      },
+      {
+        "category": "exploits",
+        "subcategory": "pptp",
+        "listed_events": 13,
+        "gt_rows": 13
+      },
+      {
+        "category": "exploits",
+        "subcategory": "radius",
+        "listed_events": 577,
+        "gt_rows": 478
+      },
+      {
+        "category": "exploits",
+        "subcategory": "rdesktop",
+        "listed_events": 14,
+        "gt_rows": 14
+      },
+      {
+        "category": "exploits",
+        "subcategory": "rtsp",
+        "listed_events": 688,
+        "gt_rows": 740
+      },
+      {
+        "category": "exploits",
+        "subcategory": "scada",
+        "listed_events": 932,
+        "gt_rows": 812
+      },
+      {
+        "category": "exploits",
+        "subcategory": "sccp",
+        "listed_events": 19,
+        "gt_rows": 19
+      },
+      {
+        "category": "exploits",
+        "subcategory": "sip",
+        "listed_events": 1043,
+        "gt_rows": 1162
+      },
+      {
+        "category": "exploits",
+        "subcategory": "smb",
+        "listed_events": 2130,
+        "gt_rows": 4260
+      },
+      {
+        "category": "exploits",
+        "subcategory": "smtp",
+        "listed_events": 772,
+        "gt_rows": 915
+      },
+      {
+        "category": "exploits",
+        "subcategory": "socks",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "exploits",
+        "subcategory": "ssh",
+        "listed_events": 14,
+        "gt_rows": 14
+      },
+      {
+        "category": "exploits",
+        "subcategory": "ssl",
+        "listed_events": 39,
+        "gt_rows": 39
+      },
+      {
+        "category": "exploits",
+        "subcategory": "sunrpc",
+        "listed_events": 74,
+        "gt_rows": 74
+      },
+      {
+        "category": "exploits",
+        "subcategory": "tcp",
+        "listed_events": 915,
+        "gt_rows": 792
+      },
+      {
+        "category": "exploits",
+        "subcategory": "telnet",
+        "listed_events": 122,
+        "gt_rows": 122
+      },
+      {
+        "category": "exploits",
+        "subcategory": "tftp",
+        "listed_events": 87,
+        "gt_rows": 85
+      },
+      {
+        "category": "exploits",
+        "subcategory": "unix 'r' service",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "exploits",
+        "subcategory": "unix r service",
+        "listed_events": 38,
+        "gt_rows": 60
+      },
+      {
+        "category": "exploits",
+        "subcategory": "vnc",
+        "listed_events": 32,
+        "gt_rows": 32
+      },
+      {
+        "category": "exploits",
+        "subcategory": "web application",
+        "listed_events": 4639,
+        "gt_rows": 5410
+      },
+      {
+        "category": "exploits",
+        "subcategory": "webserver",
+        "listed_events": 465,
+        "gt_rows": 457
+      },
+      {
+        "category": "exploits",
+        "subcategory": "wins",
+        "listed_events": 21,
+        "gt_rows": 21
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "bgp",
+        "listed_events": 6163,
+        "gt_rows": 5479
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "dcerpc",
+        "listed_events": 619,
+        "gt_rows": 583
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "ftp",
+        "listed_events": 806,
+        "gt_rows": 758
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "http",
+        "listed_events": 1497,
+        "gt_rows": 1429
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "ospf",
+        "listed_events": 2739,
+        "gt_rows": 13360
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "pptp",
+        "listed_events": 1583,
+        "gt_rows": 1511
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "rip",
+        "listed_events": 3550,
+        "gt_rows": 3329
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "smb",
+        "listed_events": 5245,
+        "gt_rows": 5178
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "syslog",
+        "listed_events": 1851,
+        "gt_rows": 1821
+      },
+      {
+        "category": "fuzzers",
+        "subcategory": "tftp",
+        "listed_events": 193,
+        "gt_rows": 190
+      },
+      {
+        "category": "generic",
+        "subcategory": "all",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "generic",
+        "subcategory": "http",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "generic",
+        "subcategory": "ixia",
+        "listed_events": 214638,
+        "gt_rows": 19023
+      },
+      {
+        "category": "generic",
+        "subcategory": "sip",
+        "listed_events": 436,
+        "gt_rows": 436
+      },
+      {
+        "category": "generic",
+        "subcategory": "smtp",
+        "listed_events": 247,
+        "gt_rows": 243
+      },
+      {
+        "category": "generic",
+        "subcategory": "superflow",
+        "listed_events": 10,
+        "gt_rows": 8
+      },
+      {
+        "category": "generic",
+        "subcategory": "tftp",
+        "listed_events": 137,
+        "gt_rows": 137
+      },
+      {
+        "category": "normal",
+        "subcategory": "",
+        "listed_events": 2218761,
+        "gt_rows": 0
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "dns",
+        "listed_events": 41,
+        "gt_rows": 41
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "http",
+        "listed_events": 2181,
+        "gt_rows": 2157
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "icmp",
+        "listed_events": 1765,
+        "gt_rows": 8042
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "mssql",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "netbios",
+        "listed_events": 6,
+        "gt_rows": 6
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sctp",
+        "listed_events": 369,
+        "gt_rows": 282
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "smtp",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "snmp",
+        "listed_events": 81,
+        "gt_rows": 81
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sunrpc",
+        "listed_events": 2,
+        "gt_rows": 2
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sunrpc portmapper (tcp) tcp service",
+        "listed_events": 2375,
+        "gt_rows": 2376
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sunrpc portmapper (tcp) udp service",
+        "listed_events": 2379,
+        "gt_rows": 2377
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sunrpc portmapper (udp)",
+        "listed_events": 2028,
+        "gt_rows": 2021
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sunrpc portmapper (udp) tcp service",
+        "listed_events": 349,
+        "gt_rows": 349
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "sunrpc portmapper (udp) udp service",
+        "listed_events": 2391,
+        "gt_rows": 2382
+      },
+      {
+        "category": "reconnaissance",
+        "subcategory": "telnet",
+        "listed_events": 7,
+        "gt_rows": 7
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "aix",
+        "listed_events": 13,
+        "gt_rows": 13
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "bsd",
+        "listed_events": 296,
+        "gt_rows": 296
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "bsdi",
+        "listed_events": 110,
+        "gt_rows": 110
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "decoders",
+        "listed_events": 120,
+        "gt_rows": 120
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "freebsd",
+        "listed_events": 53,
+        "gt_rows": 53
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "hp-ux",
+        "listed_events": 14,
+        "gt_rows": 14
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "irix",
+        "listed_events": 14,
+        "gt_rows": 14
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "linux",
+        "listed_events": 275,
+        "gt_rows": 275
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "mac os x",
+        "listed_events": 175,
+        "gt_rows": 175
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "multiple os",
+        "listed_events": 66,
+        "gt_rows": 66
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "netbsd",
+        "listed_events": 53,
+        "gt_rows": 53
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "openbsd",
+        "listed_events": 26,
+        "gt_rows": 26
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "sco unix",
+        "listed_events": 14,
+        "gt_rows": 14
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "solaris",
+        "listed_events": 79,
+        "gt_rows": 79
+      },
+      {
+        "category": "shellcode",
+        "subcategory": "windows",
+        "listed_events": 203,
+        "gt_rows": 203
+      },
+      {
+        "category": "worms",
+        "subcategory": "",
+        "listed_events": 174,
+        "gt_rows": 24
+      },
+      {
+        "category": "worms",
+        "subcategory": "all",
+        "listed_events": 0,
+        "gt_rows": 145
+      }
+    ],
+    "total_excluding_total_row": 2540044,
+    "normal_listed": 2218761,
+    "attack_listed": 321283,
+    "category_counts": {
+      "normal": 2218761,
+      "fuzzers": 24246,
+      "reconnaissance": 13987,
+      "shellcode": 1511,
+      "analysis": 2677,
+      "backdoors": 2329,
+      "dos": 16353,
+      "exploits": 44525,
+      "generic": 215481,
+      "worms": 174
+    },
+    "unique_category_subcategory_keys": 143,
+    "repeated_category_subcategory_rows": 64,
+    "warning": "Counts describe different or undocumented aggregation populations; neither count table nor category/subcategory equality establishes event identity."
+  },
+  "features": [
+    {
+      "No.": "1",
+      "Name": "srcip",
+      "Type ": "nominal",
+      "Description": "Source IP address"
+    },
+    {
+      "No.": "2",
+      "Name": "sport",
+      "Type ": "integer",
+      "Description": "Source port number"
+    },
+    {
+      "No.": "3",
+      "Name": "dstip",
+      "Type ": "nominal",
+      "Description": "Destination IP address"
+    },
+    {
+      "No.": "4",
+      "Name": "dsport",
+      "Type ": "integer",
+      "Description": "Destination port number"
+    },
+    {
+      "No.": "5",
+      "Name": "proto",
+      "Type ": "nominal",
+      "Description": "Transaction protocol"
+    },
+    {
+      "No.": "6",
+      "Name": "state",
+      "Type ": "nominal",
+      "Description": "Indicates to the state and its dependent protocol, e.g. ACC, CLO, CON, ECO, ECR, FIN, INT, MAS, PAR, REQ, RST, TST, TXD, URH, URN, and (-) (if not used state)"
+    },
+    {
+      "No.": "7",
+      "Name": "dur",
+      "Type ": "Float",
+      "Description": "Record total duration"
+    },
+    {
+      "No.": "8",
+      "Name": "sbytes",
+      "Type ": "Integer",
+      "Description": "Source to destination transaction bytes "
+    },
+    {
+      "No.": "9",
+      "Name": "dbytes",
+      "Type ": "Integer",
+      "Description": "Destination to source transaction bytes"
+    },
+    {
+      "No.": "10",
+      "Name": "sttl",
+      "Type ": "Integer",
+      "Description": "Source to destination time to live value "
+    },
+    {
+      "No.": "11",
+      "Name": "dttl",
+      "Type ": "Integer",
+      "Description": "Destination to source time to live value"
+    },
+    {
+      "No.": "12",
+      "Name": "sloss",
+      "Type ": "Integer",
+      "Description": "Source packets retransmitted or dropped "
+    },
+    {
+      "No.": "13",
+      "Name": "dloss",
+      "Type ": "Integer",
+      "Description": "Destination packets retransmitted or dropped"
+    },
+    {
+      "No.": "14",
+      "Name": "service",
+      "Type ": "nominal",
+      "Description": "http, ftp, smtp, ssh, dns, ftp-data ,irc  and (-) if not much used service"
+    },
+    {
+      "No.": "15",
+      "Name": "Sload",
+      "Type ": "Float",
+      "Description": "Source bits per second"
+    },
+    {
+      "No.": "16",
+      "Name": "Dload",
+      "Type ": "Float",
+      "Description": "Destination bits per second"
+    },
+    {
+      "No.": "17",
+      "Name": "Spkts",
+      "Type ": "integer",
+      "Description": "Source to destination packet count "
+    },
+    {
+      "No.": "18",
+      "Name": "Dpkts",
+      "Type ": "integer",
+      "Description": "Destination to source packet count"
+    },
+    {
+      "No.": "19",
+      "Name": "swin",
+      "Type ": "integer",
+      "Description": "Source TCP window advertisement value"
+    },
+    {
+      "No.": "20",
+      "Name": "dwin",
+      "Type ": "integer",
+      "Description": "Destination TCP window advertisement value"
+    },
+    {
+      "No.": "21",
+      "Name": "stcpb",
+      "Type ": "integer",
+      "Description": "Source TCP base sequence number"
+    },
+    {
+      "No.": "22",
+      "Name": "dtcpb",
+      "Type ": "integer",
+      "Description": "Destination TCP base sequence number"
+    },
+    {
+      "No.": "23",
+      "Name": "smeansz",
+      "Type ": "integer",
+      "Description": "Mean of the ?ow packet size transmitted by the src "
+    },
+    {
+      "No.": "24",
+      "Name": "dmeansz",
+      "Type ": "integer",
+      "Description": "Mean of the ?ow packet size transmitted by the dst "
+    },
+    {
+      "No.": "25",
+      "Name": "trans_depth",
+      "Type ": "integer",
+      "Description": "Represents the pipelined depth into the connection of http request/response transaction"
+    },
+    {
+      "No.": "26",
+      "Name": "res_bdy_len",
+      "Type ": "integer",
+      "Description": "Actual uncompressed content size of the data transferred from the server\u2019s http service."
+    },
+    {
+      "No.": "27",
+      "Name": "Sjit",
+      "Type ": "Float",
+      "Description": "Source jitter (mSec)"
+    },
+    {
+      "No.": "28",
+      "Name": "Djit",
+      "Type ": "Float",
+      "Description": "Destination jitter (mSec)"
+    },
+    {
+      "No.": "29",
+      "Name": "Stime",
+      "Type ": "Timestamp",
+      "Description": "record start time"
+    },
+    {
+      "No.": "30",
+      "Name": "Ltime",
+      "Type ": "Timestamp",
+      "Description": "record last time"
+    },
+    {
+      "No.": "31",
+      "Name": "Sintpkt",
+      "Type ": "Float",
+      "Description": "Source interpacket arrival time (mSec)"
+    },
+    {
+      "No.": "32",
+      "Name": "Dintpkt",
+      "Type ": "Float",
+      "Description": "Destination interpacket arrival time (mSec)"
+    },
+    {
+      "No.": "33",
+      "Name": "tcprtt",
+      "Type ": "Float",
+      "Description": "TCP connection setup round-trip time, the sum of \u2019synack\u2019 and \u2019ackdat\u2019."
+    },
+    {
+      "No.": "34",
+      "Name": "synack",
+      "Type ": "Float",
+      "Description": "TCP connection setup time, the time between the SYN and the SYN_ACK packets."
+    },
+    {
+      "No.": "35",
+      "Name": "ackdat",
+      "Type ": "Float",
+      "Description": "TCP connection setup time, the time between the SYN_ACK and the ACK packets."
+    },
+    {
+      "No.": "36",
+      "Name": "is_sm_ips_ports",
+      "Type ": "Binary",
+      "Description": "If source (1) and destination (3)IP addresses equal and port numbers (2)(4)  equal then, this variable takes value 1 else 0"
+    },
+    {
+      "No.": "37",
+      "Name": "ct_state_ttl",
+      "Type ": "Integer",
+      "Description": "No. for each state (6) according to specific range of values for source/destination time to live (10) (11)."
+    },
+    {
+      "No.": "38",
+      "Name": "ct_flw_http_mthd",
+      "Type ": "Integer",
+      "Description": "No. of flows that has methods such as Get and Post in http service."
+    },
+    {
+      "No.": "39",
+      "Name": "is_ftp_login",
+      "Type ": "Binary",
+      "Description": "If the ftp session is accessed by user and password then 1 else 0. "
+    },
+    {
+      "No.": "40",
+      "Name": "ct_ftp_cmd",
+      "Type ": "integer",
+      "Description": "No of flows that has a command in ftp session."
+    },
+    {
+      "No.": "41",
+      "Name": "ct_srv_src",
+      "Type ": "integer",
+      "Description": "No. of connections that contain the same service (14) and source address (1) in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "42",
+      "Name": "ct_srv_dst",
+      "Type ": "integer",
+      "Description": "No. of connections that contain the same service (14) and destination address (3) in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "43",
+      "Name": "ct_dst_ltm",
+      "Type ": "integer",
+      "Description": "No. of connections of the same destination address (3) in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "44",
+      "Name": "ct_src_ ltm",
+      "Type ": "integer",
+      "Description": "No. of connections of the same source address (1) in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "45",
+      "Name": "ct_src_dport_ltm",
+      "Type ": "integer",
+      "Description": "No of connections of the same source address (1) and the destination port (4) in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "46",
+      "Name": "ct_dst_sport_ltm",
+      "Type ": "integer",
+      "Description": "No of connections of the same destination address (3) and the source port (2) in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "47",
+      "Name": "ct_dst_src_ltm",
+      "Type ": "integer",
+      "Description": "No of connections of the same source (1) and the destination (3) address in in 100 connections according to the last time (26)."
+    },
+    {
+      "No.": "48",
+      "Name": "attack_cat",
+      "Type ": "nominal",
+      "Description": "The name of each attack category. In this data set , nine categories e.g. Fuzzers, Analysis, Backdoors, DoS Exploits, Generic, Reconnaissance, Shellcode and Worms"
+    },
+    {
+      "No.": "49",
+      "Name": "Label",
+      "Type ": "binary",
+      "Description": "0 for normal and 1 for attack records"
+    }
+  ],
+  "confirmed": [
+    "GT has oriented endpoint/protocol and integer start/end keys plus attack descriptions.",
+    "LIST_EVENTS is a category/subcategory count table, not a per-event ID table.",
+    "Feature dictionary declares flow join metadata and attack_cat/Label; it does not contain actual feature rows.",
+    "PDF identifies the dataset and names GT/event tables, but provides no capture filename manifest or packet join rule."
+  ],
+  "unresolved": [
+    "No PCAP/capture identifier, digest, filename, packet offset or publisher flow/session ID in GT.",
+    "No capture file/time-range inventory or named capture groups in these four files.",
+    "No per-normal-flow annotations or guarantee that a nonmatch to attack GT is benign.",
+    "Timestamp epoch interpretation is plausible and reported in UTC for analysis; source timezone/clock alignment and matching tolerances are not specified.",
+    "No demonstrated mapping from GT row to extracted flow boundaries, reverse direction, mixed/overlapping labels or native feature contract."
+  ],
+  "recommended_sample": {
+    "exact_pcap_files": null,
+    "exact_folder": null,
+    "download_ready": false,
+    "preferred_selection": "One small original capture shard, plus an adjacent shard only if necessary for session boundaries, containing independently mapped attack and benign flows. Not yet identifiable from metadata.",
+    "prerequisite": "Obtain publisher capture inventory with filenames, hashes/sizes, time ranges and capture-group IDs, plus authoritative original labelled flow rows and their packet/GT join methodology."
+  },
+  "analysis_method": "Read all CSV records; preserve raw metadata files. Strip/casefold labels only in diagnostic counts, keep Backdoor/Backdoors distinct; aggregate repeated LIST_EVENTS category/subcategory rows and exclude its explicit Total row. No feature extraction, downloads, model fitting or PCAP reads performed.",
+  "flow_join_results": {
+    "status": "not_assessable_no_original_unsw_pcaps_or_feature_rows",
+    "matched": null,
+    "unmatched": null,
+    "ambiguous_flows": null,
+    "conflicting_flow_labels": null
+  },
+  "label_provenance": {
+    "authority": "Dataset-supplied cyber-range annotations described by local PDF; independent of project FTP rules",
+    "authenticity": "Original acquisition URL/release and publisher checksums not independently verified",
+    "normal_flow_annotation_coverage": "Unestablished; cannot label unmatched traffic benign",
+    "mapping_to_pcap": "Unverified"
+  },
+  "pdf_findings": {
+    "pages": 1,
+    "text_extracted": true,
+    "capture_names_or_folders": null,
+    "generation": "IXIA PerfectStorm, tcpdump, Argus, Bro-IDS, twelve custom algorithms as described in supplied PDF",
+    "caveats": [
+      "PDF repeats UNSW-NB15_1.csv four times; not a capture inventory",
+      "Feature dictionary includes labels and incomplete units/algorithm definitions"
+    ]
+  },
+  "verification": {
+    "tests": {
+      "inference_compatibility": 47,
+      "integration": 19,
+      "incidents": 167,
+      "pipeline": 19,
+      "ftp": 12,
+      "total_passed": 264,
+      "skips_reported": 0
+    },
+    "session_controls": "17/17 passed",
+    "capture_replay": "7/7 passed",
+    "preexisting_files_checked": 689,
+    "preexisting_files_changed": 0,
+    "model_trained": false,
+    "historical_ml_modified": false,
+    "unsw_features_extracted": false,
+    "pcaps_downloaded_or_modified": false,
+    "git_diff_check": "passed"
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "acceptance": {
+    "automatic_existing_intake": "PASS_TEST_SEAM_AND_REAL_HTTP",
+    "bounded_capture_adapter": "PASS_AUTOMATED",
+    "dashboard_workflow": "PASS_BROWSER",
+    "failure_handling": "PASS_AUTOMATED_AND_REAL_PERMISSION_FAILURE",
+    "frozen_historical_preservation": "PASS",
+    "pcap_manifest_integrity": "PASS_AUTOMATED",
+    "rf_gated_and_unchanged": "PASS",
+    "successful_real_interface_packet_capture": "BLOCKED_OS_PERMISSION",
+    "zero_one_multiple_incidents": "PASS_API_AND_BROWSER"
+  },
+  "architecture": "Separate bounded capture command publishes immutable source then calls existing Local HTTP intake; original pipeline, rules, correlation, incident repository and reporting are reused",
+  "capture_contract": {
+    "adapter": "bounded-tcpdump-v1",
+    "backwards_timestamps": "reject",
+    "byte_limit_semantics": "Monitored early-stop margin; overshoot rejected, never silently truncated; not an OS disk quota",
+    "capture_privilege": "Caller/tcpdump only; no privileged HTTP process",
+    "default_duration_seconds": 15,
+    "failure_files": [
+      "failure.json",
+      "capture.partial.pcap when created",
+      "tcpdump.stderr.log when created"
+    ],
+    "files": [
+      "capture.pcap",
+      "manifest.json",
+      "tcpdump.stderr.log"
+    ],
+    "kernel_drops": "reject if reported positive; missing counts explicitly unavailable",
+    "malformed_truncated_records": "reject",
+    "max_capture_bytes": 16777216,
+    "max_duration_seconds": 300,
+    "max_packet_limit": 100000,
+    "pcap_and_manifest_mode": "0444",
+    "pcapng": "explicitly unsupported",
+    "read_only_and_hashes_are_not_signatures": true,
+    "schema": "peelsight-capture-source-v1",
+    "snaplen_truncated_packets": "reject with count",
+    "source_directory": "<workspace>/captures/<32hex>/",
+    "supported_format": "complete classic PCAP; both endiannesses and micro/nanosecond timestamps",
+    "supported_link_types": [
+      0,
+      1,
+      108,
+      113,
+      276
+    ],
+    "timing": "Wall acquisition start/end plus original packet epoch range/resolution; source timezone and clock accuracy unverified"
+  },
+  "commands": {
+    "browser_url": "http://127.0.0.1:8766",
+    "capture": "venv/bin/python -B -m ml.peelsight.capture_intake --workspace /tmp/peelsight-live-validation --server http://127.0.0.1:8766 --interface lo0 --duration 30 --packet-limit 10000 --byte-limit 8388608 --filter \"tcp and host 127.0.0.1 and port 21\"",
+    "interface_note": "lo0 is macOS loopback; choose an authorized interface from tcpdump -D; Linux loopback usually lo",
+    "retry": "venv/bin/python -B -m ml.peelsight.capture_intake --workspace /tmp/peelsight-live-validation --server http://127.0.0.1:8766 --submit SOURCE_ID",
+    "server": "venv/bin/python -B -m ml.peelsight.server --workspace /tmp/peelsight-live-validation --port 8766"
+  },
+  "date": "2026-10-20",
+  "files_changed": {
+    "created": [
+      "ml/peelsight/capture.py",
+      "ml/peelsight/test_capture.py",
+      "ml/peelsight/capture_intake.py",
+      "ml/peelsight/test_capture_intake.py",
+      "ml/peelsight/test_capture_http.py",
+      "ml/demo/test_intake.py",
+      "ml/demo/browser_sources_smoke.mjs",
+      "documentation/project_readiness/bounded_capture_intake.md",
+      "documentation/project_readiness/bounded_capture_intake.json"
+    ],
+    "modified_pre_existing": [
+      "documentation/product/peelsight_ux_spec.md",
+      "ml/demo/README.md",
+      "ml/demo/server.py",
+      "ml/demo/service.py",
+      "ml/demo/static/app.js",
+      "ml/demo/static/index.html",
+      "ml/integration/offline_soc.py"
+    ]
+  },
+  "implementation_complete": true,
+  "intake_contract": {
+    "automatic_submission": true,
+    "capture_id": "capture:sha256:<64hex>",
+    "catalog_id": "capture:<32hex>",
+    "different_ai_mode": "Explicitly requested different mode creates another analysis subject to busy response",
+    "downstream_limits": {
+      "capture_bytes": 16777216,
+      "ftp_payload_bytes": 4194304,
+      "packets": 100000,
+      "timeline_entries": 256
+    },
+    "downstream_schema_unchanged": "nids-evidence-v1",
+    "existing_endpoint": "POST /api/runs",
+    "loopback_http_only": true,
+    "multiple_incidents": "Explicit incident_id query; separate review/export contexts and UI selection",
+    "post_ingestion_integrity": "Receipt/job/PCAP identity and digest agree on investigation/review/report/export; original acquisition may disappear after verified ingestion",
+    "proxy_and_redirects_disabled": true,
+    "report_staleness": "Any new review invalidates run report navigation because existing reporter binds repository-wide inventory; immutable prior report snapshots retained",
+    "retry_reuses_matching_ready_or_running_run": true,
+    "retry_verifies_manifest_hash_and_receiving_run_provenance": true,
+    "soc_processing": "asynchronous existing one-worker path; accepted submission is not completion",
+    "source_receipt": "<run>/source-manifest.json, byte-identical and read-only; job pins digest",
+    "workspace_preflight": true,
+    "zero_incidents": "Verified capture evidence and null incident fields; no benign verdict or review/report"
+  },
+  "limitations": [
+    "Actual interface acceptance pending OS permission",
+    "FTP/TCP21 rule coverage only; unsupported traffic is unknown",
+    "Existing downstream bounds can reject a completed capture explicitly",
+    "Single running server per workspace remains required; no new process lock/backup support",
+    "Local/Live indicator describes application mode; continuous Live stays unavailable",
+    "No authentication, remote ten-viewer capacity or response execution added"
+  ],
+  "native_rf_v1_disposition": "WITHHELD",
+  "new_labels_assigned": false,
+  "not_started": [
+    "P0-2/P0-3 persistence/deployment hardening",
+    "RF training or activation",
+    "Feature/schema redesign",
+    "Continuous monitoring",
+    "Remote multi-user access or enterprise infrastructure"
+  ],
+  "operational_ml_status": "pcap_unvalidated",
+  "preservation": {
+    "actual_pre_existing_changes": [
+      "documentation/product/peelsight_ux_spec.md",
+      "ml/demo/README.md",
+      "ml/demo/server.py",
+      "ml/demo/service.py",
+      "ml/demo/static/app.js",
+      "ml/demo/static/index.html",
+      "ml/integration/offline_soc.py"
+    ],
+    "allowed_changes": [
+      "documentation/product/peelsight_ux_spec.md",
+      "ml/demo/README.md",
+      "ml/demo/server.py",
+      "ml/demo/service.py",
+      "ml/demo/static/app.js",
+      "ml/demo/static/index.html",
+      "ml/integration/offline_soc.py"
+    ],
+    "full_sha256_files": 817,
+    "inventoried_pre_existing_files": 1096,
+    "no_models_frozen_datasets_historical_ml_changed": true,
+    "remaining_external_data_check": "size and nanosecond mtime",
+    "source_pins": {
+      "data/external/iot23/subsets/iot23-capture3-strong-v1/records.jsonl.gz": {
+        "mtime_ns": 1792400382998408582,
+        "sha256": "2afc7174be5d46e3e0a42383420a668b0ddb47c2c47c2625e9ca3278e12a7d8d",
+        "size": 2417332
+      },
+      "data/external/iot23/subsets/iot23-capture34-strong-v1/records.jsonl": {
+        "mtime_ns": 1792310814622844862,
+        "sha256": "16afd2f8f7158a9f71ee7641fd96e0213c2a90e69c341159a7932e5ec0b3b678",
+        "size": 5774720
+      },
+      "data/external/iot23/subsets/iot23-capture9-strong-v1/records.jsonl.gz": {
+        "mtime_ns": 1792397338252997232,
+        "sha256": "868200a39e30b05b1bd34d38d34438ad8bf37475c632f2031124f14c0461e01d",
+        "size": 2989714576
+      },
+      "documentation/integration_model/v2_holdout_reservation.json": {
+        "mtime_ns": 1792434954669455145,
+        "sha256": "1ac84b096895beda25b6872f8a9747834e82e19e19e16216070c8fa1670ffbd7",
+        "size": 2315
+      },
+      "ml/models/iot23-native-rf-integration-v1/model.joblib": {
+        "mtime_ns": 1792430844553551943,
+        "sha256": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3",
+        "size": 52115
+      },
+      "ml/training/random_forest_model.pkl": {
+        "mtime_ns": 1790007193293044478,
+        "sha256": "0d3712afb303fdb8ae8fe8f71d0244a955b4d325518861fccd82e20879072f16",
+        "size": 10071673
+      }
+    },
+    "status": "PASS",
+    "unexpected_changes": []
+  },
+  "real_interface_acceptance_complete": false,
+  "real_interface_attempt": {
+    "attempted_outside_sandbox": true,
+    "duration_seconds": 1,
+    "failure_directory": "/private/tmp/peelsight-p0-1-real-check/captures/071b08dae7ea4e2d853bd77f8d27fa5c",
+    "failure_record_sha256": "47a58beffc176d0c7a43867cc5c2c1270c6acd24533b74b857ad9124b3ddd245",
+    "filter": "tcp port 21",
+    "interface": "lo0",
+    "next_required_action": "Administrator grants appropriate capture-device permission to operator; perform documented owned-FTP interface validation. Keep HTTP unprivileged.",
+    "os_permissions_changed": false,
+    "packet_limit": 100,
+    "ready_manifest_created": false,
+    "soc_job_created": false,
+    "status": "BLOCKED_OS_CAPTURE_PERMISSION",
+    "stderr": "tcpdump: lo0: You don't have permission to capture on that device\n((cannot open BPF device) /dev/bpf0: Permission denied)",
+    "traffic_generated": false
+  },
+  "schema_version": "peelsight-bounded-capture-intake-validation-v1",
+  "stage": "P0-1",
+  "status": "IMPLEMENTED_AUTOMATED_VALIDATION_PASSED_REAL_INTERFACE_ACCEPTANCE_PERMISSION_BLOCKED",
+  "training_performed": false,
+  "validation": {
+    "baseline_before_changes": {
+      "scope": "Existing launcher/pipeline/historical compatibility/disposition suites",
+      "tests_passed": 46
+    },
+    "broad_regression": {
+      "command": "venv/bin/python -B -m unittest ml.peelsight.test_capture ml.peelsight.test_capture_intake ml.demo.test_intake ml.demo.test_demo.ServiceTests ml.peelsight.test_server ml.pipeline.test_offline ml.incidents.test_incidents ml.incidents.test_observables ml.incidents.test_timeline ml.incidents.test_analysis ml.incidents.test_ai_analysis ml.incidents.test_attack_mapping ml.incidents.test_analyst_review ml.incidents.test_reporting ml.integration.test_offline_soc ml.inference.test_predict ml.inference.test_compatibility_audit ml.inference.test_semantic_disposition ml.inference.test_integration ml.preprocessing.test_deterministic_flows",
+      "elapsed_seconds": 259.172,
+      "note": "Before four final new capture/CLI cases; all unaffected results retained",
+      "passed": 348,
+      "skipped": 0
+    },
+    "browser_fixture_scope": "Explicitly synthetic local PCAP/acquisition receipts and existing pinned fixture; no live traffic or independently labelled ML source",
+    "browser_original": {
+      "complete_workflows": 2,
+      "console_errors": 0,
+      "core_ids_identical": true,
+      "desktop_mobile": true,
+      "external_requests": 0,
+      "report_download": true,
+      "theme_page_checks": 40
+    },
+    "browser_sources": {
+      "console_errors": 0,
+      "draft_isolation": true,
+      "external_requests": 0,
+      "hash_reload": true,
+      "incident_scoped_review_report": true,
+      "multi_incident_count": 2,
+      "retained_acquisition_provenance": true,
+      "stale_response_guard": true,
+      "theme_layout_checks": 120,
+      "zero_incident_runs": 2
+    },
+    "capture_replays": {
+      "passed": 7,
+      "total": 7
+    },
+    "counting": "348 broad +4 new capture/CLI +7 distinct HTTP +12 FTP =371; overlapping reruns not added",
+    "distinct_new_python_tests": 52,
+    "distinct_python_tests_passed": 371,
+    "document_source_checks_passed": 84,
+    "existing_and_http_guard": {
+      "command": "venv/bin/python -B -m unittest ml.demo.test_demo.HTTPTests ml.peelsight.test_capture_http",
+      "elapsed_seconds": 27.9,
+      "note": "Includes original three HTTP cases and three then-current capture HTTP cases",
+      "passed": 6
+    },
+    "final_capture_cli": {
+      "command": "venv/bin/python -B -m unittest ml.peelsight.test_capture ml.peelsight.test_capture_intake",
+      "elapsed_seconds": 0.601,
+      "passed": 39
+    },
+    "final_capture_http": {
+      "command": "venv/bin/python -B -m unittest ml.peelsight.test_capture_http",
+      "elapsed_seconds": 7.876,
+      "note": "Includes complete fake capture-process \u2192 real CLI/HTTP \u2192 SOC integration; previous three repeated, one case added",
+      "passed": 4
+    },
+    "final_cli_provenance_guard": {
+      "command": "venv/bin/python -B -m unittest ml.peelsight.test_capture_intake",
+      "elapsed_seconds": 0.024,
+      "passed": 14
+    },
+    "ftp_unit_tests": 12,
+    "git_diff_check": "PASS",
+    "isolated_test_server_and_browser_stopped": true,
+    "javascript_syntax": "PASS",
+    "localhost_permission_note": "HTTP bind and browser CDP connections need sandbox permission; passed with localhost access allowed",
+    "new_test_counts": {
+      "ml.demo.test_intake": 9,
+      "ml.peelsight.test_capture": 25,
+      "ml.peelsight.test_capture_http": 4,
+      "ml.peelsight.test_capture_intake": 14
+    },
+    "node_theme_tests": 10,
+    "session_controls": {
+      "passed": 17,
+      "total": 17
+    },
+    "ten_user_load_capacity_tested": false,
+    "toy_model_test_note": "Existing strict-inference test fixtures may fit disposable tiny forests; no project RF retraining/model modification",
+    "updated_capture_cli_intake": {
+      "command": "venv/bin/python -B -m unittest ml.peelsight.test_capture ml.peelsight.test_capture_intake ml.demo.test_intake",
+      "elapsed_seconds": 16.735,
+      "note": "25 capture +14 CLI +9 intake; overlaps broad run except four added cases",
+      "passed": 48
+    }
+  }
+}

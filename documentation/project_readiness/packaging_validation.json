@@ -1,0 +1,40 @@
+{
+  "schema_version": "peelsight-packaging-validation-v1",
+  "date": "2026-10-22",
+  "release": "0.1.0",
+  "startup": "peelsight serve --workspace /absolute/private/workspace --port 8766",
+  "runbook": "documentation/project_readiness/deployment_runbook.md",
+  "host": {"os": "macOS", "python": "3.14.7", "clean_virtualenv": true, "clean_os": false},
+  "wheel_sha256": "46520d69d6bd36be634e353b2493d2bab3d43e39d5a72e2e4c2f893c1fe11d8c",
+  "runtime_dependencies": {"scapy": "2.7.0"},
+  "fresh_setup": "PASS",
+  "outside_checkout_install_and_startup": "PASS",
+  "preflight_secret_safe_and_read_only": "PASS",
+  "occupied_port": {"exit_code": 2, "traceback": false},
+  "live_capture": {
+    "source_id": "93232fbcf35e4d25984d53ff9339f479",
+    "run_id": "ae07c6fa43af46c7ad85fe737f48d24e",
+    "sha256": "8b279f59bc569f5103ef20bef930d7622e8e8bfad56862a92fcc4029ce6cad50",
+    "interface": "lo0", "duration_seconds": 2, "packets": 0, "incidents": 0,
+    "scope": "Actual bounded acquisition and automatic intake; no detection claim"
+  },
+  "synthetic_incident_outcomes": [0, 0, 1, 2],
+  "restart": {"signal": "SIGTERM", "exit_code": 0, "persistent_files_byte_identical": 69, "ready_runs": 5, "verified_report_exports": 1},
+  "installed_recovery": {"running_job": "interrupted", "corrupt_committed_job": "refused_without_repair"},
+  "tests": {
+    "python": {"modules": 45, "passed": 669, "failures": 0, "errors": 0, "skipped": 0},
+    "focused_group_passed": 43,
+    "new_deployment_tests": 9,
+    "excluded_training_experiment": "ml/training/test_ddos_generalization.py",
+    "theme_tests_passed": 10,
+    "browser_source_layout_checks": 120,
+    "browser_account_isolation": "PASS",
+    "browser_page_errors": 0
+  },
+  "preservation": {"baseline_entries": 1141, "unchanged": 1136, "intended_existing_files_changed": 5, "large_data_check": "size_and_mtime", "small_file_check": "sha256"},
+  "ml_status": "pcap_unvalidated",
+  "model_training": false,
+  "training_scope": "No integration/historical model training; existing unit tests may fit disposable tiny estimator fixtures",
+  "readiness": "Installed packaging and local controlled workflow validated; remote and other-host setup remain operator prerequisites",
+  "limitations": ["No clean-OS/Linux/other-Python-host certification", "Encrypted remote access and supervision not provisioned", "No automatic backups, upgrades or evidence migration", "Existing multi-file review recovery limitations", "Software storage guard is not a kernel quota", "Raw example capture not bundled"]
+}

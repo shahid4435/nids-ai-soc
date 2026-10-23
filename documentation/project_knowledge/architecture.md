@@ -1,0 +1,225 @@
+# PeelSight architecture and maintenance entry point
+
+Inspected **23 October 2026**, release **0.1.2**. This package describes the current
+checkout, not the earlier intended architecture. No runtime code is changed by
+this documentation. Deployment is **conditionally validated**; operational PCAP
+ML remains **`pcap_unvalidated`**.
+
+Read [status](project_status.md) for the evidence and limits, then use:
+
+| Document | Purpose |
+| --- | --- |
+| [Developer/operator guide](developer_guide.md) | Installation, commands, tests, troubleshooting and safe changes |
+| [Module reference](module_reference.md) | Responsibilities, interfaces, invariants, dependencies and failure points |
+| [ML architecture](ml_architecture.md) | Frozen research, native integration model, diagnosis and v2 boundary |
+| [Remaining work](remaining_work.md) | Prioritized tasks with prerequisites and acceptance checks |
+| [Learning path](learning_path.md) | Twenty steps through the actual implementation |
+| [Invariants](invariants.md) | Rules changes must preserve |
+
+The [deployment runbook](../project_readiness/deployment_runbook.md) is the detailed
+operator procedure. This package explains its implementation rather than replacing
+the runbook or rewriting historical audits. The 20 October readiness/multi-user
+audits predate later fixes. Use code, the latest
+[supervised rehearsal](../project_readiness/supervised_remote_rehearsal.md), and
+[backup validation](../project_readiness/backup_restore_validation.md) when assessing
+today's state. An old future-tense comment is not evidence a stage is still missing.
+
+## System and deployment shape
+
+PeelSight is a single-instance Python network-evidence investigation application.
+One unprivileged HTTP server and serialized SOC worker use a private local
+filesystem workspace. A separate bounded tcpdump CLI may acquire traffic into
+that workspace. The browser presents the same persisted evidence and workflows;
+there is no parallel frontend security pipeline, SQL service, task broker or
+external AI service required by the deployed application.
+
+```mermaid
+flowchart TD
+  N[Authorized interface] --> C[Bounded tcpdump adapter]
+  C --> S[Immutable PCAP and source provenance]
+  S --> H[Authenticated existing HTTP intake]
+  F[Optional hash-pinned saved FTP fixture] --> H
+  H --> W[One SOC worker]
+  W --> E[FTP session reconstruction and paired observations]
+  E --> A[Existing rule alerts and versioned evidence store]
+  A --> I[Alert-seeded incident repository]
+  I --> Q[Verified investigation]
+  Q --> O[Contextual observables and uncertain timeline]
+  O --> D[Deterministic grounded analysis]
+  D --> G[Guarded deterministic analysis adapter]
+  D --> M[Versioned ATT&CK candidates]
+  M --> R[Authenticated analyst review]
+  R --> P[Non-executing recommendations]
+  P --> T[Validated JSON and Markdown reports]
+  UI[Bundled browser UI] <--> H
+  H <--> I
+  H <--> T
+  S -. separate research path .-> X[Native nine-feature extraction and label linkage]
+  X --> RF[Evaluated integration RF v1: WITHHELD]
+```
+
+**Operational preprocessing is FTP reconstruction, not RF feature extraction.**
+The nine-feature native extractor and historical CICFlowMeter path are separate
+research/integration tools. Neither is called to score a live or saved capture by
+the SOC worker. The `pcap_unvalidated` event explicitly records this boundary.
+Only plaintext FTP/TCP21 currently has operational detection rules; unsupported
+traffic and absence of alerts are not Benign classifications.
+
+## Repository map
+
+| Location | Actual contents |
+| --- | --- |
+| `pyproject.toml` | Package 0.1.2, console scripts, bundled static assets/ATT&CK knowledge; Scapy 2.7.0 sole SOC dependency |
+| `ml/peelsight/` | Product launcher, accounts, limits, capture/intake, packaging/preflight, backup and native supervision |
+| `ml/demo/` | Actual reused HTTP/service implementation and static HTML/CSS/JS; historical internal name, not a second application |
+| `ml/pipeline/` | Evidence schema, offline orchestration, directory store, atomic writes and workspace locks |
+| `ml/detection/` | FTP capture parsing, session/attempt rules, controls/replays; strict historical detection entry point separately |
+| `ml/incidents/` | Correlation, repository, investigation, observables, timeline, analysis, ATT&CK, review, recommendations, reports |
+| `ml/integration/` | Single-incident offline composition/audit CLI and integration tests; HTTP orchestration supports 0/many incidents separately |
+| `ml/inference/` | Strict historical/native model interfaces and fail-closed historical PCAP compatibility assessment |
+| `ml/preprocessing/`, `ml/training/` | Dataset/extractor/linkage tools and frozen-method research/training/diagnostic scripts |
+| `ml/data/`, `ml/results/`, `ml/models/` | Ignored local historical data/results and separately versioned integration RF release |
+| `data/pcap/`, `data/external/` | Optional FTP fixture, UNSW-NB15/IoT-23/CTU-13 sources, metadata, validations, frozen subsets/partitions |
+| `documentation/` | Historical research, compatibility, integration-model, product and deployment evidence; this knowledge package |
+| `venv/`, `build/`, `peelsight.egg-info/` | Local environment/build outputs; not authoritative source or durable evidence |
+
+There are **no `backend/`, `frontend/` or `docs/` directories** in this checkout.
+Many operational sources/docs are currently untracked; do not assume a bare Git
+clone contains this working tree. Large raw data/models/results are intentionally
+ignored and excluded from the runtime wheel. The root `conn.log.labeled` has no
+operational role; use scenario-pinned manifests rather than its filename as authority.
+
+## Subsystem contracts: input → processing → output
+
+| Subsystem | Input → processing → output | State and validating tests |
+| --- | --- | --- |
+| Configuration/startup | Absolute private workspace + port + optional account file → read-only preflight → existing service startup/recovery, then loopback HTTP | Workspace policy/accounts; `ml/peelsight/test_deployment.py`, `test_server.py` |
+| Capture | Authorized interface/BPF/finite limits → tcpdump readiness and bounded stop → complete immutable PCAP, provenance or explicit failure | `captures/<source-id>/`; `test_capture.py`, `test_capture_intake.py`, `test_capture_http.py` |
+| Intake | Verified source + authenticated identity → workspace match, owner checks, storage admission → asynchronous run | `<run-id>/job.json`, source receipt; `ml/demo/test_intake.py`, `test_capture_http.py` |
+| Evidence | PCAP → bounded TCP/FTP reassembly, observations, two rules → validated events/session/packet references and blocked-ML status | `<run>/evidence/`; `ml/pipeline/test_offline.py`, FTP unit/controls/replay |
+| Incidents/investigation | Verified evidence → alert/session connected components and full evidence chain → 0/1/many incidents and bounded queries | `<run>/incidents/revision-*`; `test_incidents.py` |
+| Observables/timeline | Verified incident members → typed deduplication and partial temporal order → candidates/occurrences and evidence-linked time entries | Versioned sidecars; `test_observables.py`, `test_timeline.py` |
+| Analysis/AI | Verified sources → deterministic claim/context generation → constrained provider paraphrase or explicit unavailable/error | Analysis sidecar and AI audit artifact; `test_analysis.py`, `test_ai_analysis.py` |
+| ATT&CK | Supported findings + pinned local knowledge → conservative selection → T1110.001 candidate or no candidate | Mapping sidecar; `test_attack_mapping.py` |
+| Review/recommendations | Exact current target digest + authenticated judgment → chained review and conservative proposals → never execution | Review chain/recommendation sidecars; `test_analyst_review.py`, access/intake tests |
+| Reporting | Verified stages/latest review → presentation model and cross-stage audit → JSON/Markdown snapshots/exports | Incident report sidecar, `<run>/reports/`, navigation metadata; `test_reporting.py`, `test_offline_soc.py` |
+| Dashboard | Authenticated bootstrap/run APIs → render only verified returned data → investigation and explicit review/report requests | Static assets, volatile browser state; `test_demo.py`, browser/theme suites |
+| Operations | Stopped healthy workspace → full hash inventory/copy/validation → cold snapshot/new restored workspace; LaunchAgent wraps same server | Private backup/control directories outside workspace; `test_backup.py`, `test_supervision.py` |
+
+Incident tests above are under `ml/incidents/`; operational tests under
+`ml/peelsight/` unless a path is explicit. See the module reference for details.
+
+## Lifecycle, requests and identity
+
+`peelsight serve` runs preflight then `ml.demo.server.main`. `DemoService` acquires
+the server workspace lock, validates committed records, marks interrupted jobs
+explicitly and creates `ThreadPoolExecutor(max_workers=1)`. Only then does the
+loopback `ThreadingHTTPServer` accept requests. SIGINT/SIGTERM closes the listener,
+waits for worker shutdown and releases the writer lock. Root service operation is
+not part of the supported deployment. The GUI-user LaunchAgent starts the installed
+CLI, restarts unsuccessful exits and retains private stdout/stderr; it adds no
+authentication or evidence shortcut.
+
+Every asset/API request passes Host/Origin checks and HTTP Basic authentication.
+Passwords are PBKDF2-SHA256 hashes in a private account file; initial setup also
+creates a private local operator credential file. No OAuth, login database or
+cookie session service exists. Bootstrap returns an account/configuration-bound,
+process-local CSRF token for mutations. Restart/credential changes require refresh.
+Admin sees all; analyst/viewer sees owned runs/sources; viewer cannot mutate.
+Unassigned legacy resources are admin-only. HTTP never trusts a reviewer or owner
+because a client supplied its name. A review payload's reviewer must match the
+authenticated account; stale target/history fails rather than overwriting judgment.
+
+Public HTTP surface is deliberately small:
+
+| Route | Behavior |
+| --- | --- |
+| `GET /`, `/app.js`, `/style.css`, `/theme.js` | Authenticated allowlisted assets, no directory serving |
+| `GET /api/bootstrap` | Current user/token and authorized source/run catalog |
+| `POST /api/runs` | Accept `capture_id` and `ai_mode`; admit one asynchronous analysis |
+| `GET /api/runs/<run>` | Verified capture/incident presentation; optional authorized `incident_id` |
+| `GET /api/runs/<run>/status` | Authorized job progress/failure |
+| `POST /api/runs/<run>/review` | Exact fields, authenticated reviewer, current target/history |
+| `POST /api/runs/<run>/report` | Generate audited selected-incident report after review |
+| `GET /api/runs/<run>/report?format=json` or `markdown` | Authorized verified report attachment |
+
+No arbitrary path, workspace selection, raw PCAP download, upload, capture launch,
+OS command, response execution or external-provider configuration endpoint exists.
+Evidence is returned through the authorized run view, not a filesystem URL.
+The host capture CLI requires trusted OS/interface access in addition to an
+application account. Standalone local incident APIs/CLIs have a trusted-caller
+boundary, not HTTP authentication; do not expose them directly to users.
+
+## Workspace, provenance and recovery
+
+```text
+<private-workspace>/                    # service-owned 0700
+  .peelsight-users.json                 # hashed accounts, private
+  .peelsight-local-credentials.json      # bootstrap convenience secret, private
+  .peelsight-storage.json               # aggregate admission policy
+  .peelsight-*.lock / .peelsight-reservations/
+  captures/<source-uuid>/
+    capture.pcap                       # published source, read-only
+    manifest.json / owner.json / tcpdump.stderr.log
+    # failed source instead retains partial/failure diagnostics
+  <run-uuid>/
+    job.json / source-manifest.json     # progress/owner, immutable source receipt
+    evidence/{capture.pcap,records.json,manifest.json}
+    incidents/revision-*.json           # chained repository revisions
+    incidents/<versioned sidecars>      # observations/timeline/analysis/etc.
+    reports/[<incident-digest>/]incident-report.{json,md}
+```
+
+Source IDs and run IDs are random 32-hex navigation identities, not evidence
+digests. The raw capture identity is `capture:sha256:<digest>`. Canonical record
+content produces stable event/incident/derived IDs; code/schema/provenance changes
+can intentionally change them. Creation/review timestamps are administrative
+metadata and need not match across fresh workspaces.
+
+The shared `atomic_write` helper flushes/fsyncs bytes before replace/no-replace
+publication, then fsyncs the parent. Evidence manifests are written last. Incident
+revisions/sidecars use fsynced temporary files and no-overwrite hard links; the
+service syncs the incident directory at completion/review/report boundaries. This
+is not a universal per-sidecar power-loss transaction guarantee. These artifacts
+bind parents, policies and source hashes; loaders revalidate them. SHA-256 detects
+inconsistency, **not hostile rewriting of an entire trusted store**. Raw captures
+remain sensitive even when credentials are omitted from JSON.
+
+Server and capture own separate nonblocking POSIX locks; both may coexist. A shared
+directory maintenance lock lets cold backup exclude cooperating writers; budget
+and account writes use named locks. These are advisory local-process controls,
+not distributed transactions. HTTP state operations use an RLock; one analysis
+runs at a time. Never unlink an active lock inode. Process death releases its
+descriptors, except a surviving tcpdump child can retain the capture lock.
+
+Startup validates every committed ready run and its evidence/derived/report state.
+Running jobs become `interrupted`, retaining bytes; failed/partial captures are
+unavailable for intake. Corrupt committed records and orphan run directories
+refuse startup, without silent repair/deletion. Multi-file review/report commit
+sequences are **not a transaction journal**: certain crashes can require offline
+inspection/whole-backup restoration. Standalone mutating incident CLIs are not
+coordinated with the active HTTP writer. These are retained limitations.
+
+Cold backup includes private state/evidence and checks a full relative hash inventory,
+pinned runtime and source consistency. Restore validates before atomic no-replace
+publication into a nonexistent path. Reuse the same wheel/Python patch/Scapy and
+layout; cross-version migration is not implemented. Preserve the separate manifest
+receipt and protect/encrypt backup media under operator policy. No automatic
+evidence deletion, retention scheduler or cloud backup is present.
+
+Key persisted schema names are contracts, not branding to clean up:
+
+| Artifact | Version |
+| --- | --- |
+| Acquired source / run job | `peelsight-capture-source-v1` / `nids-demo-workspace-v1` |
+| Evidence / pipeline | `nids-evidence-v1` / `offline-ftp-evidence-v1` |
+| Incident / observables / timeline | `nids-incident-v1` / `nids-observables-v1` / `nids-timeline-v1` |
+| Analysis / guarded output / AI audit | `nids-analysis-v1` / `nids-ai-analysis-v1` / `nids-ai-artifact-v1` |
+| Mapping / review / recommendations | `nids-attack-mapping-v1` / `nids-analyst-review-v1` / `nids-response-recommendation-v1` |
+| Report / backup | `nids-incident-report-v1` / `peelsight-workspace-backup-v1` |
+
+Remote deployment keeps HTTP at `127.0.0.1`; restricted, host-key-verified OpenSSH
+forwarding carries browser traffic. The application still authenticates each user.
+Host accounts/keys/firewall and GUI-session availability are operator prerequisites.
+Same-host encrypted transport was tested; second-machine reachability remains an
+explicit validation gap. RF remains unavailable regardless of source or transport.

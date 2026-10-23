@@ -1,0 +1,644 @@
+{
+  "adapter": {
+    "capture_to_disk_hash_unchanged": true,
+    "command": [
+      "/usr/sbin/tcpdump",
+      "--immediate-mode",
+      "-n",
+      "-s",
+      "0",
+      "-U",
+      "-i",
+      "lo0",
+      "-c",
+      "10000",
+      "-w",
+      "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx/adapter-workspace/captures/8aac0ea282d244f5bc00fbf4d92413c8/capture.partial.pcap",
+      "tcp and host 127.0.0.1 and port 21"
+    ],
+    "metadata": {
+      "bytes": 10926,
+      "capture_clock_accuracy": "unverified",
+      "first_packet_epoch_ns": "1792669004235354000",
+      "first_packet_utc": "2026-10-22T11:36:44.235354000+00:00",
+      "format": "classic_pcap",
+      "last_packet_epoch_ns": "1792669022780387000",
+      "last_packet_utc": "2026-10-22T11:37:02.780387000+00:00",
+      "linktype": 0,
+      "linktype_name": "NULL",
+      "packet_count": 136,
+      "packet_truncation_count": 0,
+      "snaplen": 524288,
+      "source_timezone": null,
+      "timestamp_resolution": "microseconds",
+      "timestamps_nondecreasing": true
+    },
+    "path": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx/adapter-workspace/captures/8aac0ea282d244f5bc00fbf4d92413c8/capture.pcap",
+    "sha256": "b7981e89a0806e4ca0bb3188c74f1e8d6ac49f98c7ea89c0d055586f03156796",
+    "start_ist": "2026-10-22T17:06:44.158500+05:30",
+    "stderr": "tcpdump: listening on lo0, link-type NULL (BSD loopback), snapshot length 524288 bytes\n136 packets captured\n636 packets received by filter\n0 packets dropped by kernel\n",
+    "tcp21_directions": {
+      "from_server": 68,
+      "to_server": 68
+    },
+    "tcp_flags": {
+      "A": 66,
+      "FA": 16,
+      "PA": 42,
+      "S": 6,
+      "SA": 6
+    },
+    "timing": [
+      {
+        "at": "2026-10-22T11:36:44.158500+00:00",
+        "kind": "capture_start",
+        "mode": "adapter",
+        "monotonic": 164030.102236958
+      },
+      {
+        "at": "2026-10-22T11:36:44.233840+00:00",
+        "directory": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx/adapter-workspace/captures/8aac0ea282d244f5bc00fbf4d92413c8",
+        "kind": "capture_ready",
+        "mode": "adapter",
+        "monotonic": 164030.177587541
+      },
+      {
+        "at": "2026-10-22T11:36:44.233977+00:00",
+        "attempt": 1,
+        "kind": "ftp_attempt_started",
+        "mode": "adapter",
+        "monotonic": 164030.177713083
+      },
+      {
+        "at": "2026-10-22T11:36:44.237359+00:00",
+        "attempt": 1,
+        "client": [
+          "127.0.0.1",
+          50367
+        ],
+        "kind": "ftp_connected",
+        "mode": "adapter",
+        "monotonic": 164030.181098833,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:47.239351+00:00",
+        "attempt": 1,
+        "kind": "ftp_attempt_rejected",
+        "mode": "adapter",
+        "monotonic": 164033.183156375,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:47.345351+00:00",
+        "attempt": 2,
+        "kind": "ftp_attempt_started",
+        "mode": "adapter",
+        "monotonic": 164033.289175875
+      },
+      {
+        "at": "2026-10-22T11:36:47.347433+00:00",
+        "attempt": 2,
+        "client": [
+          "127.0.0.1",
+          50374
+        ],
+        "kind": "ftp_connected",
+        "mode": "adapter",
+        "monotonic": 164033.291209541,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:50.349149+00:00",
+        "attempt": 2,
+        "kind": "ftp_attempt_rejected",
+        "mode": "adapter",
+        "monotonic": 164036.292956416,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:50.454542+00:00",
+        "attempt": 3,
+        "kind": "ftp_attempt_started",
+        "mode": "adapter",
+        "monotonic": 164036.398370458
+      },
+      {
+        "at": "2026-10-22T11:36:50.455911+00:00",
+        "attempt": 3,
+        "client": [
+          "127.0.0.1",
+          50378
+        ],
+        "kind": "ftp_connected",
+        "mode": "adapter",
+        "monotonic": 164036.399718416,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:53.457624+00:00",
+        "attempt": 3,
+        "kind": "ftp_attempt_rejected",
+        "mode": "adapter",
+        "monotonic": 164039.401467916,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:53.562630+00:00",
+        "attempt": 4,
+        "kind": "ftp_attempt_started",
+        "mode": "adapter",
+        "monotonic": 164039.506485041
+      },
+      {
+        "at": "2026-10-22T11:36:53.563803+00:00",
+        "attempt": 4,
+        "client": [
+          "127.0.0.1",
+          50387
+        ],
+        "kind": "ftp_connected",
+        "mode": "adapter",
+        "monotonic": 164039.507638875,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:56.565908+00:00",
+        "attempt": 4,
+        "kind": "ftp_attempt_rejected",
+        "mode": "adapter",
+        "monotonic": 164042.50980675,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:56.668153+00:00",
+        "attempt": 5,
+        "kind": "ftp_attempt_started",
+        "mode": "adapter",
+        "monotonic": 164042.612064291
+      },
+      {
+        "at": "2026-10-22T11:36:56.670434+00:00",
+        "attempt": 5,
+        "client": [
+          "127.0.0.1",
+          50393
+        ],
+        "kind": "ftp_connected",
+        "mode": "adapter",
+        "monotonic": 164042.614305791,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:59.672333+00:00",
+        "attempt": 5,
+        "kind": "ftp_attempt_rejected",
+        "mode": "adapter",
+        "monotonic": 164045.616246916,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:59.775438+00:00",
+        "attempt": 6,
+        "kind": "ftp_attempt_started",
+        "mode": "adapter",
+        "monotonic": 164045.719380541
+      },
+      {
+        "at": "2026-10-22T11:36:59.777825+00:00",
+        "attempt": 6,
+        "client": [
+          "127.0.0.1",
+          50402
+        ],
+        "kind": "ftp_connected",
+        "mode": "adapter",
+        "monotonic": 164045.721728166,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:37:02.779868+00:00",
+        "attempt": 6,
+        "kind": "ftp_attempt_rejected",
+        "mode": "adapter",
+        "monotonic": 164048.723811208,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:37:02.882316+00:00",
+        "kind": "traffic_complete",
+        "mode": "adapter",
+        "monotonic": 164048.826276541
+      },
+      {
+        "at": "2026-10-22T11:37:14.188796+00:00",
+        "elapsed_seconds": 30.030551749980077,
+        "kind": "capture_completed",
+        "mode": "adapter",
+        "monotonic": 164060.13283825
+      }
+    ]
+  },
+  "assessment_version": "peelsight-lo0-acquisition-comparison-v1",
+  "byte_limit": 8388608,
+  "comparison_notes": [
+    "Direct and adapter ran sequentially under UID 501 with equivalent tcpdump flags and LC_ALL=C/TZ=UTC.",
+    "Direct used the ordinary child session; adapter used its existing new session and inherited acquisition lock descriptor. Both succeeded, so no further setting changes were tested.",
+    "Capture records differ in real timestamps, ephemeral client ports and TCP state; byte identity across independent network sessions is not expected.",
+    "External administrator-started FTP fixture was used. The raw events.jsonl ftp_server_started/auth_failed_timeout=0.1 entry describes the inactive in-process fixture definition, not the external server configuration. Actual client-observed replies took about 3 seconds. No claim is made about the external server configured timeout.",
+    "Raw captures and timing logs were inspected before CLI submission. Adapter acquisition and intake were deliberately separated at that inspection point; existing capture_intake --submit was then used.",
+    "No new packet-level claim about the earlier failed runs is inferred from this successful comparison."
+  ],
+  "dashboard": {
+    "alerts": 2,
+    "attempts": 6,
+    "capture_sessions": 6,
+    "dashboard_url": "http://127.0.0.1:8767/#page=overview&run=4f48e257441d4d6fb04bd9d0584fb21f",
+    "external_requests": 0,
+    "incident_supporting_sessions": 5,
+    "incidents": 1,
+    "inference_attempted": false,
+    "ml_status": "pcap_unvalidated",
+    "page_errors": 0,
+    "page_layout_checks": 40,
+    "real_interface": "lo0",
+    "run_id": "4f48e257441d4d6fb04bd9d0584fb21f",
+    "sha256": "b7981e89a0806e4ca0bb3188c74f1e8d6ac49f98c7ea89c0d055586f03156796"
+  },
+  "date": "2026-10-22",
+  "direct": {
+    "capture_to_disk_hash_unchanged": true,
+    "command": [
+      "/usr/sbin/tcpdump",
+      "--immediate-mode",
+      "-n",
+      "-s",
+      "0",
+      "-U",
+      "-i",
+      "lo0",
+      "-c",
+      "10000",
+      "-w",
+      "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx/direct/capture.pcap",
+      "tcp and host 127.0.0.1 and port 21"
+    ],
+    "metadata": {
+      "bytes": 10926,
+      "capture_clock_accuracy": "unverified",
+      "first_packet_epoch_ns": "1792668974159109000",
+      "first_packet_utc": "2026-10-22T11:36:14.159109000+00:00",
+      "format": "classic_pcap",
+      "last_packet_epoch_ns": "1792668992706399000",
+      "last_packet_utc": "2026-10-22T11:36:32.706399000+00:00",
+      "linktype": 0,
+      "linktype_name": "NULL",
+      "packet_count": 136,
+      "packet_truncation_count": 0,
+      "snaplen": 524288,
+      "source_timezone": null,
+      "timestamp_resolution": "microseconds",
+      "timestamps_nondecreasing": true
+    },
+    "path": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx/direct/capture.pcap",
+    "sha256": "8cc88e7ff1d808af6db253cdc76a2ec76323e87547d19c24279cb8025432ac27",
+    "start_ist": "2026-10-22T17:06:14.106599+05:30",
+    "stderr": "tcpdump: listening on lo0, link-type NULL (BSD loopback), snapshot length 524288 bytes\n136 packets captured\n600 packets received by filter\n0 packets dropped by kernel\n",
+    "tcp21_directions": {
+      "from_server": 68,
+      "to_server": 68
+    },
+    "tcp_flags": {
+      "A": 66,
+      "FA": 16,
+      "PA": 42,
+      "S": 6,
+      "SA": 6
+    },
+    "timing": [
+      {
+        "at": "2026-10-22T11:36:14.106599+00:00",
+        "command": [
+          "/usr/sbin/tcpdump",
+          "--immediate-mode",
+          "-n",
+          "-s",
+          "0",
+          "-U",
+          "-i",
+          "lo0",
+          "-c",
+          "10000",
+          "-w",
+          "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx/direct/capture.pcap",
+          "tcp and host 127.0.0.1 and port 21"
+        ],
+        "kind": "capture_start",
+        "mode": "direct",
+        "monotonic": 164000.050046416
+      },
+      {
+        "at": "2026-10-22T11:36:14.158777+00:00",
+        "kind": "capture_ready",
+        "mode": "direct",
+        "monotonic": 164000.102216291,
+        "pid": 51843
+      },
+      {
+        "at": "2026-10-22T11:36:14.158896+00:00",
+        "attempt": 1,
+        "kind": "ftp_attempt_started",
+        "mode": "direct",
+        "monotonic": 164000.10233225
+      },
+      {
+        "at": "2026-10-22T11:36:14.159651+00:00",
+        "attempt": 1,
+        "client": [
+          "127.0.0.1",
+          50317
+        ],
+        "kind": "ftp_connected",
+        "mode": "direct",
+        "monotonic": 164000.103086166,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:17.161542+00:00",
+        "attempt": 1,
+        "kind": "ftp_attempt_rejected",
+        "mode": "direct",
+        "monotonic": 164003.105044666,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:17.267691+00:00",
+        "attempt": 2,
+        "kind": "ftp_attempt_started",
+        "mode": "direct",
+        "monotonic": 164003.211206708
+      },
+      {
+        "at": "2026-10-22T11:36:17.270004+00:00",
+        "attempt": 2,
+        "client": [
+          "127.0.0.1",
+          50324
+        ],
+        "kind": "ftp_connected",
+        "mode": "direct",
+        "monotonic": 164003.213486083,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:20.271811+00:00",
+        "attempt": 2,
+        "kind": "ftp_attempt_rejected",
+        "mode": "direct",
+        "monotonic": 164006.215316083,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:20.377135+00:00",
+        "attempt": 3,
+        "kind": "ftp_attempt_started",
+        "mode": "direct",
+        "monotonic": 164006.320654333
+      },
+      {
+        "at": "2026-10-22T11:36:20.378140+00:00",
+        "attempt": 3,
+        "client": [
+          "127.0.0.1",
+          50328
+        ],
+        "kind": "ftp_connected",
+        "mode": "direct",
+        "monotonic": 164006.321639916,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:23.380093+00:00",
+        "attempt": 3,
+        "kind": "ftp_attempt_rejected",
+        "mode": "direct",
+        "monotonic": 164009.323662708,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:23.486023+00:00",
+        "attempt": 4,
+        "kind": "ftp_attempt_started",
+        "mode": "direct",
+        "monotonic": 164009.429594541
+      },
+      {
+        "at": "2026-10-22T11:36:23.487933+00:00",
+        "attempt": 4,
+        "client": [
+          "127.0.0.1",
+          50335
+        ],
+        "kind": "ftp_connected",
+        "mode": "direct",
+        "monotonic": 164009.431471208,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:26.489960+00:00",
+        "attempt": 4,
+        "kind": "ftp_attempt_rejected",
+        "mode": "direct",
+        "monotonic": 164012.433551791,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:26.591721+00:00",
+        "attempt": 5,
+        "kind": "ftp_attempt_started",
+        "mode": "direct",
+        "monotonic": 164012.535311708
+      },
+      {
+        "at": "2026-10-22T11:36:26.593135+00:00",
+        "attempt": 5,
+        "client": [
+          "127.0.0.1",
+          50341
+        ],
+        "kind": "ftp_connected",
+        "mode": "direct",
+        "monotonic": 164012.536703708,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:29.595075+00:00",
+        "attempt": 5,
+        "kind": "ftp_attempt_rejected",
+        "mode": "direct",
+        "monotonic": 164015.538694958,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:29.700759+00:00",
+        "attempt": 6,
+        "kind": "ftp_attempt_started",
+        "mode": "direct",
+        "monotonic": 164015.644394291
+      },
+      {
+        "at": "2026-10-22T11:36:29.703362+00:00",
+        "attempt": 6,
+        "client": [
+          "127.0.0.1",
+          50345
+        ],
+        "kind": "ftp_connected",
+        "mode": "direct",
+        "monotonic": 164015.646966,
+        "server": [
+          "127.0.0.1",
+          21
+        ]
+      },
+      {
+        "at": "2026-10-22T11:36:32.705507+00:00",
+        "attempt": 6,
+        "kind": "ftp_attempt_rejected",
+        "mode": "direct",
+        "monotonic": 164018.649169791,
+        "reply": "530 Authentication failed."
+      },
+      {
+        "at": "2026-10-22T11:36:32.806524+00:00",
+        "kind": "traffic_complete",
+        "mode": "direct",
+        "monotonic": 164018.750177125
+      },
+      {
+        "at": "2026-10-22T11:36:44.127615+00:00",
+        "elapsed_seconds": 30.019511207996402,
+        "kind": "capture_completed",
+        "mode": "direct",
+        "monotonic": 164030.071402958,
+        "returncode": 0
+      }
+    ]
+  },
+  "duration_seconds": 30,
+  "filter": "tcp and host 127.0.0.1 and port 21",
+  "gid": 20,
+  "historical_failure_cause": "NOT_PROVEN",
+  "implementation_changes": [],
+  "integrity_checks": {
+    "all_six_attempts_after_readiness_before_completion_per_capture": "PASS",
+    "baseline_comparison_excludes_previous_p0_2_changes": true,
+    "git_diff_check": "PASS",
+    "immutable_source_validation": "PASS",
+    "protected_baseline_entries_checked": 1096,
+    "source_and_retained_pcap_hashes": "PASS",
+    "source_manifest_and_retained_receipt_hashes": "PASS",
+    "unexpected_protected_baseline_changes": []
+  },
+  "interface": "lo0",
+  "outcome": "BOTH_SUCCEEDED",
+  "packet_limit": 10000,
+  "raw_artifact_directory": "/private/var/folders/ld/h1j32_j93mv84ljn16tsq2h80000gn/T/peelsight-acquisition-compare-12o019tx",
+  "raw_artifact_sha256": {
+    "browser.json": "2d135b10b02c75426cdc3241514ee008afc1d4c7711326c4edad1efc9e4a1871",
+    "comparison.json": "0af53dce63b2cae1ed3669274839345e8a0a41e6c295429cb416d2d31ac8a69a",
+    "events.jsonl": "0713372115d4405da952343bb09b58144d00e2730b50d371900bd29ae41f6d3a",
+    "replay.json": "b4fd1043d7fcaa758d0a5b0814a3f3733ed7f62c794b0739e5d82008be2bf00d"
+  },
+  "replay": {
+    "adapter": {
+      "incidents": [
+        "incident:eadef12b4dac11abb1ae67051d29bcffd4941f3e31c5eabe095b589be47dd6c5"
+      ],
+      "ml": {
+        "attack_score": null,
+        "available": false,
+        "inference_attempted": false,
+        "model_reference": "historical-rf-standalone-v1",
+        "prediction": null,
+        "status": "pcap_unvalidated"
+      },
+      "packet_statistics": {
+        "ftp_control_packets": 136,
+        "packets_read": 136
+      },
+      "sha256": "b7981e89a0806e4ca0bb3188c74f1e8d6ac49f98c7ea89c0d055586f03156796",
+      "summary": {
+        "attempts": 6,
+        "pairing_excluded_sessions": 0,
+        "rule_alerts": 2,
+        "sessions": 6
+      }
+    },
+    "direct": {
+      "incidents": [
+        "incident:72db102a37f9dc3f263fcbe3d81ed18592f5f9898b1161f5e760964db5471de6"
+      ],
+      "ml": {
+        "attack_score": null,
+        "available": false,
+        "inference_attempted": false,
+        "model_reference": "historical-rf-standalone-v1",
+        "prediction": null,
+        "status": "pcap_unvalidated"
+      },
+      "packet_statistics": {
+        "ftp_control_packets": 136,
+        "packets_read": 136
+      },
+      "sha256": "8cc88e7ff1d808af6db253cdc76a2ec76323e87547d19c24279cb8025432ac27",
+      "summary": {
+        "attempts": 6,
+        "pairing_excluded_sessions": 0,
+        "rule_alerts": 2,
+        "sessions": 6
+      }
+    }
+  },
+  "tcpdump_version": "tcpdump version 4.99.1 -- Apple version 158\nlibpcap version 1.10.1\nLibreSSL 3.3.6\n",
+  "tests": {
+    "command": "venv/bin/python -B -m unittest ml.peelsight.test_recovery ml.peelsight.test_capture ml.peelsight.test_capture_intake ml.demo.test_intake ml.demo.test_demo.ServiceTests ml.peelsight.test_server ml.pipeline.test_offline ml.integration.test_offline_soc ml.demo.test_demo.HTTPTests ml.peelsight.test_capture_http",
+    "count": 118,
+    "elapsed_seconds": 136.879,
+    "status": "PASS"
+  },
+  "uid": 501
+}

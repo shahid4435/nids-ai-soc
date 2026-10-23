@@ -1,0 +1,192 @@
+{
+  "architecture": {
+    "analysis_admission": "one active; others conflict",
+    "analysis_workers": 1,
+    "authentication": false,
+    "authorization": false,
+    "bind": "127.0.0.1",
+    "frontend_state": "page-local; appearance localStorage only",
+    "http": "ThreadingHTTPServer",
+    "launcher": "ml.peelsight.server reexports ml.demo.server",
+    "process_locks": [
+      ".peelsight-server.lock",
+      ".peelsight-capture.lock"
+    ],
+    "read_token_required": false,
+    "remote_bind_option": false,
+    "service_instances_per_workspace": 1,
+    "service_request_lock": "threading.RLock",
+    "tls": false,
+    "token_scope": "one token per server lifetime; unauthenticated bootstrap",
+    "workspace_scope": "shared; no user/owner/team model"
+  },
+  "date": "2026-10-22",
+  "decision": "NOT READY",
+  "deferred": [
+    "OAuth/enterprise identity",
+    "Kubernetes/cloud/HA",
+    "distributed databases/storage",
+    "multiple workers/processes for the same workspace",
+    "job queues",
+    "per-incident locking",
+    "push notifications",
+    "report inventory redesign"
+  ],
+  "findings": [
+    {
+      "evidence": "CONFIRMED_CODE_AND_HTTP_TEST",
+      "id": "MU-01",
+      "locations": [
+        "ml/demo/server.py:DemoHTTPServer.__init__",
+        "ml/demo/server.py:Handler._json",
+        "ml/demo/server.py:Handler._dispatch"
+      ],
+      "minimum_fix": "Retain loopback backend; add authenticated individual sessions and a controlled TLS access boundary for remote use. Authenticate all requests and bind mutations to the session.",
+      "priority": "P0",
+      "severity": "HIGH",
+      "title": "No authenticated access or per-user session"
+    },
+    {
+      "evidence": "CONFIRMED_CODE_AND_HTTP_TEST",
+      "id": "MU-02",
+      "locations": [
+        "ml/demo/service.py:DemoService.catalog/list_runs/status/_context/view/review/report/export",
+        "ml/incidents/analyst_review.py:AnalystWorkflow._record"
+      ],
+      "minimum_fix": "Define shared-team or isolated scopes; enforce grants and viewer/analyst permissions on enumeration, reads, mutations and exports. Derive reviewer identity from the authenticated principal.",
+      "priority": "P0",
+      "severity": "HIGH",
+      "title": "Shared workspace without authorization; caller-chosen reviewer identity"
+    },
+    {
+      "evidence": "CONFIRMED_PRIVATE_PARENT_MODE_TEST_NO_CROSS_ACCOUNT_DISCLOSURE",
+      "id": "MU-03",
+      "locations": [
+        "ml/demo/service.py:DemoService.__init__/start",
+        "ml/pipeline/store.py:DirectoryStore.save",
+        "ml/pipeline/persistence.py:WorkspaceLock.__init__"
+      ],
+      "minimum_fix": "Use a dedicated unprivileged owner and private 0700 durable workspace/ancestors, restrictive file creation and checks for unsafe existing ownership/modes.",
+      "priority": "P0",
+      "severity": "HIGH_CONDITIONAL",
+      "title": "Permissive server-first raw evidence filesystem modes"
+    },
+    {
+      "evidence": "CONFIRMED_CODE_AND_INHERITED_RUNTIME_DEFAULTS_NOT_STRESS_TESTED",
+      "id": "MU-04",
+      "locations": [
+        "ml/demo/server.py:DemoHTTPServer",
+        "ml/demo/server.py:Handler._json",
+        "ml/demo/service.py:DemoService.catalog/view/report/export"
+      ],
+      "minimum_fix": "Set finite request/read deadlines; bound connection/admission and request rates. Measure representative ten-user workloads while preserving single-writer serialization.",
+      "priority": "P0",
+      "severity": "MEDIUM",
+      "title": "Unbounded request threads, blocking body reads and expensive serialized investigations"
+    },
+    {
+      "evidence": "CONFIRMED_INJECTED_FAILURE_TEST",
+      "id": "MU-05",
+      "locations": [
+        "ml/demo/service.py:DemoService.review/report/_recover",
+        "ml/incidents/analyst_review.py:AnalystWorkflow.submit",
+        "ml/incidents/response_recommendations.py:ResponseRecommendations.save"
+      ],
+      "minimum_fix": "Document fail-closed operator recovery now; add a small evidence-validated commit/recovery protocol before unattended recovery is required. Preserve existing evidence and valid committed reviews.",
+      "priority": "P1",
+      "severity": "MEDIUM",
+      "title": "Review/recommendation/navigation multi-file partial commit"
+    },
+    {
+      "evidence": "CONFIRMED_CODE_NOT_RACED_AGAINST_LIVE_WORKSPACE",
+      "id": "MU-06",
+      "locations": [
+        "ml/incidents/__main__.py:main",
+        "ml/incidents/repository.py:IncidentRepository.set_status",
+        "ml/incidents/analyst_review.py:AnalystWorkflow.submit"
+      ],
+      "minimum_fix": "Restrict active-workspace writes to one service/account. If concurrent CLI mutation is required, enforce the same writer boundary for those entry points.",
+      "priority": "P1_OPERATING_CONSTRAINT",
+      "severity": "MEDIUM",
+      "title": "Direct mutation CLI/library does not acquire server workspace lock"
+    },
+    {
+      "evidence": "CONFIRMED_CODE_AND_EXISTING_MULTI_INCIDENT_TESTS",
+      "id": "MU-07",
+      "locations": [
+        "ml/demo/service.py:DemoService.review/report/export",
+        "ml/incidents/reporting.py:IncidentReporter._inventory",
+        "ml/demo/static/app.js:refreshEvidence/confirmReview/generateReport"
+      ],
+      "minimum_fix": "Disclose shared invalidation, refresh before decisions and surface conflicts. Defer scoped report inventories and push notifications; do not change current report semantics during this audit.",
+      "priority": "P1_DOCUMENTED_BEHAVIOR",
+      "severity": "LOW",
+      "title": "Repository-wide report invalidation and stale browser context"
+    },
+    {
+      "evidence": "CONFIRMED_CODE_SIZE_EXHAUSTION_NOT_EXERCISED",
+      "id": "MU-08",
+      "locations": [
+        "ml/demo/service.py:DemoService.start/catalog/list_runs",
+        "ml/peelsight/capture_intake.py:_request",
+        "ml/demo/server.py:main"
+      ],
+      "minimum_fix": "Choose durable private storage, finite usage/free-space budgets and supervised retention/backup policy. Bound repeated submissions/catalog growth without silently deleting evidence.",
+      "priority": "P0_OPERATING_PREREQUISITE",
+      "severity": "MEDIUM",
+      "title": "No aggregate storage/retention/catalog budget"
+    }
+  ],
+  "implementation_changes": [],
+  "implementation_followup": {
+    "document": "documentation/project_readiness/controlled_access_hardening.md",
+    "historical_audit_findings_preserved": true,
+    "record": "documentation/project_readiness/controlled_access_hardening.json",
+    "status": "P0_IMPLEMENTED_FOR_CONTROLLED_LOCAL_OR_ENCRYPTED_TUNNEL_USE"
+  },
+  "limitations": [
+    "Small synthetic fixture bursts are not a sustained ten-user capacity certification.",
+    "No gateway, remote listener or authentication system was deployed.",
+    "No slow-client resource exhaustion or aggregate disk exhaustion was performed.",
+    "Raw file permission risk was characterized under a private parent; no other account read was attempted.",
+    "Trusted same-account CLI mutation was inspected, not raced against an existing workspace."
+  ],
+  "preservation": {
+    "application_code_changed": false,
+    "baseline_file_count": 1105,
+    "baseline_sha256": "4167e5a394a337d1ccc616dbaf5773d7305eddd86db24fcbe3d6c6636f73dbab",
+    "evidence_semantics_changed": false,
+    "frozen_data_changed": false,
+    "git_diff_check": "PASS",
+    "historical_ml_changed": false,
+    "ml_status": "pcap_unvalidated",
+    "models_trained": false,
+    "unexpected_changes": [],
+    "verification": "PASS",
+    "working_tree_baseline": "/tmp/peelsight-multiuser-before.json"
+  },
+  "required_order": [
+    "Define access scope; authenticate and authorize individual actors, including reviewer attribution.",
+    "Restrict filesystem ownership/modes; define durable retention/backups/budgets.",
+    "Bound request resources; enforce one active-workspace writer.",
+    "Retest separate identities and representative ten-user workloads before exposure.",
+    "Improve partial-operation recovery and shared-report UX as required by availability expectations."
+  ],
+  "schema_version": "peelsight-controlled-multi-user-audit-v1",
+  "target_concurrent_users": 10,
+  "tests": {
+    "audit_characterization": {
+      "command": "venv/bin/python -B -m unittest ml.demo.test_multi_user_audit",
+      "elapsed_seconds": 14.873,
+      "file": "ml/demo/test_multi_user_audit.py",
+      "passed": 7,
+      "purpose": "Current-behavior characterization, not authenticated multi-user acceptance"
+    },
+    "existing_baseline": {
+      "command": "venv/bin/python -B -m unittest ml.peelsight.test_recovery ml.peelsight.test_capture ml.peelsight.test_capture_intake ml.demo.test_intake ml.demo.test_demo.ServiceTests ml.peelsight.test_server ml.pipeline.test_offline ml.integration.test_offline_soc ml.demo.test_demo.HTTPTests ml.peelsight.test_capture_http",
+      "elapsed_seconds": 134.476,
+      "passed": 118
+    },
+    "total_distinct_passed": 125
+  }
+}

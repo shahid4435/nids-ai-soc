@@ -1,0 +1,26 @@
+{
+  "schema_version": "nids-attack-knowledge-v1",
+  "knowledge_version": "nids-attack-ftp-demo-v1",
+  "scope": "Curated Enterprise ATT&CK subset for offline candidate review; not a complete ATT&CK release",
+  "provenance": {
+    "publisher": "MITRE ATT&CK",
+    "source_url": "https://attack.mitre.org/techniques/T1110/001/",
+    "source_technique_version": "1.7",
+    "source_last_modified": "2026-05-12",
+    "reviewed_on": "2026-10-16",
+    "representation": "Locally authored paraphrase and conservative project-specific selection policy; no runtime retrieval"
+  },
+  "techniques": [
+    {
+      "technique_id": "T1110.001",
+      "parent_technique_id": "T1110",
+      "name": "Password Guessing",
+      "description": "Iterative attempts to discover credentials can target authentication services, including FTP.",
+      "selection_rule": "ftp-paired-rejections-candidate-v1",
+      "selection_criteria": "A supported deterministic repeated-rejection finding, independently checked against at least two observed paired PASS/530 failures in one source/destination/service/protocol context.",
+      "minimum_paired_rejections": 2,
+      "confirmation_rule": "disabled-for-current-evidence-v1",
+      "confirmation_criteria": "Always false for this evidence scope: endpoint context and rejection counts do not establish deliberate password guessing or exclude benign mistakes and authorised tests. No confirmed mappings can be generated or accepted in v1."
+    }
+  ]
+}

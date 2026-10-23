@@ -1,0 +1,79 @@
+{
+  "schema_version": "peelsight-backup-restore-validation-v1",
+  "date": "2026-10-22",
+  "release": "0.1.1",
+  "verdict": "PASS for supported cold single-instance workflow on validated host",
+  "host": {
+    "os": "macOS",
+    "python": "3.14.7",
+    "scapy": "2.7.0",
+    "linux_host_tested": false
+  },
+  "runbook": "documentation/project_readiness/deployment_runbook.md",
+  "commands": [
+    "peelsight backup --workspace /absolute/source --output /private/backups/snapshot",
+    "peelsight verify-backup --backup /private/backups/snapshot",
+    "peelsight restore --backup /private/backups/snapshot --workspace /private/new-root"
+  ],
+  "wheel_sha256": "c0a880080912c80dc2ab19f8a7c152d6e9d5ebf8658ea788e09fd9119a0325d0",
+  "backup": {
+    "schema_version": "peelsight-workspace-backup-v1",
+    "manifest_sha256": "d09d4827c3cf85b95b3be7e986c0049b2b2d42d8964572c9c6596aade32bad01",
+    "path": "/tmp/peelsight-backup-final-validation/snapshot-001",
+    "verification": "PASS",
+    "integrity": "Complete relative inventory, SHA-256, sizes, modes, file mtimes and pinned runtime; hashes are not signatures",
+    "source_unchanged": true
+  },
+  "restore": {
+    "path": "/tmp/peelsight-backup-final-validation/restored",
+    "files_byte_mode_mtime_identical": 87,
+    "runs": 6,
+    "incidents": 4,
+    "saved_reports_verified": 1,
+    "reviews_verified": 1,
+    "recommendations_verified": 3,
+    "evidence_digests": "PASS",
+    "preflight_and_startup": "PASS",
+    "account_isolation": "PASS",
+    "unauthenticated_http_status": 401,
+    "foreign_run_http_status": 404,
+    "browser_page_errors": 0,
+    "browser_receipt_outside_workspace": true,
+    "restart": "PASS",
+    "files_identical_after_restart": 87
+  },
+  "tests": {
+    "focused_backup_passed": 21,
+    "python_modules": 46,
+    "python_passed": 690,
+    "python_failures": 0,
+    "python_errors": 0,
+    "python_skips": 0,
+    "python_seconds": 392.412,
+    "excluded_import_time_training_experiment": "ml/training/test_ddos_generalization.py",
+    "theme_passed": 10,
+    "browser_isolation": "PASS",
+    "interrupted_restore_test": "I/O-error and KeyboardInterrupt seams; no hardware power-loss claim",
+    "diff_check": "PASS"
+  },
+  "preservation": {
+    "baseline_entries": 1148,
+    "unchanged_entries": 1142,
+    "intended_existing_files_changed": 6,
+    "files_added": 4,
+    "small_files": "sha256",
+    "large_data": "size_and_mtime",
+    "protected_model_hashes": "PASS"
+  },
+  "ml_status": "pcap_unvalidated",
+  "research_or_integration_training": false,
+  "limitations": [
+    "Stopped writers and local POSIX filesystem required",
+    "Matching runtime release/code/Python/Scapy required; no migration",
+    "Non-ready, partial, corrupt or conflicting-account state refused without repair",
+    "Linux publication not host-tested",
+    "Encryption, separate digest custody, off-host copies, scheduling, retention and restore drills remain operator responsibilities",
+    "No automatic deletion or online snapshots",
+    "Restoration across checkout/wheel layouts or changed external reference availability requires separate validation"
+  ]
+}

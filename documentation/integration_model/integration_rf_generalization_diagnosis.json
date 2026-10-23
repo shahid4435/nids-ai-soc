@@ -1,0 +1,6401 @@
+{
+  "cached_full_source_overlap": [
+    {
+      "accepted_whole_flow_sequence_comparison_performed": true,
+      "capture_sha256_equal": false,
+      "capture_time_overlap": false,
+      "coarse_affected_rows": {
+        "34": 1050,
+        "9": 6355728
+      },
+      "evidence": {
+        "bytes": 63872,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-9-1/validation/label-linkage-disk-v1/validation.json",
+        "sha256": "00bf31f00554407b8bc51a5ddef26f20402babd37597ca7b528c530f78dffe11"
+      },
+      "evidence_json_pointer": "/pairwise_independence",
+      "exact_affected_rows": {
+        "34": 830,
+        "9": 6355601
+      },
+      "exact_label_pair_vector_counts_in_source_order": {
+        "Benign|Benign": 5,
+        "Benign|Malicious": 1,
+        "Malicious|Malicious": 1
+      },
+      "identical_accepted_whole_flow_sequences": 0,
+      "identical_packet_byte_sequences": 0,
+      "pair": [
+        "9",
+        "34"
+      ],
+      "population": "complete frozen-source strong populations; not post-cap fit overlap",
+      "shared_counter_flag_vectors_without_duration": 9,
+      "shared_exact_vectors": 6,
+      "source_label_pair_order": [
+        "34",
+        "9"
+      ],
+      "timestamped_packet_matches": 0
+    },
+    {
+      "accepted_whole_flow_sequence_comparison_performed": false,
+      "capture_sha256_equal": false,
+      "capture_time_overlap": false,
+      "coarse_affected_rows": {
+        "3": 1819,
+        "34": 634
+      },
+      "evidence": {
+        "bytes": 7312,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-3-1/validation/independence-vs-capture34.json",
+        "sha256": "f4a916fdd3031ac23c26afc1c09536c7e5c1dce5b72d76e797737bda57fefffb"
+      },
+      "exact_affected_rows": {
+        "3": 779,
+        "34": 559
+      },
+      "exact_label_pair_vector_counts_in_source_order": {
+        "Benign|Benign": 1,
+        "Malicious|Malicious": 1
+      },
+      "identical_accepted_whole_flow_sequences": null,
+      "identical_packet_byte_sequences": 0,
+      "pair": [
+        "3",
+        "34"
+      ],
+      "population": "complete frozen-source strong populations; not post-cap fit overlap",
+      "shared_counter_flag_vectors_without_duration": 6,
+      "shared_exact_vectors": 2,
+      "source_label_pair_order": [
+        "3",
+        "34"
+      ],
+      "timestamped_packet_matches": 0
+    },
+    {
+      "accepted_whole_flow_sequence_comparison_performed": false,
+      "capture_sha256_equal": false,
+      "capture_time_overlap": false,
+      "coarse_affected_rows": {
+        "3": 987,
+        "9": 158
+      },
+      "evidence": {
+        "bytes": 6987,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-3-1/validation/independence-vs-capture9.json",
+        "sha256": "f3a92060bb1c420563d51c26770c4beda8aac2372d2031d9bed1c90c23b6fcbf"
+      },
+      "exact_affected_rows": {
+        "3": 11,
+        "9": 51
+      },
+      "exact_label_pair_vector_counts_in_source_order": {
+        "Benign|Benign": 1
+      },
+      "identical_accepted_whole_flow_sequences": null,
+      "identical_packet_byte_sequences": 0,
+      "pair": [
+        "3",
+        "9"
+      ],
+      "population": "complete frozen-source strong populations; not post-cap fit overlap",
+      "shared_counter_flag_vectors_without_duration": 5,
+      "shared_exact_vectors": 1,
+      "source_label_pair_order": [
+        "3",
+        "9"
+      ],
+      "timestamped_packet_matches": 0
+    }
+  ],
+  "conditional_feature_regions": {
+    "test": {
+      "Benign": {
+        "forward_only_multipacket": 134,
+        "other": 611,
+        "positive_duration_bidirectional_payload": 124
+      },
+      "Malicious": {
+        "forward_only_multipacket": 2,
+        "other": 218,
+        "positive_duration_bidirectional_payload": 1395
+      }
+    },
+    "training": {
+      "Benign": {
+        "forward_only_multipacket": 8189,
+        "other": 7155,
+        "positive_duration_bidirectional_payload": 1198
+      },
+      "Malicious": {
+        "forward_only_multipacket": 1,
+        "other": 83457
+      }
+    },
+    "validation": {
+      "Benign": {
+        "forward_only_multipacket": 2,
+        "other": 2133,
+        "positive_duration_bidirectional_payload": 763
+      },
+      "Malicious": {
+        "forward_only_multipacket": 438,
+        "other": 769,
+        "positive_duration_bidirectional_payload": 20
+      }
+    }
+  },
+  "diagnosis": {
+    "contract_compatibility": "Native extractor/artifact contract consistent; technical compatibility does not establish detection adequacy",
+    "correction": "2/1399 refers to C&C flows; there are 1368 unique C&C vectors, with two detected flows sharing one vector.",
+    "not_supported": [
+      "Schema/order/unit mismatch as demonstrated cause",
+      "Capture replay/duplicate-record leakage as demonstrated cause",
+      "Threshold/seed/tree-count/cap adjustment as a proven fix",
+      "Ports as authoritative attack labels or service identity",
+      "Calibrated scores or universal/zero-day/real-network performance"
+    ],
+    "operational_recommendation": "WITHHOLD FROM OPERATIONAL PCAP INFERENCE",
+    "primary_causes": [
+      "Narrow full-source Malicious feature support and class-conditional cross-capture behavioral shift",
+      "Direct nine-feature label ambiguity for the 33 false positives and 216 detected DDoS/scan flows",
+      "Capture/linkage-selection bias and scan-dominated validation"
+    ],
+    "retraining_justified": "After explicit evidence-backed data/feature revision and fresh independent final holdout; no immediate unchanged-data rerun justified",
+    "secondary_uncertain": [
+      "Class-prior/weighting and rare-duration sampling effects not isolated",
+      "Extractor scope changes full-capture coverage but no direct schema bug demonstrated for the retained errors"
+    ],
+    "test_set_discipline": "Post-evaluation saved-ledger diagnosis only; zero new final-test predictions. Retire exposed Capture34 as a fresh final holdout for a diagnostic-informed revision."
+  },
+  "diagnostic_implementation": {
+    "ml/training/diagnose_integration_rf.py": {
+      "sha256": "9e3a9dd29dc8b95a477b3b98c8bc31e1fa80edf8bdca09f165de40bbe9845272"
+    },
+    "ml/training/test_diagnose_integration_rf.py": {
+      "sha256": "85439e4bfe419140e7d9730bfe8a883f5cb50001b52e84e7c5569ae71e3703f1"
+    }
+  },
+  "extractor_audit": {
+    "captures": {
+      "3": {
+        "capture_metadata": {
+          "linktype": 1,
+          "snaplen": 262144,
+          "timestamp_resolution": "microseconds"
+        },
+        "excluded_packets": {
+          "non_ipv4_or_unsupported_encapsulation": 5658,
+          "unsupported_transport": 1734
+        },
+        "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+        "extractor_version": "native-integration-flows-v1",
+        "feature_order": [
+          "duration_seconds",
+          "fwd_packets",
+          "bwd_packets",
+          "fwd_ip_bytes",
+          "bwd_ip_bytes",
+          "fwd_payload_bytes",
+          "bwd_payload_bytes",
+          "fwd_tcp_flag_or",
+          "bwd_tcp_flag_or"
+        ],
+        "feature_semantics": {
+          "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "bwd_packets": "packets; reverse orientation",
+          "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+          "duration_seconds": "seconds; last minus first recorded packet epoch",
+          "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "fwd_packets": "packets; first-observed orientation",
+          "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+        },
+        "first_epoch_ns": 1526756239958006000,
+        "flow_count": 83756,
+        "fragment_exclusion_percent": 0.0,
+        "last_epoch_ns": 1526886287960915000,
+        "packets_accepted": 489567,
+        "packets_read": 496959,
+        "retained_details": {
+          "-": 2898,
+          "Attack": 19,
+          "C&C": 3,
+          "PartOfAHorizontalPortScan": 1205
+        },
+        "retained_labels": {
+          "Benign": 2898,
+          "Malicious": 1227
+        },
+        "retained_native_coverage_percent": 4.925020297053345,
+        "schema_version": "native-packet-features-v1",
+        "segmentation": {
+          "active_ns": 90000000000,
+          "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+          "direction": "first_observed",
+          "idle_ns": 240000000000
+        }
+      },
+      "34": {
+        "capture_metadata": {
+          "linktype": 1,
+          "snaplen": 262144,
+          "timestamp_resolution": "microseconds"
+        },
+        "excluded_packets": {
+          "fragmented_ipv4_no_reassembly": 57489,
+          "non_ipv4_or_unsupported_encapsulation": 5396
+        },
+        "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+        "extractor_version": "native-integration-flows-v1",
+        "feature_order": [
+          "duration_seconds",
+          "fwd_packets",
+          "bwd_packets",
+          "fwd_ip_bytes",
+          "bwd_ip_bytes",
+          "fwd_payload_bytes",
+          "bwd_payload_bytes",
+          "fwd_tcp_flag_or",
+          "bwd_tcp_flag_or"
+        ],
+        "feature_semantics": {
+          "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "bwd_packets": "packets; reverse orientation",
+          "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+          "duration_seconds": "seconds; last minus first recorded packet epoch",
+          "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "fwd_packets": "packets; first-observed orientation",
+          "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+        },
+        "first_epoch_ns": 1545403816870900000,
+        "flow_count": 6561,
+        "fragment_exclusion_percent": 24.58213071643897,
+        "last_epoch_ns": 1545490213942227000,
+        "packets_accepted": 170980,
+        "packets_read": 233865,
+        "retained_details": {
+          "-": 869,
+          "C&C": 1399,
+          "DDoS": 113,
+          "PartOfAHorizontalPortScan": 103
+        },
+        "retained_labels": {
+          "Benign": 869,
+          "Malicious": 1615
+        },
+        "retained_native_coverage_percent": 37.86008230452675,
+        "schema_version": "native-packet-features-v1",
+        "segmentation": {
+          "active_ns": 90000000000,
+          "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+          "direction": "first_observed",
+          "idle_ns": 240000000000
+        }
+      },
+      "9": {
+        "capture_metadata": {
+          "linktype": 1,
+          "snaplen": 262144,
+          "timestamp_resolution": "microseconds"
+        },
+        "excluded_packets": {
+          "fragmented_ipv4_no_reassembly": 96,
+          "non_ipv4_or_unsupported_encapsulation": 7186,
+          "unsupported_transport": 2724
+        },
+        "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+        "extractor_version": "native-integration-flows-v1",
+        "feature_order": [
+          "duration_seconds",
+          "fwd_packets",
+          "bwd_packets",
+          "fwd_ip_bytes",
+          "bwd_ip_bytes",
+          "fwd_payload_bytes",
+          "bwd_payload_bytes",
+          "fwd_tcp_flag_or",
+          "bwd_tcp_flag_or"
+        ],
+        "feature_semantics": {
+          "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "bwd_packets": "packets; reverse orientation",
+          "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+          "duration_seconds": "seconds; last minus first recorded packet epoch",
+          "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "fwd_packets": "packets; first-observed orientation",
+          "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+        },
+        "first_epoch_ns": 1532508827741319000,
+        "flow_count": 6376882,
+        "fragment_exclusion_percent": 0.001491184073159976,
+        "last_epoch_ns": 1532595195007148000,
+        "packets_accepted": 6427831,
+        "packets_read": 6437837,
+        "retained_details": {
+          "-": 16542,
+          "PartOfAHorizontalPortScan": 6355282
+        },
+        "retained_labels": {
+          "Benign": 16542,
+          "Malicious": 6355282
+        },
+        "retained_native_coverage_percent": 99.92068223937655,
+        "schema_version": "native-packet-features-v1",
+        "segmentation": {
+          "active_ns": 90000000000,
+          "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+          "direction": "first_observed",
+          "idle_ns": 240000000000
+        }
+      }
+    },
+    "contract_equality": {
+      "capture_metadata": true,
+      "extractor_source_sha256": true,
+      "extractor_version": true,
+      "feature_order": true,
+      "feature_semantics": true,
+      "schema_version": true,
+      "segmentation": true
+    },
+    "inspection_findings": {
+      "capture34_forensic_negative_checks": [
+        "All2484 stronglinks passed rawpacket replay of9features,counters,start,andduration/singlepacketrules.",
+        "No stronglink badchecksum,sharedUID,zerocounterrecord,firstfragmenttuple/timewitness,multipleSYNsequence,SYNafterFIN/RST or missed_bytes issue detected.",
+        "No duplicateUIDs,identicalnonUIDofficialrows,sametupleequalstartpairs,overlappingknownpublisherintervalpairs found in wholeofficiallog."
+      ],
+      "historical_context": {
+        "acceptance_gate": {
+          "path": "ml/results/retraining_acceptance_check/METHOD.md",
+          "rules": "Validationonly old recall within0.5points andFPR within0.05points ofboth initial/active; exploratory not optimized guarantees; heldoutonly afterdecisions; no attackscorethresholdchange.",
+          "warning": "Gate cannot guarantee retention on unseen patterns; existingexperiment retrospectivelyreused oldtest, not fresh finalvalidation."
+        },
+        "duplicate_audit": {
+          "introduced_attack_exact_match_mean_percent": 0,
+          "old_test_train_exact_match_mean_percent": 6.834,
+          "path": "ml/results/duplicate_leakage_audit/README.md"
+        },
+        "grouped": {
+          "grouped_introduced_recall_mean_percent": 28.31,
+          "grouped_old_recall_mean_percent": 99.818,
+          "path": "ml/results/group_split_check/README.md",
+          "row_introduced_recall_mean_percent": 28.298,
+          "row_old_recall_mean_percent": 99.854
+        },
+        "grouped_retraining": {
+          "adaptive_introduced_before_recall_mean_percent": 92.133,
+          "adaptive_old_recall_mean_percent": 97.23,
+          "path": "ml/results/grouped_policy_validation/README.md",
+          "qualifiers": "Offline oracle-labelled CICIDS 78-feature experiments; not directly comparable to9feature IoT23. Samecapture resampling not deployment. No results rerun."
+        },
+        "psi": {
+          "method": "Perfeature10equalwidthbins overjointreference/currentminmax; zero proportions->0.0001; sum((current-ref)*log(current/ref)); constants0. dataset_psi averages first20features. Pure function can be reproduced read-only without importing training script.",
+          "path": "ml/training/adaptive_retraining.py:227",
+          "warning": "Other scripts have different PSI definitions, e.g compare_drift_triggers quantilebins collapse onconstant/repeatedvectors. Name exactmethod; thresholds historical only, no operational acceptance transfer."
+        }
+      },
+      "native_feature_limitations": [
+        "Only aggregate duration, directional packet/IP-byte/payload-byte counts and low-8-bit flag OR; no application/session behavior, time sequencing, interarrival statistics, service/protocol predictor, payload content or multihost context. This is frozen scope, not an inferred bug.",
+        "Direction is first observed, not TCP initiator/attacker. Retransmission packets count in aggregates; no application reassembly.",
+        "90s active window is shorter than 240s idle timeout; active deadline always bounds before idle. Fixed contract across captures, not evidence of inconsistent extraction.",
+        "Classic PCAP Ethernet/Linux cooked, unfragmented IPv4 TCP/UDP only; no VLAN/IPv6/fragment reassembly. Invalid transport checksums are not filtered by decoder.",
+        "Native timeout/EOF windows do not close on FIN/RST or reconstruct Zeek UID boundaries; strict one-to-one subset gate excludes disagreements."
+      ],
+      "schema_mismatch_supported": false,
+      "strong_subset_selection_bias": {
+        "capture3": {
+          "native_retained_percent": 4.925020297053345,
+          "official_benign_retained": 2898,
+          "official_benign_total": 4536,
+          "official_malicious_retained": 1227,
+          "official_malicious_total": 151567,
+          "strong_windows_invalid_transport_checksums": 11
+        },
+        "capture34": {
+          "native_retained_percent": 37.86008230452675,
+          "raw_fragment_exclusion_is_not_demonstrated_direct_missed_attack_cause": true,
+          "strong_windows_invalid_transport_checksums": 0
+        }
+      }
+    },
+    "source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579"
+  },
+  "final_test_saved_behavior": {
+    "by_outcome": {
+      "FN": {
+        "count": 1397,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "6667": 1397
+          },
+          "unique_ports": 1
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 1397,
+            "maximum": 940.0,
+            "mean": 571.1145311381532,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 563.0,
+              "0.5": 563.0,
+              "0.75": 589.0,
+              "0.9": 615.0,
+              "0.95": 615.0,
+              "0.99": 658.3599999999997,
+              "1": 940.0
+            },
+            "zero_count": 2
+          },
+          "bwd_packets": {
+            "count": 1397,
+            "maximum": 9.0,
+            "mean": 6.073013600572656,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 6.0,
+              "0.5": 6.0,
+              "0.75": 6.0,
+              "0.9": 7.0,
+              "0.95": 7.0,
+              "0.99": 7.0,
+              "1": 9.0
+            },
+            "zero_count": 2
+          },
+          "bwd_payload_bytes": {
+            "count": 1397,
+            "maximum": 464.0,
+            "mean": 247.72727272727272,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 243.0,
+              "0.5": 243.0,
+              "0.75": 269.0,
+              "0.9": 269.0,
+              "0.95": 269.0,
+              "0.99": 269.0,
+              "1": 464.0
+            },
+            "zero_count": 2
+          },
+          "bwd_tcp_flag_or": {
+            "count": 1397,
+            "maximum": 31.0,
+            "mean": 27.10307802433787,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 27.0,
+              "0.5": 27.0,
+              "0.75": 27.0,
+              "0.9": 27.0,
+              "0.95": 27.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 2
+          },
+          "duration_seconds": {
+            "count": 1397,
+            "maximum": 47.331529,
+            "mean": 13.838512169649249,
+            "minimum": 1.015922,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.015922,
+              "0.25": 1.139114,
+              "0.5": 4.089406,
+              "0.75": 33.189572,
+              "0.9": 35.8923738,
+              "0.95": 36.2188794,
+              "0.99": 38.9148188,
+              "1": 47.331529
+            },
+            "zero_count": 0
+          },
+          "fwd_ip_bytes": {
+            "count": 1397,
+            "maximum": 964.0,
+            "mean": 507.4817465998568,
+            "minimum": 120.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 120.0,
+              "0.25": 447.0,
+              "0.5": 507.0,
+              "0.75": 566.0,
+              "0.9": 567.0,
+              "0.95": 619.0,
+              "0.99": 675.1599999999999,
+              "1": 964.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 1397,
+            "maximum": 12.0,
+            "mean": 8.08303507516106,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 7.0,
+              "0.5": 8.0,
+              "0.75": 9.0,
+              "0.9": 9.0,
+              "0.95": 10.0,
+              "0.99": 10.0,
+              "1": 12.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 1397,
+            "maximum": 372.0,
+            "mean": 70.66284896206156,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 62.0,
+              "0.5": 75.0,
+              "0.75": 75.0,
+              "0.9": 75.0,
+              "0.95": 75.0,
+              "0.99": 124.0,
+              "1": 372.0
+            },
+            "zero_count": 2
+          },
+          "fwd_tcp_flag_or": {
+            "count": 1397,
+            "maximum": 26.0,
+            "mean": 25.965640658554044,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 26.0,
+              "0.5": 26.0,
+              "0.75": 26.0,
+              "0.9": 26.0,
+              "0.95": 26.0,
+              "0.99": 26.0,
+              "1": 26.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 1397
+        },
+        "publisher_detailed_labels": {
+          "C&C": 1397
+        },
+        "source_ports": {
+          "other_rows": 1377,
+          "top_20_counts": {
+            "48994": 1,
+            "49000": 1,
+            "49002": 1,
+            "49042": 1,
+            "49044": 1,
+            "49046": 1,
+            "49048": 1,
+            "49058": 1,
+            "49062": 1,
+            "49064": 1,
+            "49066": 1,
+            "49068": 1,
+            "49070": 1,
+            "49074": 1,
+            "49076": 1,
+            "49078": 1,
+            "49080": 1,
+            "49092": 1,
+            "49100": 1,
+            "49102": 1
+          },
+          "unique_ports": 1397
+        },
+        "unique_exact_vectors": 1367
+      },
+      "FP": {
+        "count": 33,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "1": 2,
+            "53": 31
+          },
+          "unique_ports": 2
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 33,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 33
+          },
+          "bwd_packets": {
+            "count": 33,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 33
+          },
+          "bwd_payload_bytes": {
+            "count": 33,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 33
+          },
+          "bwd_tcp_flag_or": {
+            "count": 33,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 33
+          },
+          "duration_seconds": {
+            "count": 33,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 33
+          },
+          "fwd_ip_bytes": {
+            "count": 33,
+            "maximum": 40.0,
+            "mean": 40.0,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 40.0,
+              "0.5": 40.0,
+              "0.75": 40.0,
+              "0.9": 40.0,
+              "0.95": 40.0,
+              "0.99": 40.0,
+              "1": 40.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 33,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 1.0,
+              "1": 1.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 33,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 33
+          },
+          "fwd_tcp_flag_or": {
+            "count": 33,
+            "maximum": 2.0,
+            "mean": 2.0,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 2.0,
+              "1": 2.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 33
+        },
+        "publisher_detailed_labels": {
+          "-": 33
+        },
+        "source_ports": {
+          "other_rows": 11,
+          "top_20_counts": {
+            "10023": 1,
+            "12620": 1,
+            "22023": 2,
+            "23056": 1,
+            "24824": 1,
+            "25344": 1,
+            "28012": 1,
+            "31459": 1,
+            "315": 1,
+            "32972": 1,
+            "35686": 1,
+            "3584": 1,
+            "39092": 1,
+            "40981": 1,
+            "42485": 1,
+            "45352": 1,
+            "48678": 1,
+            "8122": 1,
+            "8359": 1,
+            "9044": 2
+          },
+          "unique_ports": 31
+        },
+        "unique_exact_vectors": 1
+      },
+      "TN": {
+        "count": 836,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "1": 2,
+            "123": 640,
+            "53": 192,
+            "67": 2
+          },
+          "unique_ports": 4
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 836,
+            "maximum": 608.0,
+            "mean": 21.557416267942585,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 76.0,
+              "0.95": 131.0,
+              "0.99": 456.0,
+              "1": 608.0
+            },
+            "zero_count": 712
+          },
+          "bwd_packets": {
+            "count": 836,
+            "maximum": 8.0,
+            "mean": 0.2452153110047847,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 6.0,
+              "1": 8.0
+            },
+            "zero_count": 712
+          },
+          "bwd_payload_bytes": {
+            "count": 836,
+            "maximum": 384.0,
+            "mean": 14.691387559808613,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 48.0,
+              "0.95": 103.0,
+              "0.99": 288.0,
+              "1": 384.0
+            },
+            "zero_count": 712
+          },
+          "bwd_tcp_flag_or": {
+            "count": 836,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 836
+          },
+          "duration_seconds": {
+            "count": 836,
+            "maximum": 72.172598,
+            "mean": 1.4607994665071768,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.005231,
+              "0.9": 5.004161,
+              "0.95": 5.00563775,
+              "0.99": 10.01044645,
+              "1": 72.172598
+            },
+            "zero_count": 578
+          },
+          "fwd_ip_bytes": {
+            "count": 836,
+            "maximum": 47000.0,
+            "mean": 200.2224880382775,
+            "minimum": 67.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 67.0,
+              "0.25": 76.0,
+              "0.5": 76.0,
+              "0.75": 76.0,
+              "0.9": 134.0,
+              "0.95": 134.0,
+              "0.99": 456.0,
+              "1": 47000.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 836,
+            "maximum": 1175.0,
+            "mean": 3.9198564593301435,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 6.0,
+              "1": 1175.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 836,
+            "maximum": 384.0,
+            "mean": 58.91626794258373,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 48.0,
+              "0.5": 48.0,
+              "0.75": 48.0,
+              "0.9": 78.0,
+              "0.95": 78.0,
+              "0.99": 288.0,
+              "1": 384.0
+            },
+            "zero_count": 2
+          },
+          "fwd_tcp_flag_or": {
+            "count": 836,
+            "maximum": 2.0,
+            "mean": 0.004784688995215311,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 2.0
+            },
+            "zero_count": 834
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 834,
+          "6": 2
+        },
+        "publisher_detailed_labels": {
+          "-": 836
+        },
+        "source_ports": {
+          "other_rows": 175,
+          "top_20_counts": {
+            "0": 1,
+            "123": 640,
+            "32807": 1,
+            "33071": 1,
+            "33234": 1,
+            "33238": 1,
+            "33269": 1,
+            "33313": 1,
+            "33377": 1,
+            "33627": 1,
+            "33701": 1,
+            "34033": 1,
+            "34042": 1,
+            "34066": 1,
+            "34278": 1,
+            "34413": 1,
+            "34467": 1,
+            "34475": 1,
+            "51765": 2,
+            "68": 2
+          },
+          "unique_ports": 195
+        },
+        "unique_exact_vectors": 225
+      },
+      "TP": {
+        "count": 218,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "63798": 103,
+            "6667": 2,
+            "80": 113
+          },
+          "unique_ports": 3
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 218,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 218
+          },
+          "bwd_packets": {
+            "count": 218,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 218
+          },
+          "bwd_payload_bytes": {
+            "count": 218,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 218
+          },
+          "bwd_tcp_flag_or": {
+            "count": 218,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 218
+          },
+          "duration_seconds": {
+            "count": 218,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 218
+          },
+          "fwd_ip_bytes": {
+            "count": 218,
+            "maximum": 60.0,
+            "mean": 40.18348623853211,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 40.0,
+              "0.5": 40.0,
+              "0.75": 40.0,
+              "0.9": 40.0,
+              "0.95": 40.0,
+              "0.99": 40.0,
+              "1": 60.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 218,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 1.0,
+              "1": 1.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 218,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 218
+          },
+          "fwd_tcp_flag_or": {
+            "count": 218,
+            "maximum": 2.0,
+            "mean": 2.0,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 2.0,
+              "1": 2.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 218
+        },
+        "publisher_detailed_labels": {
+          "C&C": 2,
+          "DDoS": 113,
+          "PartOfAHorizontalPortScan": 103
+        },
+        "source_ports": {
+          "other_rows": 178,
+          "top_20_counts": {
+            "10023": 2,
+            "10135": 2,
+            "10249": 2,
+            "10463": 2,
+            "2091": 2,
+            "2560": 2,
+            "315": 2,
+            "3584": 2,
+            "4722": 2,
+            "5422": 2,
+            "6772": 2,
+            "6939": 2,
+            "8122": 2,
+            "8359": 2,
+            "8436": 2,
+            "8539": 2,
+            "9044": 2,
+            "9288": 2,
+            "9718": 2,
+            "9722": 2
+          },
+          "unique_ports": 115
+        },
+        "unique_exact_vectors": 2
+      }
+    },
+    "groups": {
+      "destination_port": {
+        "1": {
+          "FP": 2,
+          "TN": 2
+        },
+        "123": {
+          "TN": 640
+        },
+        "53": {
+          "FP": 31,
+          "TN": 192
+        },
+        "63798": {
+          "TP": 103
+        },
+        "6667": {
+          "FN": 1397,
+          "TP": 2
+        },
+        "67": {
+          "TN": 2
+        },
+        "80": {
+          "TP": 113
+        }
+      },
+      "feature_region": {
+        "forward_only_multipacket": {
+          "FN": 2,
+          "TN": 134
+        },
+        "other": {
+          "FP": 33,
+          "TN": 578,
+          "TP": 218
+        },
+        "positive_duration_bidirectional_payload": {
+          "FN": 1395,
+          "TN": 124
+        }
+      },
+      "ip_protocol": {
+        "17": {
+          "TN": 834
+        },
+        "6": {
+          "FN": 1397,
+          "FP": 33,
+          "TN": 2,
+          "TP": 218
+        }
+      },
+      "publisher_detail": {
+        "-": {
+          "FP": 33,
+          "TN": 836
+        },
+        "C&C": {
+          "FN": 1397,
+          "TP": 2
+        },
+        "DDoS": {
+          "TP": 113
+        },
+        "PartOfAHorizontalPortScan": {
+          "TP": 103
+        }
+      },
+      "train_seen": {
+        "False": {
+          "FN": 1397,
+          "TN": 255,
+          "TP": 2
+        },
+        "True": {
+          "FP": 33,
+          "TN": 581,
+          "TP": 216
+        }
+      }
+    },
+    "mixed_label_vectors": [
+      {
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          40,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "original_label_counts": {
+          "Benign": 33,
+          "Malicious": 216
+        },
+        "seen_in_training": true
+      }
+    ],
+    "outcomes": {
+      "FN": 1397,
+      "FP": 33,
+      "TN": 836,
+      "TP": 218
+    },
+    "publisher_detail_unique_vectors": {
+      "-": 226,
+      "C&C": 1368,
+      "DDoS": 1,
+      "PartOfAHorizontalPortScan": 1
+    },
+    "representatives": {
+      "FN|C&C|forward_only_multipacket": {
+        "annotation_record": {
+          "data_row": 5157,
+          "line_number": 5165,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=5157"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545457000989011000,
+        "feature_values": [
+          3.094488,
+          3,
+          0,
+          180,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:690f919fe973af10d6701e9fbf847ec60bdfffa4e814ae3bd28047bb3fe04460",
+        "network_context": {
+          "destination": {
+            "ip": "185.244.25.235",
+            "port": 6667
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 53422
+          }
+        },
+        "official_flow_id": "C695ADMUyXwj6iUjh",
+        "original_official_det_label": "C&C",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            72061,
+            72061
+          ],
+          [
+            72063,
+            72063
+          ],
+          [
+            72065,
+            72065
+          ]
+        ],
+        "source_record": {
+          "line_number": 1062,
+          "record_id": "subset-row:sha256:081095b3d71b70c5c6c33518cdebc904072f06f059c10e22d2067f3f6a366409",
+          "sha256": "9a4e0aaf4b065917bb67d7b27a939615b6b5041e5927121a652106899964d1ee"
+        },
+        "start_epoch_ns": 1545456997894523000,
+        "uncalibrated_attack_score": 0.49
+      },
+      "FN|C&C|positive_duration_bidirectional_payload": {
+        "annotation_record": {
+          "data_row": 22885,
+          "line_number": 22893,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=22885"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545487432858939000,
+        "feature_values": [
+          36.057151,
+          10,
+          7,
+          606,
+          632,
+          62,
+          260,
+          26,
+          27
+        ],
+        "native_flow_id": "flow:0037711ec1eb125002b671f8e759389072ea7c4f2435a2ee5fd36e73747e1341",
+        "network_context": {
+          "destination": {
+            "ip": "185.244.25.235",
+            "port": 6667
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 56820
+          }
+        },
+        "official_flow_id": "CaW5Vz1h7ZpAegdR1a",
+        "original_official_det_label": "C&C",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            232414,
+            232429
+          ],
+          [
+            232431,
+            232431
+          ]
+        ],
+        "source_record": {
+          "line_number": 2,
+          "record_id": "subset-row:sha256:1233c1b03c938d27d7b42df1a84b90ed2922126fd15f40a8e17c6f9a48e78193",
+          "sha256": "65cd3ce655f2c550cbe55f00c96ba2681cbf1f519d0b53d1984e098a051a4ea1"
+        },
+        "start_epoch_ns": 1545487396801788000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "FP|-|other": {
+        "annotation_record": {
+          "data_row": 5219,
+          "line_number": 5227,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=5219"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545457287714182000,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          40,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:00eb255f9430ba46e8f7544f63584a4377ac09d28397e9c310d9f0f7a67e4103",
+        "network_context": {
+          "destination": {
+            "ip": "50.50.50.53",
+            "port": 53
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 23056
+          }
+        },
+        "official_flow_id": "CeFS3y3eAxGsae1yW7",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "FP",
+        "packet_ranges": [
+          [
+            85547,
+            85547
+          ]
+        ],
+        "source_record": {
+          "line_number": 10,
+          "record_id": "subset-row:sha256:0d8b9eb2a3f8dfd0f223da1290c2408dd5135ddeb8ad3b59546780f10b1d1e16",
+          "sha256": "665b18664b7d7befda3dfbd1db89ccff60e53756a126542b736f6045717772e6"
+        },
+        "start_epoch_ns": 1545457287714182000,
+        "uncalibrated_attack_score": 1.0
+      },
+      "TN|-|forward_only_multipacket": {
+        "annotation_record": {
+          "data_row": 2003,
+          "line_number": 2011,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=2003"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545411494461302000,
+        "feature_values": [
+          5.001896,
+          2,
+          0,
+          134,
+          0,
+          78,
+          0,
+          0,
+          0
+        ],
+        "native_flow_id": "flow:00755f6deed99c3dc50c25b127d79de53f17e36e01d171a967ea435448e8ba08",
+        "network_context": {
+          "destination": {
+            "ip": "192.168.1.1",
+            "port": 53
+          },
+          "protocol": 17,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 57854
+          }
+        },
+        "official_flow_id": "Cwi6uL1us1mzDLcsVa",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "TN",
+        "packet_ranges": [
+          [
+            12266,
+            12266
+          ],
+          [
+            12270,
+            12270
+          ]
+        ],
+        "source_record": {
+          "line_number": 5,
+          "record_id": "subset-row:sha256:e5c7ccebc4660db94b1043f5281f716c7fdffb2c970bbfc3175bf27dd809ebb4",
+          "sha256": "6ed15124f5e06d6a3ddd04c6c46ade5ed85976a8c1fd2a3facb26fdcad9d72b2"
+        },
+        "start_epoch_ns": 1545411489459406000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "TN|-|other": {
+        "annotation_record": {
+          "data_row": 2519,
+          "line_number": 2527,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=2519"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545413182530060000,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          76,
+          0,
+          48,
+          0,
+          0,
+          0
+        ],
+        "native_flow_id": "flow:00132fd587b32db74a9977ba1635d5e2a34311e7b005dbe304beaf1d3fa72840",
+        "network_context": {
+          "destination": {
+            "ip": "89.221.210.188",
+            "port": 123
+          },
+          "protocol": 17,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 123
+          }
+        },
+        "official_flow_id": "CKvArZ17mBVzu41EKf",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "TN",
+        "packet_ranges": [
+          [
+            14254,
+            14254
+          ]
+        ],
+        "source_record": {
+          "line_number": 1,
+          "record_id": "subset-row:sha256:c24f703948582d60133f0f7470ed63b586ea167657f740aaba566d41718fc2d6",
+          "sha256": "ebf0cedaa30a06872eb6524eb6a4b2e20cfdcd2803ba93c4e295a6f379da4632"
+        },
+        "start_epoch_ns": 1545413182530060000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "TN|-|positive_duration_bidirectional_payload": {
+        "annotation_record": {
+          "data_row": 4321,
+          "line_number": 4329,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=4321"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545425155458882000,
+        "feature_values": [
+          0.001996,
+          1,
+          1,
+          76,
+          76,
+          48,
+          48,
+          0,
+          0
+        ],
+        "native_flow_id": "flow:07039054e89a110cfa89ea4d2d9b40481f99b25201d9b585b8786028762f6eeb",
+        "network_context": {
+          "destination": {
+            "ip": "195.113.144.201",
+            "port": 123
+          },
+          "protocol": 17,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 123
+          }
+        },
+        "official_flow_id": "CS3CK74vnvqsiXP09d",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "TN",
+        "packet_ranges": [
+          [
+            25141,
+            25142
+          ]
+        ],
+        "source_record": {
+          "line_number": 70,
+          "record_id": "subset-row:sha256:198b3d5b192ad2b31d28cd412be4361ff5208bdd62374fbc0c240c3f988b0c5a",
+          "sha256": "09ad32829316a328867538f61d7f8a48a2cfa335769c0aec66a0200fe7a91f02"
+        },
+        "start_epoch_ns": 1545425155456886000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "TP|C&C|other": {
+        "annotation_record": {
+          "data_row": 6102,
+          "line_number": 6110,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=6102"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545464213943675000,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          60,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:2e333599346399276195bb54ab635daf26185d6aed7b44ecbfb4d8173983e4dd",
+        "network_context": {
+          "destination": {
+            "ip": "185.244.25.235",
+            "port": 6667
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 54320
+          }
+        },
+        "official_flow_id": "CmJZUs1X49fhpUxSzi",
+        "original_official_det_label": "C&C",
+        "original_official_label": "Malicious",
+        "outcome": "TP",
+        "packet_ranges": [
+          [
+            96280,
+            96280
+          ]
+        ],
+        "source_record": {
+          "line_number": 467,
+          "record_id": "subset-row:sha256:09394c5dd475e1da380ddd8d35061f26bf15d3529e07c96b17c26d742a51abb0",
+          "sha256": "90bdd9671a05a4c6cebc49de678ee6c484e3a1d037e9abd664c19c80643d76aa"
+        },
+        "start_epoch_ns": 1545464213943675000,
+        "uncalibrated_attack_score": 0.73
+      },
+      "TP|DDoS|other": {
+        "annotation_record": {
+          "data_row": 21346,
+          "line_number": 21354,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=21346"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545475812490446000,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          40,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:05b11f54f586147cac8dfb25bba2a61a78ae5a7f047254a4b4dd4a230dac1b27",
+        "network_context": {
+          "destination": {
+            "ip": "71.61.66.148",
+            "port": 80
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 8359
+          }
+        },
+        "official_flow_id": "CsCv9QDm6l9p1Fl9g",
+        "original_official_det_label": "DDoS",
+        "original_official_label": "Malicious",
+        "outcome": "TP",
+        "packet_ranges": [
+          [
+            195543,
+            195543
+          ]
+        ],
+        "source_record": {
+          "line_number": 57,
+          "record_id": "subset-row:sha256:537731a9bfa743ad804c4b5996781ac0080cfba852047b2bb5e714e56b07184d",
+          "sha256": "41923ba52c81957f6618bc047db66b6884e42fb7ccaf379ae2abcae3e1ee9978"
+        },
+        "start_epoch_ns": 1545475812490446000,
+        "uncalibrated_attack_score": 1.0
+      },
+      "TP|PartOfAHorizontalPortScan|other": {
+        "annotation_record": {
+          "data_row": 4457,
+          "line_number": 4465,
+          "reference": "zeek:sha256:d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e#data-row=4457"
+        },
+        "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+        "end_epoch_ns": 1545426314764581000,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          40,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:0266a3370898bc9eb8f4d534cfc834f1b9e6ff4b7ef34c1d2f071b7eb4624af7",
+        "network_context": {
+          "destination": {
+            "ip": "66.67.61.168",
+            "port": 63798
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.1.195",
+            "port": 27669
+          }
+        },
+        "official_flow_id": "CZy9yo4LDcWFmh2V8a",
+        "original_official_det_label": "PartOfAHorizontalPortScan",
+        "original_official_label": "Malicious",
+        "outcome": "TP",
+        "packet_ranges": [
+          [
+            61150,
+            61150
+          ]
+        ],
+        "source_record": {
+          "line_number": 25,
+          "record_id": "subset-row:sha256:92f8df9fe2ec0914d669e0716009f34e510b6985335ea03cd2410aabedc8b2fe",
+          "sha256": "ae258f10c53d8e50761bcf616d0347f2497cdc8b0511aae93bb2bdd578476035"
+        },
+        "start_epoch_ns": 1545426314764581000,
+        "uncalibrated_attack_score": 1.0
+      }
+    },
+    "score_outcome_counts": {
+      "0.0|FN": 1395,
+      "0.0|TN": 834,
+      "0.32|TN": 2,
+      "0.37|FN": 1,
+      "0.49|FN": 1,
+      "0.73|TP": 2,
+      "1.0|FP": 33,
+      "1.0|TP": 216
+    }
+  },
+  "full_source_summaries": {
+    "test": {
+      "extraction_contract": {
+        "extractor_version": "native-integration-flows-v1",
+        "feature_order": [
+          "duration_seconds",
+          "fwd_packets",
+          "bwd_packets",
+          "fwd_ip_bytes",
+          "bwd_ip_bytes",
+          "fwd_payload_bytes",
+          "bwd_payload_bytes",
+          "fwd_tcp_flag_or",
+          "bwd_tcp_flag_or"
+        ],
+        "feature_semantics": {
+          "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "bwd_packets": "packets; reverse orientation",
+          "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+          "duration_seconds": "seconds; last minus first recorded packet epoch",
+          "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "fwd_packets": "packets; first-observed orientation",
+          "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+        },
+        "schema_version": "native-packet-features-v1",
+        "segmentation": {
+          "active_ns": 90000000000,
+          "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+          "direction": "first_observed",
+          "idle_ns": 240000000000
+        },
+        "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+      },
+      "manifest_id": "subset:sha256:df2d7a93840adcbdac1c9deefea21a421d03fb19d413e98b64fe4e1b44bb3af2",
+      "original_det_label_counts": {
+        "-": 869,
+        "C&C": 1399,
+        "DDoS": 113,
+        "PartOfAHorizontalPortScan": 103
+      },
+      "original_label_counts": {
+        "Benign": 869,
+        "Malicious": 1615
+      }
+    },
+    "training": {
+      "extraction_contract": {
+        "capture_bytes": 494553863,
+        "capture_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+        "capture_metadata": {
+          "linktype": 1,
+          "snaplen": 262144,
+          "timestamp_resolution": "microseconds"
+        },
+        "capture_sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+        "excluded_packets": {
+          "fragmented_ipv4_no_reassembly": 96,
+          "non_ipv4_or_unsupported_encapsulation": 7186,
+          "unsupported_transport": 2724
+        },
+        "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+        "extractor_version": "native-integration-flows-v1",
+        "feature_order": [
+          "duration_seconds",
+          "fwd_packets",
+          "bwd_packets",
+          "fwd_ip_bytes",
+          "bwd_ip_bytes",
+          "fwd_payload_bytes",
+          "bwd_payload_bytes",
+          "fwd_tcp_flag_or",
+          "bwd_tcp_flag_or"
+        ],
+        "feature_semantics": {
+          "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "bwd_packets": "packets; reverse orientation",
+          "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+          "duration_seconds": "seconds; last minus first recorded packet epoch",
+          "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "fwd_packets": "packets; first-observed orientation",
+          "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+        },
+        "files": {
+          "features.csv": "e5bcee0b91eeff973875a3d9d7c4d1152c2e3e2947381a70d70340d185db765f",
+          "flows.jsonl": "4179835ebde5bf7b4755e94d35b6b498f71ae08ec136c11d27870dbbf9d06300"
+        },
+        "first_epoch_ns": 1532508827741319000,
+        "flow_count": 6376882,
+        "labels": "none; unmatched traffic is unknown",
+        "last_epoch_ns": 1532595195007148000,
+        "model_inference": "pcap_unvalidated",
+        "packet_reference_format": "<capture_id>#packet=<original 1-based ordinal>; inclusive packet_ranges",
+        "packets_accepted": 6427831,
+        "packets_read": 6437837,
+        "schema_version": "native-packet-features-v1",
+        "segmentation": {
+          "active_ns": 90000000000,
+          "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+          "direction": "first_observed",
+          "idle_ns": 240000000000
+        },
+        "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+      },
+      "manifest_id": "subset:sha256:149aca17fa4af35a9f21a10d4fccdd8e84363cd7b9745034257111bca712e3d2",
+      "original_det_label_counts": {
+        "-": 16542,
+        "PartOfAHorizontalPortScan": 6355282
+      },
+      "original_label_counts": {
+        "Benign": 16542,
+        "Malicious": 6355282
+      }
+    },
+    "validation": {
+      "extraction_contract": {
+        "capture_bytes": 57919772,
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "capture_metadata": {
+          "linktype": 1,
+          "snaplen": 262144,
+          "timestamp_resolution": "microseconds"
+        },
+        "capture_sha256": "c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "excluded_packets": {
+          "non_ipv4_or_unsupported_encapsulation": 5658,
+          "unsupported_transport": 1734
+        },
+        "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+        "extractor_version": "native-integration-flows-v1",
+        "feature_order": [
+          "duration_seconds",
+          "fwd_packets",
+          "bwd_packets",
+          "fwd_ip_bytes",
+          "bwd_ip_bytes",
+          "fwd_payload_bytes",
+          "bwd_payload_bytes",
+          "fwd_tcp_flag_or",
+          "bwd_tcp_flag_or"
+        ],
+        "feature_semantics": {
+          "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "bwd_packets": "packets; reverse orientation",
+          "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+          "duration_seconds": "seconds; last minus first recorded packet epoch",
+          "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+          "fwd_packets": "packets; first-observed orientation",
+          "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+          "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+        },
+        "files": {
+          "features.csv": "15baacd18311c9ffed2153e19f519d86d67ad9a3e82f275456aa28173b861e67",
+          "flows.jsonl": "8b07aab730af893726830b0f868c2f86d496c501759331ba9e255cb614e24be1"
+        },
+        "first_epoch_ns": 1526756239958006000,
+        "flow_count": 83756,
+        "labels": "none; unmatched traffic is unknown",
+        "last_epoch_ns": 1526886287960915000,
+        "model_inference": "pcap_unvalidated",
+        "packet_reference_format": "<capture_id>#packet=<original 1-based ordinal>; inclusive packet_ranges",
+        "packets_accepted": 489567,
+        "packets_read": 496959,
+        "schema_version": "native-packet-features-v1",
+        "segmentation": {
+          "active_ns": 90000000000,
+          "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+          "direction": "first_observed",
+          "idle_ns": 240000000000
+        },
+        "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+      },
+      "manifest_id": "subset:sha256:4ff25a399aa006a362ff0b2e2c8ab5808cf97f244639e7bee4386e3e54a2b76b",
+      "original_det_label_counts": {
+        "-": 2898,
+        "Attack": 19,
+        "C&C": 3,
+        "PartOfAHorizontalPortScan": 1205
+      },
+      "original_label_counts": {
+        "Benign": 2898,
+        "Malicious": 1227
+      }
+    }
+  },
+  "historical_equal_width_psi": {
+    "test": {
+      "Benign": [
+        {
+          "feature": "duration_seconds",
+          "psi": 3.0432408121132184
+        },
+        {
+          "feature": "bwd_tcp_flag_or",
+          "psi": 2.096620422341501
+        },
+        {
+          "feature": "fwd_payload_bytes",
+          "psi": 1.85536800724744
+        },
+        {
+          "feature": "fwd_tcp_flag_or",
+          "psi": 0.0062060779534419104
+        },
+        {
+          "feature": "fwd_packets",
+          "psi": 0.005139251862960812
+        },
+        {
+          "feature": "fwd_ip_bytes",
+          "psi": 0.005139251862960812
+        },
+        {
+          "feature": "bwd_packets",
+          "psi": 0.0003077559637137099
+        },
+        {
+          "feature": "bwd_ip_bytes",
+          "psi": 4.383696532358523e-05
+        },
+        {
+          "feature": "bwd_payload_bytes",
+          "psi": 3.982483685021306e-05
+        }
+      ],
+      "Malicious": [
+        {
+          "feature": "fwd_tcp_flag_or",
+          "psi": 9.550190028117008
+        },
+        {
+          "feature": "bwd_tcp_flag_or",
+          "psi": 9.416168525191889
+        },
+        {
+          "feature": "bwd_payload_bytes",
+          "psi": 9.378160885222202
+        },
+        {
+          "feature": "bwd_packets",
+          "psi": 9.02294344531679
+        },
+        {
+          "feature": "fwd_payload_bytes",
+          "psi": 8.906273898160766
+        },
+        {
+          "feature": "bwd_ip_bytes",
+          "psi": 8.786666353563275
+        },
+        {
+          "feature": "fwd_ip_bytes",
+          "psi": 8.63137918014714
+        },
+        {
+          "feature": "fwd_packets",
+          "psi": 8.303006440928115
+        },
+        {
+          "feature": "duration_seconds",
+          "psi": 2.3517836648548167
+        }
+      ],
+      "all": [
+        {
+          "feature": "bwd_tcp_flag_or",
+          "psi": 5.635646906847868
+        },
+        {
+          "feature": "fwd_tcp_flag_or",
+          "psi": 4.604973892271798
+        },
+        {
+          "feature": "duration_seconds",
+          "psi": 0.2755947331299298
+        },
+        {
+          "feature": "fwd_payload_bytes",
+          "psi": 0.17354833713995155
+        },
+        {
+          "feature": "bwd_packets",
+          "psi": 0.0009923551261661306
+        },
+        {
+          "feature": "fwd_packets",
+          "psi": 0.0008434541206660253
+        },
+        {
+          "feature": "fwd_ip_bytes",
+          "psi": 0.0008434541206660253
+        },
+        {
+          "feature": "bwd_ip_bytes",
+          "psi": 0.0005432219497656572
+        },
+        {
+          "feature": "bwd_payload_bytes",
+          "psi": 0.0004144657167429284
+        }
+      ]
+    },
+    "validation": {
+      "Benign": [
+        {
+          "feature": "duration_seconds",
+          "psi": 2.8622880703361595
+        },
+        {
+          "feature": "fwd_payload_bytes",
+          "psi": 1.9318274221090537
+        },
+        {
+          "feature": "bwd_tcp_flag_or",
+          "psi": 1.397683495920787
+        },
+        {
+          "feature": "fwd_ip_bytes",
+          "psi": 0.5228546353691546
+        },
+        {
+          "feature": "bwd_packets",
+          "psi": 0.2460022444009441
+        },
+        {
+          "feature": "fwd_tcp_flag_or",
+          "psi": 0.16718377056175363
+        },
+        {
+          "feature": "fwd_packets",
+          "psi": 0.16626110037316144
+        },
+        {
+          "feature": "bwd_ip_bytes",
+          "psi": 4.383696532358523e-05
+        },
+        {
+          "feature": "bwd_payload_bytes",
+          "psi": 3.982483685021306e-05
+        }
+      ],
+      "Malicious": [
+        {
+          "feature": "bwd_tcp_flag_or",
+          "psi": 0.07747606696919757
+        },
+        {
+          "feature": "fwd_tcp_flag_or",
+          "psi": 0.07712024942116422
+        },
+        {
+          "feature": "fwd_packets",
+          "psi": 0.07056373789287212
+        },
+        {
+          "feature": "fwd_ip_bytes",
+          "psi": 0.06929342706301016
+        },
+        {
+          "feature": "fwd_payload_bytes",
+          "psi": 0.0675125208914727
+        },
+        {
+          "feature": "bwd_packets",
+          "psi": 0.05659068021789704
+        },
+        {
+          "feature": "bwd_ip_bytes",
+          "psi": 0.05544731200208619
+        },
+        {
+          "feature": "bwd_payload_bytes",
+          "psi": 0.05457063269326425
+        },
+        {
+          "feature": "duration_seconds",
+          "psi": 0.013290540479964514
+        }
+      ],
+      "all": [
+        {
+          "feature": "bwd_tcp_flag_or",
+          "psi": 1.8351354950484369
+        },
+        {
+          "feature": "duration_seconds",
+          "psi": 0.33048439845224276
+        },
+        {
+          "feature": "bwd_packets",
+          "psi": 0.2546231682757851
+        },
+        {
+          "feature": "fwd_payload_bytes",
+          "psi": 0.2520642519119612
+        },
+        {
+          "feature": "fwd_tcp_flag_or",
+          "psi": 0.2023201196452379
+        },
+        {
+          "feature": "fwd_packets",
+          "psi": 0.19636067744255742
+        },
+        {
+          "feature": "fwd_ip_bytes",
+          "psi": 0.18613380779436833
+        },
+        {
+          "feature": "bwd_ip_bytes",
+          "psi": 0.0005432219497656572
+        },
+        {
+          "feature": "bwd_payload_bytes",
+          "psi": 0.0004144657167429284
+        }
+      ]
+    }
+  },
+  "method": "Read-only saved predictions, selected features, native manifests and cached complete-source overlap evidence; no fits/predictions/extraction/linkage/ranking",
+  "model_sha256": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3",
+  "model_structure": {
+    "feature_importances": [
+      {
+        "feature": "duration_seconds",
+        "mean_decrease_impurity": 0.302905262368325
+      },
+      {
+        "feature": "fwd_ip_bytes",
+        "mean_decrease_impurity": 0.18508936847987062
+      },
+      {
+        "feature": "fwd_tcp_flag_or",
+        "mean_decrease_impurity": 0.14632356173001299
+      },
+      {
+        "feature": "fwd_payload_bytes",
+        "mean_decrease_impurity": 0.12656810835046517
+      },
+      {
+        "feature": "bwd_ip_bytes",
+        "mean_decrease_impurity": 0.0825264176521505
+      },
+      {
+        "feature": "bwd_packets",
+        "mean_decrease_impurity": 0.06381069635131471
+      },
+      {
+        "feature": "fwd_packets",
+        "mean_decrease_impurity": 0.048637015712032564
+      },
+      {
+        "feature": "bwd_tcp_flag_or",
+        "mean_decrease_impurity": 0.04411707958059616
+      },
+      {
+        "feature": "bwd_payload_bytes",
+        "mean_decrease_impurity": 2.2489775232450118e-05
+      }
+    ],
+    "importance_basis": "training impurity decrease; not causal or held-out importance",
+    "training_malicious_vectors": [
+      {
+        "count": 83457,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          40,
+          0,
+          0,
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 1,
+        "feature_values": [
+          3.087747,
+          3,
+          0,
+          180,
+          0,
+          0,
+          0,
+          2,
+          0
+        ]
+      }
+    ],
+    "tree_depth_counts": {
+      "3": 53,
+      "4": 38,
+      "5": 9
+    }
+  },
+  "model_version": "iot23-native-rf-integration-v1",
+  "native_extraction_manifests": {
+    "test": {
+      "capture_bytes": 126317980,
+      "capture_id": "capture:sha256:92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+      "capture_metadata": {
+        "linktype": 1,
+        "snaplen": 262144,
+        "timestamp_resolution": "microseconds"
+      },
+      "capture_sha256": "92ec7e2f6658ee4b007d0b816986c46cc0338bc5e2bec6ceaaca566c695e4699",
+      "excluded_packets": {
+        "fragmented_ipv4_no_reassembly": 57489,
+        "non_ipv4_or_unsupported_encapsulation": 5396
+      },
+      "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+      "extractor_version": "native-integration-flows-v1",
+      "feature_order": [
+        "duration_seconds",
+        "fwd_packets",
+        "bwd_packets",
+        "fwd_ip_bytes",
+        "bwd_ip_bytes",
+        "fwd_payload_bytes",
+        "bwd_payload_bytes",
+        "fwd_tcp_flag_or",
+        "bwd_tcp_flag_or"
+      ],
+      "feature_semantics": {
+        "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "bwd_packets": "packets; reverse orientation",
+        "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+        "duration_seconds": "seconds; last minus first recorded packet epoch",
+        "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "fwd_packets": "packets; first-observed orientation",
+        "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+      },
+      "files": {
+        "features.csv": "b1a1729c52085de9d70e05399e5f1335a973ac2a4d0dea579da001a6ec6325de",
+        "flows.jsonl": "2741fbdecb087df960eedc37d95d36dd5a3cb88fe0299ad81803bcab4395c1c2"
+      },
+      "first_epoch_ns": 1545403816870900000,
+      "flow_count": 6561,
+      "labels": "none; unmatched traffic is unknown",
+      "last_epoch_ns": 1545490213942227000,
+      "model_inference": "pcap_unvalidated",
+      "packet_reference_format": "<capture_id>#packet=<original 1-based ordinal>; inclusive packet_ranges",
+      "packets_accepted": 170980,
+      "packets_read": 233865,
+      "schema_version": "native-packet-features-v1",
+      "segmentation": {
+        "active_ns": 90000000000,
+        "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+        "direction": "first_observed",
+        "idle_ns": 240000000000
+      },
+      "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+    },
+    "training": {
+      "capture_bytes": 494553863,
+      "capture_id": "capture:sha256:cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "capture_metadata": {
+        "linktype": 1,
+        "snaplen": 262144,
+        "timestamp_resolution": "microseconds"
+      },
+      "capture_sha256": "cee9d9474122b8093a741f6f1ba69a7a3a69c18d1b69c29b414472ecd6889386",
+      "excluded_packets": {
+        "fragmented_ipv4_no_reassembly": 96,
+        "non_ipv4_or_unsupported_encapsulation": 7186,
+        "unsupported_transport": 2724
+      },
+      "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+      "extractor_version": "native-integration-flows-v1",
+      "feature_order": [
+        "duration_seconds",
+        "fwd_packets",
+        "bwd_packets",
+        "fwd_ip_bytes",
+        "bwd_ip_bytes",
+        "fwd_payload_bytes",
+        "bwd_payload_bytes",
+        "fwd_tcp_flag_or",
+        "bwd_tcp_flag_or"
+      ],
+      "feature_semantics": {
+        "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "bwd_packets": "packets; reverse orientation",
+        "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+        "duration_seconds": "seconds; last minus first recorded packet epoch",
+        "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "fwd_packets": "packets; first-observed orientation",
+        "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+      },
+      "files": {
+        "features.csv": "e5bcee0b91eeff973875a3d9d7c4d1152c2e3e2947381a70d70340d185db765f",
+        "flows.jsonl": "4179835ebde5bf7b4755e94d35b6b498f71ae08ec136c11d27870dbbf9d06300"
+      },
+      "first_epoch_ns": 1532508827741319000,
+      "flow_count": 6376882,
+      "labels": "none; unmatched traffic is unknown",
+      "last_epoch_ns": 1532595195007148000,
+      "model_inference": "pcap_unvalidated",
+      "packet_reference_format": "<capture_id>#packet=<original 1-based ordinal>; inclusive packet_ranges",
+      "packets_accepted": 6427831,
+      "packets_read": 6437837,
+      "schema_version": "native-packet-features-v1",
+      "segmentation": {
+        "active_ns": 90000000000,
+        "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+        "direction": "first_observed",
+        "idle_ns": 240000000000
+      },
+      "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+    },
+    "validation": {
+      "capture_bytes": 57919772,
+      "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+      "capture_metadata": {
+        "linktype": 1,
+        "snaplen": 262144,
+        "timestamp_resolution": "microseconds"
+      },
+      "capture_sha256": "c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+      "excluded_packets": {
+        "non_ipv4_or_unsupported_encapsulation": 5658,
+        "unsupported_transport": 1734
+      },
+      "extractor_source_sha256": "8ca4c438e5fda28488eac552fc206c652cf04516f78925ea301b01a5c16f8579",
+      "extractor_version": "native-integration-flows-v1",
+      "feature_order": [
+        "duration_seconds",
+        "fwd_packets",
+        "bwd_packets",
+        "fwd_ip_bytes",
+        "bwd_ip_bytes",
+        "fwd_payload_bytes",
+        "bwd_payload_bytes",
+        "fwd_tcp_flag_or",
+        "bwd_tcp_flag_or"
+      ],
+      "feature_semantics": {
+        "bwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "bwd_packets": "packets; reverse orientation",
+        "bwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "bwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero",
+        "duration_seconds": "seconds; last minus first recorded packet epoch",
+        "fwd_ip_bytes": "bytes; sum IPv4 total_length, including IP and transport headers",
+        "fwd_packets": "packets; first-observed orientation",
+        "fwd_payload_bytes": "bytes; TCP IP-length minus IP/TCP headers; UDP length minus 8",
+        "fwd_tcp_flag_or": "bit mask; bitwise OR of low 8 TCP flags; UDP defined zero"
+      },
+      "files": {
+        "features.csv": "15baacd18311c9ffed2153e19f519d86d67ad9a3e82f275456aa28173b861e67",
+        "flows.jsonl": "8b07aab730af893726830b0f868c2f86d496c501759331ba9e255cb614e24be1"
+      },
+      "first_epoch_ns": 1526756239958006000,
+      "flow_count": 83756,
+      "labels": "none; unmatched traffic is unknown",
+      "last_epoch_ns": 1526886287960915000,
+      "model_inference": "pcap_unvalidated",
+      "packet_reference_format": "<capture_id>#packet=<original 1-based ordinal>; inclusive packet_ranges",
+      "packets_accepted": 489567,
+      "packets_read": 496959,
+      "schema_version": "native-packet-features-v1",
+      "segmentation": {
+        "active_ns": 90000000000,
+        "closure": "timeouts/eof; FIN/RST retained as flags, not session proof",
+        "direction": "first_observed",
+        "idle_ns": 240000000000
+      },
+      "timing_basis": "recorded PCAP epoch; timezone rendered UTC; clock accuracy unknown"
+    }
+  },
+  "new_files": [
+    "ml/training/diagnose_integration_rf.py",
+    "ml/training/test_diagnose_integration_rf.py",
+    "documentation/integration_model/integration_rf_generalization_diagnosis.md",
+    "documentation/integration_model/integration_rf_generalization_diagnosis.json"
+  ],
+  "partition_manifest_id": "partitions:sha256:10f3c754e1f5d56525d7c74b17e2fd8275bb3839db9724d9feb47a3320c805f0",
+  "preservation": {
+    "changed_preexisting_files": [],
+    "new_final_test_predictions": 0,
+    "operational_pipeline_changed": false,
+    "partition_streams_sha256_reverified": 4,
+    "preexisting_files_checked": 795,
+    "production_model_retrained": false,
+    "resume_changed_preexisting_files": [],
+    "resume_frozen_file_size_mtime_checks": 14,
+    "resume_preexisting_files_checked": 795,
+    "resume_sha256_files_checked": 781,
+    "source_files_sha256_reverified": 24
+  },
+  "profiles": {
+    "test": {
+      "Benign": {
+        "count": 869,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "1": 4,
+            "123": 640,
+            "53": 223,
+            "67": 2
+          },
+          "unique_ports": 4
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 869,
+            "maximum": 608.0,
+            "mean": 20.73878020713464,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 76.0,
+              "0.95": 131.0,
+              "0.99": 456.0,
+              "1": 608.0
+            },
+            "zero_count": 745
+          },
+          "bwd_packets": {
+            "count": 869,
+            "maximum": 8.0,
+            "mean": 0.23590333716915995,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 6.0,
+              "1": 8.0
+            },
+            "zero_count": 745
+          },
+          "bwd_payload_bytes": {
+            "count": 869,
+            "maximum": 384.0,
+            "mean": 14.133486766398159,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 48.0,
+              "0.95": 103.0,
+              "0.99": 288.0,
+              "1": 384.0
+            },
+            "zero_count": 745
+          },
+          "bwd_tcp_flag_or": {
+            "count": 869,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 869
+          },
+          "duration_seconds": {
+            "count": 869,
+            "maximum": 72.172598,
+            "mean": 1.405326069044879,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.00374,
+              "0.9": 5.0041512,
+              "0.95": 5.0054126,
+              "0.99": 10.00972276,
+              "1": 72.172598
+            },
+            "zero_count": 611
+          },
+          "fwd_ip_bytes": {
+            "count": 869,
+            "maximum": 47000.0,
+            "mean": 194.13808975834291,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 76.0,
+              "0.5": 76.0,
+              "0.75": 76.0,
+              "0.9": 134.0,
+              "0.95": 134.0,
+              "0.99": 456.0,
+              "1": 47000.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 869,
+            "maximum": 1175.0,
+            "mean": 3.80897583429229,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 6.0,
+              "1": 1175.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 869,
+            "maximum": 384.0,
+            "mean": 56.678941311852704,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 48.0,
+              "0.5": 48.0,
+              "0.75": 48.0,
+              "0.9": 78.0,
+              "0.95": 78.0,
+              "0.99": 288.0,
+              "1": 384.0
+            },
+            "zero_count": 35
+          },
+          "fwd_tcp_flag_or": {
+            "count": 869,
+            "maximum": 2.0,
+            "mean": 0.0805523590333717,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 2.0,
+              "1": 2.0
+            },
+            "zero_count": 834
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 834,
+          "6": 35
+        },
+        "publisher_detailed_labels": {
+          "-": 869
+        },
+        "source_ports": {
+          "other_rows": 206,
+          "top_20_counts": {
+            "0": 1,
+            "10023": 1,
+            "123": 640,
+            "12620": 1,
+            "22023": 2,
+            "23056": 1,
+            "24824": 1,
+            "25344": 1,
+            "28012": 1,
+            "31459": 1,
+            "315": 1,
+            "32807": 1,
+            "32972": 1,
+            "33071": 1,
+            "3584": 1,
+            "51765": 2,
+            "68": 2,
+            "8122": 1,
+            "8359": 1,
+            "9044": 2
+          },
+          "unique_ports": 226
+        },
+        "unique_exact_vectors": 226
+      },
+      "Malicious": {
+        "count": 1615,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "63798": 103,
+            "6667": 1399,
+            "80": 113
+          },
+          "unique_ports": 3
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 1615,
+            "maximum": 940.0,
+            "mean": 494.0229102167183,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 563.0,
+              "0.5": 563.0,
+              "0.75": 589.0,
+              "0.9": 615.0,
+              "0.95": 615.0,
+              "0.99": 655.1799999999987,
+              "1": 940.0
+            },
+            "zero_count": 220
+          },
+          "bwd_packets": {
+            "count": 1615,
+            "maximum": 9.0,
+            "mean": 5.253250773993808,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 6.0,
+              "0.5": 6.0,
+              "0.75": 6.0,
+              "0.9": 7.0,
+              "0.95": 7.0,
+              "0.99": 7.0,
+              "1": 9.0
+            },
+            "zero_count": 220
+          },
+          "bwd_payload_bytes": {
+            "count": 1615,
+            "maximum": 464.0,
+            "mean": 214.2879256965944,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 243.0,
+              "0.5": 243.0,
+              "0.75": 269.0,
+              "0.9": 269.0,
+              "0.95": 269.0,
+              "0.99": 269.0,
+              "1": 464.0
+            },
+            "zero_count": 220
+          },
+          "bwd_tcp_flag_or": {
+            "count": 1615,
+            "maximum": 31.0,
+            "mean": 23.444582043343654,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 27.0,
+              "0.5": 27.0,
+              "0.75": 27.0,
+              "0.9": 27.0,
+              "0.95": 27.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 220
+          },
+          "duration_seconds": {
+            "count": 1615,
+            "maximum": 47.331529,
+            "mean": 11.970527245201238,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 1.0905084999999999,
+              "0.5": 2.141298,
+              "0.75": 33.020125,
+              "0.9": 35.731297600000005,
+              "0.95": 36.157456499999995,
+              "0.99": 38.67838351999999,
+              "1": 47.331529
+            },
+            "zero_count": 218
+          },
+          "fwd_ip_bytes": {
+            "count": 1615,
+            "maximum": 964.0,
+            "mean": 444.40371517027864,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 444.0,
+              "0.5": 498.0,
+              "0.75": 554.0,
+              "0.9": 567.0,
+              "0.95": 610.3,
+              "0.99": 671.0,
+              "1": 964.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 1615,
+            "maximum": 12.0,
+            "mean": 7.1269349845201235,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 7.0,
+              "0.5": 8.0,
+              "0.75": 9.0,
+              "0.9": 9.0,
+              "0.95": 10.0,
+              "0.99": 10.0,
+              "1": 12.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 1615,
+            "maximum": 372.0,
+            "mean": 61.12445820433437,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 62.0,
+              "0.5": 75.0,
+              "0.75": 75.0,
+              "0.9": 75.0,
+              "0.95": 75.0,
+              "0.99": 87.8999999999985,
+              "1": 372.0
+            },
+            "zero_count": 220
+          },
+          "fwd_tcp_flag_or": {
+            "count": 1615,
+            "maximum": 26.0,
+            "mean": 22.730650154798763,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 26.0,
+              "0.5": 26.0,
+              "0.75": 26.0,
+              "0.9": 26.0,
+              "0.95": 26.0,
+              "0.99": 26.0,
+              "1": 26.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 1615
+        },
+        "publisher_detailed_labels": {
+          "C&C": 1399,
+          "DDoS": 113,
+          "PartOfAHorizontalPortScan": 103
+        },
+        "source_ports": {
+          "other_rows": 1572,
+          "top_20_counts": {
+            "10023": 2,
+            "2091": 2,
+            "2560": 2,
+            "315": 2,
+            "3584": 2,
+            "4722": 2,
+            "50544": 3,
+            "52022": 3,
+            "53180": 3,
+            "5422": 2,
+            "6772": 2,
+            "6939": 2,
+            "8122": 2,
+            "8359": 2,
+            "8436": 2,
+            "8539": 2,
+            "9044": 2,
+            "9288": 2,
+            "9718": 2,
+            "9722": 2
+          },
+          "unique_ports": 1509
+        },
+        "unique_exact_vectors": 1369
+      },
+      "all": {
+        "count": 2484,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "1": 4,
+            "123": 640,
+            "53": 223,
+            "63798": 103,
+            "6667": 1399,
+            "67": 2,
+            "80": 113
+          },
+          "unique_ports": 7
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 2484,
+            "maximum": 940.0,
+            "mean": 328.44967793880835,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 563.0,
+              "0.75": 589.0,
+              "0.9": 589.0,
+              "0.95": 615.0,
+              "0.99": 632.0,
+              "1": 940.0
+            },
+            "zero_count": 965
+          },
+          "bwd_packets": {
+            "count": 2484,
+            "maximum": 9.0,
+            "mean": 3.497987117552335,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 6.0,
+              "0.75": 6.0,
+              "0.9": 6.0,
+              "0.95": 7.0,
+              "0.99": 7.0,
+              "1": 9.0
+            },
+            "zero_count": 965
+          },
+          "bwd_payload_bytes": {
+            "count": 2484,
+            "maximum": 464.0,
+            "mean": 144.26610305958133,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 243.0,
+              "0.75": 243.0,
+              "0.9": 269.0,
+              "0.95": 269.0,
+              "0.99": 269.0,
+              "1": 464.0
+            },
+            "zero_count": 965
+          },
+          "bwd_tcp_flag_or": {
+            "count": 2484,
+            "maximum": 31.0,
+            "mean": 15.242753623188406,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 27.0,
+              "0.75": 27.0,
+              "0.9": 27.0,
+              "0.95": 27.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 1089
+          },
+          "duration_seconds": {
+            "count": 2484,
+            "maximum": 72.172598,
+            "mean": 8.274408154186796,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 1.111749,
+              "0.75": 5.00296075,
+              "0.9": 34.1715911,
+              "0.95": 36.00844665,
+              "0.99": 38.35288972,
+              "1": 72.172598
+            },
+            "zero_count": 829
+          },
+          "fwd_ip_bytes": {
+            "count": 2484,
+            "maximum": 47000.0,
+            "mean": 356.8510466988728,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 76.0,
+              "0.5": 434.0,
+              "0.75": 507.0,
+              "0.9": 567.0,
+              "0.95": 571.0,
+              "0.99": 631.0,
+              "1": 47000.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 2484,
+            "maximum": 1175.0,
+            "mean": 5.966183574879227,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 7.0,
+              "0.75": 8.0,
+              "0.9": 9.0,
+              "0.95": 9.0,
+              "0.99": 10.0,
+              "1": 1175.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 2484,
+            "maximum": 384.0,
+            "mean": 59.569243156199676,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 48.0,
+              "0.5": 62.0,
+              "0.75": 75.0,
+              "0.9": 75.0,
+              "0.95": 78.0,
+              "0.99": 156.0,
+              "1": 384.0
+            },
+            "zero_count": 255
+          },
+          "fwd_tcp_flag_or": {
+            "count": 2484,
+            "maximum": 26.0,
+            "mean": 14.806763285024154,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 26.0,
+              "0.75": 26.0,
+              "0.9": 26.0,
+              "0.95": 26.0,
+              "0.99": 26.0,
+              "1": 26.0
+            },
+            "zero_count": 834
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 834,
+          "6": 1650
+        },
+        "publisher_detailed_labels": {
+          "-": 869,
+          "C&C": 1399,
+          "DDoS": 113,
+          "PartOfAHorizontalPortScan": 103
+        },
+        "source_ports": {
+          "other_rows": 1783,
+          "top_20_counts": {
+            "10023": 3,
+            "123": 640,
+            "12620": 3,
+            "22023": 4,
+            "23056": 3,
+            "24824": 3,
+            "25344": 3,
+            "28012": 3,
+            "31459": 3,
+            "315": 3,
+            "32972": 3,
+            "35686": 3,
+            "3584": 3,
+            "39092": 3,
+            "40981": 3,
+            "50544": 4,
+            "52022": 4,
+            "8122": 3,
+            "8359": 3,
+            "9044": 4
+          },
+          "unique_ports": 1694
+        },
+        "unique_exact_vectors": 1594
+      }
+    },
+    "training": {
+      "Benign": {
+        "count": 16542,
+        "destination_ports": {
+          "other_rows": 7878,
+          "top_20_counts": {
+            "1024": 29,
+            "123": 108,
+            "16001": 19,
+            "1900": 22,
+            "23": 673,
+            "26085": 46,
+            "43611": 29,
+            "44822": 23,
+            "49001": 57,
+            "50321": 171,
+            "51413": 917,
+            "53": 1162,
+            "62348": 33,
+            "6881": 1156,
+            "6882": 58,
+            "6889": 305,
+            "6890": 25,
+            "81": 3594,
+            "8621": 56,
+            "8999": 181
+          },
+          "unique_ports": 3878
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 16542,
+            "maximum": 83985.0,
+            "mean": 43.93579978237214,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 40.0,
+              "0.9": 40.0,
+              "0.95": 98.0,
+              "0.99": 516.0,
+              "1": 83985.0
+            },
+            "zero_count": 11128
+          },
+          "bwd_packets": {
+            "count": 16542,
+            "maximum": 114.0,
+            "mean": 0.3760730262362471,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 2.0,
+              "1": 114.0
+            },
+            "zero_count": 11128
+          },
+          "bwd_payload_bytes": {
+            "count": 16542,
+            "maximum": 82165.0,
+            "mean": 29.894450489662677,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 70.0,
+              "0.99": 408.1800000000003,
+              "1": 82165.0
+            },
+            "zero_count": 15372
+          },
+          "bwd_tcp_flag_or": {
+            "count": 16542,
+            "maximum": 84.0,
+            "mean": 5.150405029621569,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 18.0,
+              "0.9": 20.0,
+              "0.95": 20.0,
+              "0.99": 20.0,
+              "1": 84.0
+            },
+            "zero_count": 12274
+          },
+          "duration_seconds": {
+            "count": 16542,
+            "maximum": 89.999971,
+            "mean": 19.769915401886106,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.11675200000000001,
+              "0.5": 3.8905285000000003,
+              "0.75": 34.019635,
+              "0.9": 49.8803884,
+              "0.95": 65.83459559999999,
+              "0.99": 85.00013359,
+              "1": 89.999971
+            },
+            "zero_count": 2939
+          },
+          "fwd_ip_bytes": {
+            "count": 16542,
+            "maximum": 4078.0,
+            "mean": 259.3004473461492,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 58.0,
+              "0.5": 190.0,
+              "0.75": 402.0,
+              "0.9": 497.0,
+              "0.95": 669.8499999999967,
+              "0.99": 1064.7700000000004,
+              "1": 4078.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 16542,
+            "maximum": 95.0,
+            "mean": 2.2774755168661587,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 2.0,
+              "0.75": 3.0,
+              "0.9": 4.0,
+              "0.95": 5.0,
+              "0.99": 8.0,
+              "1": 95.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 16542,
+            "maximum": 1690.0,
+            "mean": 191.73933018981984,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 120.0,
+              "0.75": 318.0,
+              "0.9": 385.0,
+              "0.95": 524.0,
+              "0.99": 809.0,
+              "1": 1690.0
+            },
+            "zero_count": 4240
+          },
+          "fwd_tcp_flag_or": {
+            "count": 16542,
+            "maximum": 218.0,
+            "mean": 0.6651553621085721,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 6.0,
+              "1": 218.0
+            },
+            "zero_count": 12264
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 12264,
+          "6": 4278
+        },
+        "publisher_detailed_labels": {
+          "-": 16542
+        },
+        "source_ports": {
+          "other_rows": 5517,
+          "top_20_counts": {
+            "14933": 3,
+            "2120": 2,
+            "2837": 2,
+            "29930": 10970,
+            "3023": 2,
+            "32449": 3,
+            "38483": 3,
+            "3911": 2,
+            "39833": 3,
+            "40567": 3,
+            "4122": 2,
+            "41714": 3,
+            "42739": 3,
+            "455": 2,
+            "55242": 3,
+            "57816": 3,
+            "6881": 5,
+            "81": 7,
+            "843": 2,
+            "954": 2
+          },
+          "unique_ports": 5318
+        },
+        "unique_exact_vectors": 12382
+      },
+      "Malicious": {
+        "count": 83458,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "23": 49940,
+            "81": 33518
+          },
+          "unique_ports": 2
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 83458,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 83458
+          },
+          "bwd_packets": {
+            "count": 83458,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 83458
+          },
+          "bwd_payload_bytes": {
+            "count": 83458,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 83458
+          },
+          "bwd_tcp_flag_or": {
+            "count": 83458,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 83458
+          },
+          "duration_seconds": {
+            "count": 83458,
+            "maximum": 3.087747,
+            "mean": 3.69976155671116e-05,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 3.087747
+            },
+            "zero_count": 83457
+          },
+          "fwd_ip_bytes": {
+            "count": 83458,
+            "maximum": 180.0,
+            "mean": 40.00167749047425,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 40.0,
+              "0.5": 40.0,
+              "0.75": 40.0,
+              "0.9": 40.0,
+              "0.95": 40.0,
+              "0.99": 40.0,
+              "1": 180.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 83458,
+            "maximum": 3.0,
+            "mean": 1.0000239641496322,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 1.0,
+              "1": 3.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 83458,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 83458
+          },
+          "fwd_tcp_flag_or": {
+            "count": 83458,
+            "maximum": 2.0,
+            "mean": 2.0,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 2.0,
+              "1": 2.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 83458
+        },
+        "publisher_detailed_labels": {
+          "PartOfAHorizontalPortScan": 83458
+        },
+        "source_ports": {
+          "other_rows": 83319,
+          "top_20_counts": {
+            "1096": 7,
+            "12689": 7,
+            "25821": 7,
+            "25966": 7,
+            "31157": 8,
+            "3356": 7,
+            "35653": 7,
+            "39053": 7,
+            "43093": 7,
+            "44976": 7,
+            "454": 6,
+            "47716": 7,
+            "48583": 7,
+            "51105": 7,
+            "51662": 7,
+            "55205": 7,
+            "58151": 7,
+            "59950": 7,
+            "63507": 7,
+            "74": 6
+          },
+          "unique_ports": 47268
+        },
+        "unique_exact_vectors": 2
+      },
+      "all": {
+        "count": 100000,
+        "destination_ports": {
+          "other_rows": 7878,
+          "top_20_counts": {
+            "1024": 29,
+            "123": 108,
+            "16001": 19,
+            "1900": 22,
+            "23": 50613,
+            "26085": 46,
+            "43611": 29,
+            "44822": 23,
+            "49001": 57,
+            "50321": 171,
+            "51413": 917,
+            "53": 1162,
+            "62348": 33,
+            "6881": 1156,
+            "6882": 58,
+            "6889": 305,
+            "6890": 25,
+            "81": 37112,
+            "8621": 56,
+            "8999": 181
+          },
+          "unique_ports": 3878
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 100000,
+            "maximum": 83985.0,
+            "mean": 7.26786,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 40.0,
+              "0.99": 81.0,
+              "1": 83985.0
+            },
+            "zero_count": 94586
+          },
+          "bwd_packets": {
+            "count": 100000,
+            "maximum": 114.0,
+            "mean": 0.06221,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 1.0,
+              "0.99": 1.0,
+              "1": 114.0
+            },
+            "zero_count": 94586
+          },
+          "bwd_payload_bytes": {
+            "count": 100000,
+            "maximum": 82165.0,
+            "mean": 4.94514,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 53.0,
+              "1": 82165.0
+            },
+            "zero_count": 98830
+          },
+          "bwd_tcp_flag_or": {
+            "count": 100000,
+            "maximum": 84.0,
+            "mean": 0.85198,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 20.0,
+              "1": 84.0
+            },
+            "zero_count": 95732
+          },
+          "duration_seconds": {
+            "count": 100000,
+            "maximum": 89.999971,
+            "mean": 3.2703702832499997,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.3480536,
+              "0.95": 33.874853549999386,
+              "0.99": 59.47101468999951,
+              "1": 89.999971
+            },
+            "zero_count": 86396
+          },
+          "fwd_ip_bytes": {
+            "count": 100000,
+            "maximum": 4078.0,
+            "mean": 76.27808,
+            "minimum": 40.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 40.0,
+              "0.25": 40.0,
+              "0.5": 40.0,
+              "0.75": 40.0,
+              "0.9": 116.0,
+              "0.95": 402.0,
+              "0.99": 546.0,
+              "1": 4078.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 100000,
+            "maximum": 95.0,
+            "mean": 1.21134,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 3.0,
+              "0.99": 4.0,
+              "1": 95.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 100000,
+            "maximum": 1690.0,
+            "mean": 31.71752,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 67.0,
+              "0.95": 318.0,
+              "0.99": 424.0,
+              "1": 1690.0
+            },
+            "zero_count": 87698
+          },
+          "fwd_tcp_flag_or": {
+            "count": 100000,
+            "maximum": 218.0,
+            "mean": 1.77919,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 2.0,
+              "1": 218.0
+            },
+            "zero_count": 12264
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 12264,
+          "6": 87736
+        },
+        "publisher_detailed_labels": {
+          "-": 16542,
+          "PartOfAHorizontalPortScan": 83458
+        },
+        "source_ports": {
+          "other_rows": 88892,
+          "top_20_counts": {
+            "1096": 7,
+            "12689": 7,
+            "22635": 7,
+            "25821": 7,
+            "25966": 7,
+            "26307": 7,
+            "29930": 10971,
+            "31157": 8,
+            "3356": 7,
+            "33937": 7,
+            "35653": 7,
+            "38244": 7,
+            "39053": 8,
+            "41714": 7,
+            "43093": 7,
+            "43525": 7,
+            "43650": 7,
+            "44546": 7,
+            "44976": 7,
+            "81": 9
+          },
+          "unique_ports": 48695
+        },
+        "unique_exact_vectors": 12384
+      }
+    },
+    "validation": {
+      "Benign": {
+        "count": 2898,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "123": 614,
+            "22": 2272,
+            "5353": 1,
+            "61530": 8,
+            "67": 2,
+            "68": 1
+          },
+          "unique_ports": 6
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 2898,
+            "maximum": 4791.0,
+            "mean": 219.86922015182884,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 40.0,
+              "0.5": 40.0,
+              "0.75": 76.0,
+              "0.9": 76.0,
+              "0.95": 662.6500000000792,
+              "0.99": 4739.0,
+              "1": 4791.0
+            },
+            "zero_count": 14
+          },
+          "bwd_packets": {
+            "count": 2898,
+            "maximum": 17.0,
+            "mean": 1.7184265010351967,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 7.150000000000091,
+              "0.99": 16.0,
+              "1": 17.0
+            },
+            "zero_count": 14
+          },
+          "bwd_payload_bytes": {
+            "count": 2898,
+            "maximum": 3923.0,
+            "mean": 145.6704623878537,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 48.0,
+              "0.9": 48.0,
+              "0.95": 418.6500000000501,
+              "0.99": 3923.0,
+              "1": 3923.0
+            },
+            "zero_count": 2140
+          },
+          "bwd_tcp_flag_or": {
+            "count": 2898,
+            "maximum": 30.0,
+            "mean": 16.054520358868185,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 20.0,
+              "0.5": 20.0,
+              "0.75": 20.0,
+              "0.9": 20.0,
+              "0.95": 24.300000000000182,
+              "0.99": 26.0,
+              "1": 30.0
+            },
+            "zero_count": 619
+          },
+          "duration_seconds": {
+            "count": 2898,
+            "maximum": 85.542224,
+            "mean": 2.533093322291235,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.11800849999999999,
+              "0.5": 0.315938,
+              "0.75": 0.5169965000000001,
+              "0.9": 1.6402259000000017,
+              "0.95": 4.062370650000001,
+              "0.99": 66.84547934,
+              "1": 85.542224
+            },
+            "zero_count": 12
+          },
+          "fwd_ip_bytes": {
+            "count": 2898,
+            "maximum": 2845.0,
+            "mean": 141.1497584541063,
+            "minimum": 52.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 52.0,
+              "0.25": 60.0,
+              "0.5": 60.0,
+              "0.75": 76.0,
+              "0.9": 120.0,
+              "0.95": 772.6000000000095,
+              "0.99": 1509.0,
+              "1": 2845.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 2898,
+            "maximum": 21.0,
+            "mean": 1.9113181504485852,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 2.0,
+              "0.95": 11.150000000000091,
+              "0.99": 18.0,
+              "1": 21.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 2898,
+            "maximum": 2509.0,
+            "mean": 42.2263630089717,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 48.0,
+              "0.9": 48.0,
+              "0.95": 415.60000000001855,
+              "0.99": 589.0,
+              "1": 2509.0
+            },
+            "zero_count": 2127
+          },
+          "fwd_tcp_flag_or": {
+            "count": 2898,
+            "maximum": 31.0,
+            "mean": 3.2708764665286405,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 27.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 618
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 618,
+          "6": 2280
+        },
+        "publisher_detailed_labels": {
+          "-": 2898
+        },
+        "source_ports": {
+          "other_rows": 2239,
+          "top_20_counts": {
+            "123": 614,
+            "22": 8,
+            "33236": 2,
+            "33870": 2,
+            "33971": 2,
+            "33997": 2,
+            "34039": 2,
+            "34117": 2,
+            "34156": 2,
+            "34161": 2,
+            "34172": 2,
+            "34641": 2,
+            "34897": 2,
+            "34914": 2,
+            "35270": 2,
+            "35420": 2,
+            "36203": 2,
+            "36277": 2,
+            "56901": 3,
+            "68": 2
+          },
+          "unique_ports": 2188
+        },
+        "unique_exact_vectors": 2880
+      },
+      "Malicious": {
+        "count": 1227,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "22": 1221,
+            "2407": 3,
+            "59353": 3
+          },
+          "unique_ports": 3
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 1227,
+            "maximum": 3269.0,
+            "mean": 29.513447432762835,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 1676.4400000000005,
+              "1": 3269.0
+            },
+            "zero_count": 1206
+          },
+          "bwd_packets": {
+            "count": 1227,
+            "maximum": 20.0,
+            "mean": 0.23227383863080683,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 15.0,
+              "1": 20.0
+            },
+            "zero_count": 1206
+          },
+          "bwd_payload_bytes": {
+            "count": 1227,
+            "maximum": 2221.0,
+            "mean": 17.770986145069276,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 991.8800000000019,
+              "1": 2221.0
+            },
+            "zero_count": 1208
+          },
+          "bwd_tcp_flag_or": {
+            "count": 1227,
+            "maximum": 31.0,
+            "mean": 0.4515077424612877,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 27.0,
+              "1": 31.0
+            },
+            "zero_count": 1206
+          },
+          "duration_seconds": {
+            "count": 1227,
+            "maximum": 67.545652,
+            "mean": 1.0999413317033413,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 2.990386,
+              "0.9": 2.9965282,
+              "0.95": 2.9980994,
+              "0.99": 4.524580920000003,
+              "1": 67.545652
+            },
+            "zero_count": 768
+          },
+          "fwd_ip_bytes": {
+            "count": 1227,
+            "maximum": 2269.0,
+            "mean": 116.56642216788916,
+            "minimum": 60.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 60.0,
+              "0.25": 60.0,
+              "0.5": 60.0,
+              "0.75": 180.0,
+              "0.9": 180.0,
+              "0.95": 180.0,
+              "0.99": 1261.0,
+              "1": 2269.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 1227,
+            "maximum": 25.0,
+            "mean": 1.823960880195599,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 3.0,
+              "0.9": 3.0,
+              "0.95": 3.0,
+              "0.99": 14.0,
+              "1": 25.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 1227,
+            "maximum": 957.0,
+            "mean": 9.339038304808476,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 589.0,
+              "1": 957.0
+            },
+            "zero_count": 1207
+          },
+          "fwd_tcp_flag_or": {
+            "count": 1227,
+            "maximum": 31.0,
+            "mean": 2.4653626731866343,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 1227
+        },
+        "publisher_detailed_labels": {
+          "Attack": 19,
+          "C&C": 3,
+          "PartOfAHorizontalPortScan": 1205
+        },
+        "source_ports": {
+          "other_rows": 1186,
+          "top_20_counts": {
+            "33662": 2,
+            "34027": 2,
+            "34506": 2,
+            "35488": 2,
+            "36582": 2,
+            "38155": 3,
+            "39304": 2,
+            "39989": 2,
+            "41465": 2,
+            "41925": 2,
+            "42624": 2,
+            "45274": 2,
+            "45457": 2,
+            "46136": 2,
+            "47608": 2,
+            "49520": 2,
+            "49896": 2,
+            "50092": 2,
+            "51202": 2,
+            "51807": 2
+          },
+          "unique_ports": 1200
+        },
+        "unique_exact_vectors": 453
+      },
+      "all": {
+        "count": 4125,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "123": 614,
+            "22": 3493,
+            "2407": 3,
+            "5353": 1,
+            "59353": 3,
+            "61530": 8,
+            "67": 2,
+            "68": 1
+          },
+          "unique_ports": 8
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 4125,
+            "maximum": 4791.0,
+            "mean": 163.2470303030303,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 40.0,
+              "0.75": 40.0,
+              "0.9": 76.0,
+              "0.95": 84.0,
+              "0.99": 4687.0,
+              "1": 4791.0
+            },
+            "zero_count": 1220
+          },
+          "bwd_packets": {
+            "count": 4125,
+            "maximum": 20.0,
+            "mean": 1.2763636363636364,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 2.0,
+              "0.99": 16.0,
+              "1": 20.0
+            },
+            "zero_count": 1220
+          },
+          "bwd_payload_bytes": {
+            "count": 4125,
+            "maximum": 3923.0,
+            "mean": 107.62618181818182,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 48.0,
+              "0.95": 48.0,
+              "0.99": 3923.0,
+              "1": 3923.0
+            },
+            "zero_count": 3348
+          },
+          "bwd_tcp_flag_or": {
+            "count": 4125,
+            "maximum": 31.0,
+            "mean": 11.413333333333334,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 20.0,
+              "0.75": 20.0,
+              "0.9": 20.0,
+              "0.95": 20.0,
+              "0.99": 26.0,
+              "1": 31.0
+            },
+            "zero_count": 1825
+          },
+          "duration_seconds": {
+            "count": 4125,
+            "maximum": 85.542224,
+            "mean": 2.1067957483636364,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.015697,
+              "0.5": 0.286731,
+              "0.75": 0.84839,
+              "0.9": 2.9941611999999997,
+              "0.95": 3.3867407999999997,
+              "0.99": 66.60455055999998,
+              "1": 85.542224
+            },
+            "zero_count": 780
+          },
+          "fwd_ip_bytes": {
+            "count": 4125,
+            "maximum": 2845.0,
+            "mean": 133.83733333333333,
+            "minimum": 52.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 52.0,
+              "0.25": 60.0,
+              "0.5": 60.0,
+              "0.75": 76.0,
+              "0.9": 180.0,
+              "0.95": 180.0,
+              "0.99": 1457.0,
+              "1": 2845.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 4125,
+            "maximum": 25.0,
+            "mean": 1.8853333333333333,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 3.0,
+              "0.95": 3.0,
+              "0.99": 17.0,
+              "1": 25.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 4125,
+            "maximum": 2509.0,
+            "mean": 32.44387878787879,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 48.0,
+              "0.95": 48.0,
+              "0.99": 589.0,
+              "1": 2509.0
+            },
+            "zero_count": 3334
+          },
+          "fwd_tcp_flag_or": {
+            "count": 4125,
+            "maximum": 31.0,
+            "mean": 3.0312727272727273,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 16.799999999999727,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 618
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 618,
+          "6": 3507
+        },
+        "publisher_detailed_labels": {
+          "-": 2898,
+          "Attack": 19,
+          "C&C": 3,
+          "PartOfAHorizontalPortScan": 1205
+        },
+        "source_ports": {
+          "other_rows": 3462,
+          "top_20_counts": {
+            "123": 614,
+            "22": 8,
+            "32938": 2,
+            "32958": 2,
+            "32984": 2,
+            "33086": 2,
+            "33236": 2,
+            "33448": 2,
+            "33662": 2,
+            "33790": 2,
+            "33840": 2,
+            "33870": 2,
+            "33877": 2,
+            "33971": 2,
+            "38155": 3,
+            "44128": 3,
+            "45654": 3,
+            "56901": 3,
+            "59713": 3,
+            "68": 2
+          },
+          "unique_ports": 3296
+        },
+        "unique_exact_vectors": 3333
+      }
+    }
+  },
+  "psi_method": {
+    "bins": 10,
+    "limitations": "Coarse bins and outliers can hide bulk shift; values describe observed selected populations, not causal attribution",
+    "range": "joint min/max",
+    "source": "ml/training/adaptive_retraining.py:227",
+    "source_sha256": "3254c8e1f7ff139d21d0a49b33ae58bdc2e10b6f326b981c47f183d5d87d5472",
+    "threshold_applied": false,
+    "zero_replacement": 0.0001
+  },
+  "schema_version": "nids-native-rf-diagnostic-report-v1",
+  "selected_collision_audit": {
+    "holdout_strata": {
+      "test": {
+        "seen_in_validation": {
+          "Benign": 557,
+          "Malicious": 2
+        },
+        "train_seen": {
+          "Benign": 614,
+          "Malicious": 216
+        },
+        "train_unseen": {
+          "Benign": 255,
+          "Malicious": 1399
+        }
+      },
+      "validation": {
+        "train_seen": {
+          "Benign": 11
+        },
+        "train_unseen": {
+          "Benign": 2887,
+          "Malicious": 1227
+        }
+      }
+    },
+    "pairwise": [
+      {
+        "duration_omitted": {
+          "left_rows": 91,
+          "original_label_pair_vector_counts": {
+            "Benign|Benign": 4,
+            "Malicious|Malicious": 1
+          },
+          "right_rows": 987,
+          "shared_vectors": 5
+        },
+        "exact": {
+          "left_rows": 51,
+          "original_label_pair_vector_counts": {
+            "Benign|Benign": 1
+          },
+          "right_rows": 11,
+          "shared_vectors": 1
+        },
+        "left": "training",
+        "right": "validation"
+      },
+      {
+        "duration_omitted": {
+          "left_rows": 83904,
+          "original_label_pair_vector_counts": {
+            "Benign|Benign": 7,
+            "Malicious|Benign": 1,
+            "Malicious|Malicious": 2
+          },
+          "right_rows": 1050,
+          "shared_vectors": 9
+        },
+        "exact": {
+          "left_rows": 83844,
+          "original_label_pair_vector_counts": {
+            "Benign|Benign": 5,
+            "Malicious|Benign": 1,
+            "Malicious|Malicious": 1
+          },
+          "right_rows": 830,
+          "shared_vectors": 6
+        },
+        "left": "training",
+        "right": "test"
+      },
+      {
+        "duration_omitted": {
+          "left_rows": 1819,
+          "original_label_pair_vector_counts": {
+            "Benign|Benign": 3,
+            "Malicious|Malicious": 3
+          },
+          "right_rows": 634,
+          "shared_vectors": 6
+        },
+        "exact": {
+          "left_rows": 779,
+          "original_label_pair_vector_counts": {
+            "Benign|Benign": 1,
+            "Malicious|Malicious": 1
+          },
+          "right_rows": 559,
+          "shared_vectors": 2
+        },
+        "left": "validation",
+        "right": "test"
+      }
+    ],
+    "policy": "Distinct-origin predictor collisions retained; original labels unchanged. No collision-based filtering.",
+    "semantic_replay_independence": "not established; reuse pinned packet-origin audits and documented laboratory limitations",
+    "within_partition": {
+      "test": {
+        "mixed_label_exact_vectors": 1,
+        "repeated_exact_vector_rows": 890,
+        "unique_exact_vectors": 1594
+      },
+      "training": {
+        "mixed_label_exact_vectors": 0,
+        "repeated_exact_vector_rows": 87616,
+        "unique_exact_vectors": 12384
+      },
+      "validation": {
+        "mixed_label_exact_vectors": 0,
+        "repeated_exact_vector_rows": 792,
+        "unique_exact_vectors": 3333
+      }
+    }
+  },
+  "selection_forensics": {
+    "aggregate_inference": {
+      "inference_not_new_full_scan": true,
+      "main_exact_feature_vector": [
+        0.0,
+        1,
+        0,
+        40,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "main_exact_vector_rows": 6355214,
+      "main_percent_of_source_malicious": 99.9989300238762,
+      "method": "Full and selected overlap sets have equal cardinality and subset membership; all source Benign rows retained. Subtract 387 unchanged shared Benign from 6355601 full exact shared rows => 6355214 main Malicious. Subtract 446 Benign from 6355728 coarse shared rows => all 6355282 Malicious; remainder 68 in the three-packet coarse vector. Capture3 coarse shared count 158 minus 90 Benign independently recovers 68.",
+      "other_coarse_counter_flag_vector": [
+        3,
+        0,
+        180,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "other_coarse_vector_rows": 68,
+      "rare_expected_selected_count_under_uniform_malicious_selection": 0.8929806733989145,
+      "selected_main_percent_of_selected_malicious": 99.99880179251839
+    },
+    "capture34_full_vs_selected_overlap": {
+      "duration_omitted": {
+        "full_source_affected_rows": 6355728,
+        "full_source_malicious_affected_rows_inferred": 6355282,
+        "holdout_affected_rows_unchanged": 1050,
+        "selected_source_affected_rows": {
+          "Benign": 446,
+          "Malicious": 83458
+        },
+        "shared_vector_count": 9,
+        "source_label_pair_vector_counts_train_then_test": {
+          "Benign|Benign": 7,
+          "Malicious|Benign": 1,
+          "Malicious|Malicious": 2
+        }
+      },
+      "exact": {
+        "full_source_affected_rows": 6355601,
+        "full_source_malicious_affected_rows_inferred": 6355214,
+        "holdout_affected_rows_unchanged": 830,
+        "selected_source_affected_rows": {
+          "Benign": 387,
+          "Malicious": 83457
+        },
+        "shared_vector_count": 6,
+        "source_label_pair_vector_counts_train_then_test": {
+          "Benign|Benign": 5,
+          "Malicious|Benign": 1,
+          "Malicious|Malicious": 1
+        }
+      }
+    },
+    "capture3_full_vs_selected_overlap": {
+      "duration_omitted": {
+        "full_capture9_affected_rows": 158,
+        "full_source_malicious_affected_rows_inferred": 68,
+        "holdout_affected_rows": 987,
+        "same_label_pair_counts": true,
+        "selected_capture9_affected_rows": 91,
+        "selected_source_affected_class_counts": {
+          "Benign": 90,
+          "Malicious": 1
+        },
+        "shared_vectors": 5
+      },
+      "exact": {
+        "full_capture9_affected_rows": 51,
+        "full_source_malicious_affected_rows_inferred": 0,
+        "holdout_affected_rows": 11,
+        "same_label_pair_counts": true,
+        "selected_capture9_affected_rows": 51,
+        "selected_source_affected_class_counts": {
+          "Benign": 51
+        },
+        "shared_vectors": 1
+      }
+    },
+    "caveats": [
+      "No full eligible quantiles or rare-duration histogram reconstructed.",
+      "Equal heldout-pattern coverage does not establish full frequency/rare-pattern representativeness.",
+      "These are aggregate inferences from pinned prior complete-source audits, not a new full-source scan."
+    ],
+    "full_eligible_capture9": {
+      "class_counts": {
+        "Benign": 16542,
+        "Malicious": 6355282
+      },
+      "malicious_percent": 99.74038830953272,
+      "original_detailed_labels": {
+        "-": 16542,
+        "PartOfAHorizontalPortScan": 6355282
+      },
+      "rows": 6371824
+    },
+    "selected_training": {
+      "benign_retention_percent": 100.0,
+      "class_counts": {
+        "Benign": 16542,
+        "Malicious": 83458
+      },
+      "malicious_exact_vector_frequencies": [
+        {
+          "feature_values": [
+            0.0,
+            1,
+            0,
+            40,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          "rows": 83457
+        },
+        {
+          "feature_values": [
+            3.087747,
+            3,
+            0,
+            180,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          "rows": 1
+        }
+      ],
+      "malicious_percent": 83.458,
+      "malicious_retention_percent": 1.3132068726454624,
+      "rows": 100000,
+      "total_retention_percent": 1.5694093245513372
+    },
+    "sources": {
+      "capture34_manifest": {
+        "bytes": 4902,
+        "path": "data/external/iot23/subsets/iot23-capture34-strong-v1/manifest.json",
+        "sha256": "b3a3f60df634152fb814061b6d33eed99b302fddb91a98a00685c013c6b0f181"
+      },
+      "capture3_manifest": {
+        "bytes": 13821,
+        "path": "data/external/iot23/subsets/iot23-capture3-strong-v1/manifest.json",
+        "sha256": "a3b151da71e3bf2aee1a481674cb56f362ede8027520b30512b36552122040cd"
+      },
+      "capture9_manifest": {
+        "bytes": 18776,
+        "path": "data/external/iot23/subsets/iot23-capture9-strong-v1/manifest.json",
+        "sha256": "dd418ec98ebb5f9eca6c823b17f6ea24d7d03fae99db7b0240cfcb3b100f207b"
+      },
+      "full_capture3_vs_capture9": {
+        "bytes": 6987,
+        "path": "data/external/iot23/CTU-IoT-Malware-Capture-3-1/validation/independence-vs-capture9.json",
+        "sha256": "f3a92060bb1c420563d51c26770c4beda8aac2372d2031d9bed1c90c23b6fcbf"
+      },
+      "full_capture9_validation": {
+        "bytes": 136747,
+        "path": "documentation/integration_model/iot23_capture9_validation.json",
+        "sha256": "e6c44a76243030a1e27d4a7a30367ec1e601f53bf2531f039a2c838ed2fd5c35"
+      },
+      "partition_verification": {
+        "bytes": 3578,
+        "path": "data/external/iot23/partitions/iot23-native-rf-split-v1/verification.json",
+        "sha256": "39957293ec95bb0f8db0ef045dbf803819f38c1616606685a9d92b1ff9c23f8e"
+      },
+      "partitions_manifest": {
+        "bytes": 22033,
+        "path": "data/external/iot23/partitions/iot23-native-rf-split-v1/manifest.json",
+        "sha256": "cee8dcf27730203e6aa03d7fa19da0d4e4efff640ea8cd743ce0ad53521b613b"
+      },
+      "test_partition": {
+        "bytes": 606381,
+        "path": "data/external/iot23/partitions/iot23-native-rf-split-v1/test.jsonl.gz",
+        "sha256": "9306f5af374c7a3c081bf1e7265118b6c83828637ab1d5730a9ff77f567a4421"
+      },
+      "training_partition": {
+        "bytes": 34110899,
+        "path": "data/external/iot23/partitions/iot23-native-rf-split-v1/training.jsonl.gz",
+        "sha256": "5b3574defe7d80a8fdfe4acbe9f9035cb1868bce810afa588ac06e1b2e4d5742"
+      },
+      "validation_partition": {
+        "bytes": 1279889,
+        "path": "data/external/iot23/partitions/iot23-native-rf-split-v1/validation.jsonl.gz",
+        "sha256": "3b0194bf6560ff3aacc1d9b9e7fc9ea1d89f9104d193f5bb7db5ae69522c8780"
+      }
+    }
+  },
+  "source_artifact_replay": {
+    "artifact_hashes_verified": true,
+    "metric_replay": {
+      "test": {
+        "count": 2484,
+        "metrics_byte_identical": true
+      },
+      "validation": {
+        "count": 4125,
+        "metrics_byte_identical": true
+      }
+    },
+    "model_reloaded": true,
+    "model_version": "iot23-native-rf-integration-v1",
+    "new_final_test_predictions": 0,
+    "new_model_fits": 0
+  },
+  "source_pins": {
+    "data/external/iot23/partitions/iot23-native-rf-split-v1/manifest.json": {
+      "bytes": 22033,
+      "sha256": "cee8dcf27730203e6aa03d7fa19da0d4e4efff640ea8cd743ce0ad53521b613b"
+    },
+    "data/external/iot23/partitions/iot23-native-rf-split-v1/verification.json": {
+      "bytes": 3578,
+      "sha256": "39957293ec95bb0f8db0ef045dbf803819f38c1616606685a9d92b1ff9c23f8e"
+    },
+    "ml/models/iot23-native-rf-integration-v1/contract.json": {
+      "bytes": 2438,
+      "sha256": "0fb0bbb68591e9ec9624513febb934cb71fcdd2c5faabdab3b5193bc0ebe774e"
+    },
+    "ml/models/iot23-native-rf-integration-v1/manifest.json": {
+      "bytes": 13145,
+      "sha256": "76d6c6c1fa17ba7474712c6b449333bb95e781d6f6ae71635282c7b32dcf576a"
+    }
+  },
+  "tests": {
+    "capture_replay": {
+      "passed": 7,
+      "total": 7
+    },
+    "completed_tests_reused": 254,
+    "explicit_new_file_whitespace_check": "passed",
+    "fixture_training_only": "Some existing regression tests fit tiny temporary toy models; the frozen production model is never fitted",
+    "git_diff_check": "passed",
+    "new_diagnostic_tests": 9,
+    "production_rf_retrained": false,
+    "resume_tests_passed": 302,
+    "session_controls": {
+      "passed": 17,
+      "total": 17
+    },
+    "suites": {
+      "application": {
+        "http_tests_approved_retry": 3,
+        "initial_http_errors": "sandbox denied localhost socket binding",
+        "logs": [
+          "/tmp/peelsight-rf-diagnosis-demo.log",
+          "/tmp/peelsight-rf-diagnosis-demo-http.log"
+        ],
+        "passed": 8,
+        "rerun_on_resume": false,
+        "service_tests_original_run": 5
+      },
+      "focused_diagnostic": {
+        "log": "/tmp/peelsight-rf-diagnosis-resume-focused.log",
+        "passed": 9,
+        "rerun_on_resume": true
+      },
+      "ftp": {
+        "log": "/tmp/peelsight-rf-diagnosis-detection.log",
+        "passed": 12,
+        "rerun_on_resume": false
+      },
+      "incidents": {
+        "log": "/tmp/peelsight-rf-diagnosis-incidents.log",
+        "passed": 167,
+        "rerun_on_resume": false
+      },
+      "inference": {
+        "log": "/tmp/peelsight-rf-diagnosis-resume-inference.log",
+        "passed": 72,
+        "rerun_on_resume": true
+      },
+      "launcher": {
+        "log": "/tmp/peelsight-rf-diagnosis-peelsight.log",
+        "passed": 4,
+        "rerun_on_resume": false
+      },
+      "pipeline": {
+        "log": "/tmp/peelsight-rf-diagnosis-pipeline.log",
+        "passed": 19,
+        "rerun_on_resume": false
+      },
+      "preprocessing": {
+        "log": "/tmp/peelsight-rf-diagnosis-resume-preprocessing.log",
+        "passed": 221,
+        "rerun_on_resume": true
+      },
+      "soc_integration": {
+        "log": "/tmp/peelsight-rf-diagnosis-integration.log",
+        "passed": 19,
+        "rerun_on_resume": false
+      },
+      "training_metrics": {
+        "log": "/tmp/peelsight-rf-diagnosis-training-metrics.log",
+        "passed": 25,
+        "rerun_on_resume": false
+      }
+    },
+    "unique_python_tests_passed": 556
+  },
+  "training_selection": {
+    "approved": {
+      "benign_selection": "all original Benign rows",
+      "cap_basis": "historical 100000-total initial fitting budget; engineering bound, not empirically optimal; all-Benign retention is explicit integration adaptation",
+      "count": 100000,
+      "malicious_selection": "lowest fixed SHA-256 ranks without replacement",
+      "original_label_counts": {
+        "Benign": 16542,
+        "Malicious": 83458
+      },
+      "source": "9",
+      "unselected_eligible_counts": {
+        "Benign": 0,
+        "Malicious": 6271824
+      },
+      "unselected_reason": "training_budget_not_selected",
+      "unselected_scope": "remain training-only source pool; never independent holdout"
+    },
+    "full_source_counts": {
+      "Benign": 16542,
+      "Malicious": 6355282
+    },
+    "limitation": "No cached complete eligible feature histogram. Unchanged holdout-pattern coverage does not establish full representativeness or isolate frequency/rare-pattern effects.",
+    "population_histograms_recomputed": false,
+    "retained_benign_fraction": 1.0,
+    "retained_malicious_fraction": 0.013132068726454624
+  },
+  "validation_saved_behavior": {
+    "by_outcome": {
+      "FN": {
+        "count": 459,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "22": 454,
+            "2407": 3,
+            "59353": 2
+          },
+          "unique_ports": 3
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 459,
+            "maximum": 3269.0,
+            "mean": 78.89542483660131,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 1939.0,
+              "1": 3269.0
+            },
+            "zero_count": 438
+          },
+          "bwd_packets": {
+            "count": 459,
+            "maximum": 20.0,
+            "mean": 0.6209150326797386,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 16.0,
+              "1": 20.0
+            },
+            "zero_count": 438
+          },
+          "bwd_payload_bytes": {
+            "count": 459,
+            "maximum": 2221.0,
+            "mean": 47.50544662309368,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 1099.0,
+              "1": 2221.0
+            },
+            "zero_count": 440
+          },
+          "bwd_tcp_flag_or": {
+            "count": 459,
+            "maximum": 31.0,
+            "mean": 1.2069716775599129,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 27.0,
+              "1": 31.0
+            },
+            "zero_count": 438
+          },
+          "duration_seconds": {
+            "count": 459,
+            "maximum": 67.545652,
+            "mean": 2.9403660435729844,
+            "minimum": 0.05671,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.05671,
+              "0.25": 0.998789,
+              "0.5": 2.993034,
+              "0.75": 2.996724,
+              "0.9": 2.9985004,
+              "0.95": 3.0002505,
+              "0.99": 14.128582180000066,
+              "1": 67.545652
+            },
+            "zero_count": 0
+          },
+          "fwd_ip_bytes": {
+            "count": 459,
+            "maximum": 2269.0,
+            "mean": 211.21350762527234,
+            "minimum": 100.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 100.0,
+              "0.25": 120.0,
+              "0.5": 180.0,
+              "0.75": 180.0,
+              "0.9": 180.0,
+              "0.95": 180.0,
+              "0.99": 1365.0,
+              "1": 2269.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 459,
+            "maximum": 25.0,
+            "mean": 3.2026143790849675,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 3.0,
+              "0.75": 3.0,
+              "0.9": 3.0,
+              "0.95": 3.0,
+              "0.99": 15.0,
+              "1": 25.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 459,
+            "maximum": 957.0,
+            "mean": 24.965141612200437,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 595.7200000000003,
+              "1": 957.0
+            },
+            "zero_count": 439
+          },
+          "fwd_tcp_flag_or": {
+            "count": 459,
+            "maximum": 31.0,
+            "mean": 3.24400871459695,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 459
+        },
+        "publisher_detailed_labels": {
+          "Attack": 19,
+          "C&C": 3,
+          "PartOfAHorizontalPortScan": 437
+        },
+        "source_ports": {
+          "other_rows": 436,
+          "top_20_counts": {
+            "32823": 1,
+            "32843": 1,
+            "32968": 1,
+            "33058": 1,
+            "33086": 1,
+            "33093": 1,
+            "33126": 1,
+            "33170": 1,
+            "33288": 1,
+            "33306": 1,
+            "33383": 1,
+            "33448": 1,
+            "33471": 1,
+            "33484": 1,
+            "33560": 1,
+            "33606": 1,
+            "33653": 1,
+            "34506": 2,
+            "39989": 2,
+            "41465": 2
+          },
+          "unique_ports": 456
+        },
+        "unique_exact_vectors": 452
+      },
+      "TN": {
+        "count": 2898,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "123": 614,
+            "22": 2272,
+            "5353": 1,
+            "61530": 8,
+            "67": 2,
+            "68": 1
+          },
+          "unique_ports": 6
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 2898,
+            "maximum": 4791.0,
+            "mean": 219.86922015182884,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 40.0,
+              "0.5": 40.0,
+              "0.75": 76.0,
+              "0.9": 76.0,
+              "0.95": 662.6500000000792,
+              "0.99": 4739.0,
+              "1": 4791.0
+            },
+            "zero_count": 14
+          },
+          "bwd_packets": {
+            "count": 2898,
+            "maximum": 17.0,
+            "mean": 1.7184265010351967,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 7.150000000000091,
+              "0.99": 16.0,
+              "1": 17.0
+            },
+            "zero_count": 14
+          },
+          "bwd_payload_bytes": {
+            "count": 2898,
+            "maximum": 3923.0,
+            "mean": 145.6704623878537,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 48.0,
+              "0.9": 48.0,
+              "0.95": 418.6500000000501,
+              "0.99": 3923.0,
+              "1": 3923.0
+            },
+            "zero_count": 2140
+          },
+          "bwd_tcp_flag_or": {
+            "count": 2898,
+            "maximum": 30.0,
+            "mean": 16.054520358868185,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 20.0,
+              "0.5": 20.0,
+              "0.75": 20.0,
+              "0.9": 20.0,
+              "0.95": 24.300000000000182,
+              "0.99": 26.0,
+              "1": 30.0
+            },
+            "zero_count": 619
+          },
+          "duration_seconds": {
+            "count": 2898,
+            "maximum": 85.542224,
+            "mean": 2.533093322291235,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.11800849999999999,
+              "0.5": 0.315938,
+              "0.75": 0.5169965000000001,
+              "0.9": 1.6402259000000017,
+              "0.95": 4.062370650000001,
+              "0.99": 66.84547934,
+              "1": 85.542224
+            },
+            "zero_count": 12
+          },
+          "fwd_ip_bytes": {
+            "count": 2898,
+            "maximum": 2845.0,
+            "mean": 141.1497584541063,
+            "minimum": 52.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 52.0,
+              "0.25": 60.0,
+              "0.5": 60.0,
+              "0.75": 76.0,
+              "0.9": 120.0,
+              "0.95": 772.6000000000095,
+              "0.99": 1509.0,
+              "1": 2845.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 2898,
+            "maximum": 21.0,
+            "mean": 1.9113181504485852,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 2.0,
+              "0.95": 11.150000000000091,
+              "0.99": 18.0,
+              "1": 21.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 2898,
+            "maximum": 2509.0,
+            "mean": 42.2263630089717,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 48.0,
+              "0.9": 48.0,
+              "0.95": 415.60000000001855,
+              "0.99": 589.0,
+              "1": 2509.0
+            },
+            "zero_count": 2127
+          },
+          "fwd_tcp_flag_or": {
+            "count": 2898,
+            "maximum": 31.0,
+            "mean": 3.2708764665286405,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 27.0,
+              "0.99": 31.0,
+              "1": 31.0
+            },
+            "zero_count": 618
+          }
+        },
+        "ip_protocol_counts": {
+          "17": 618,
+          "6": 2280
+        },
+        "publisher_detailed_labels": {
+          "-": 2898
+        },
+        "source_ports": {
+          "other_rows": 2239,
+          "top_20_counts": {
+            "123": 614,
+            "22": 8,
+            "33236": 2,
+            "33870": 2,
+            "33971": 2,
+            "33997": 2,
+            "34039": 2,
+            "34117": 2,
+            "34156": 2,
+            "34161": 2,
+            "34172": 2,
+            "34641": 2,
+            "34897": 2,
+            "34914": 2,
+            "35270": 2,
+            "35420": 2,
+            "36203": 2,
+            "36277": 2,
+            "56901": 3,
+            "68": 2
+          },
+          "unique_ports": 2188
+        },
+        "unique_exact_vectors": 2880
+      },
+      "TP": {
+        "count": 768,
+        "destination_ports": {
+          "other_rows": 0,
+          "top_20_counts": {
+            "22": 767,
+            "59353": 1
+          },
+          "unique_ports": 2
+        },
+        "feature_distributions": {
+          "bwd_ip_bytes": {
+            "count": 768,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 768
+          },
+          "bwd_packets": {
+            "count": 768,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 768
+          },
+          "bwd_payload_bytes": {
+            "count": 768,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 768
+          },
+          "bwd_tcp_flag_or": {
+            "count": 768,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 768
+          },
+          "duration_seconds": {
+            "count": 768,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 768
+          },
+          "fwd_ip_bytes": {
+            "count": 768,
+            "maximum": 60.0,
+            "mean": 60.0,
+            "minimum": 60.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 60.0,
+              "0.25": 60.0,
+              "0.5": 60.0,
+              "0.75": 60.0,
+              "0.9": 60.0,
+              "0.95": 60.0,
+              "0.99": 60.0,
+              "1": 60.0
+            },
+            "zero_count": 0
+          },
+          "fwd_packets": {
+            "count": 768,
+            "maximum": 1.0,
+            "mean": 1.0,
+            "minimum": 1.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 1.0,
+              "0.25": 1.0,
+              "0.5": 1.0,
+              "0.75": 1.0,
+              "0.9": 1.0,
+              "0.95": 1.0,
+              "0.99": 1.0,
+              "1": 1.0
+            },
+            "zero_count": 0
+          },
+          "fwd_payload_bytes": {
+            "count": 768,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "minimum": 0.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 0.0,
+              "0.25": 0.0,
+              "0.5": 0.0,
+              "0.75": 0.0,
+              "0.9": 0.0,
+              "0.95": 0.0,
+              "0.99": 0.0,
+              "1": 0.0
+            },
+            "zero_count": 768
+          },
+          "fwd_tcp_flag_or": {
+            "count": 768,
+            "maximum": 2.0,
+            "mean": 2.0,
+            "minimum": 2.0,
+            "negative_count": 0,
+            "nonfinite_count": 0,
+            "quantiles": {
+              "0": 2.0,
+              "0.25": 2.0,
+              "0.5": 2.0,
+              "0.75": 2.0,
+              "0.9": 2.0,
+              "0.95": 2.0,
+              "0.99": 2.0,
+              "1": 2.0
+            },
+            "zero_count": 0
+          }
+        },
+        "ip_protocol_counts": {
+          "6": 768
+        },
+        "publisher_detailed_labels": {
+          "PartOfAHorizontalPortScan": 768
+        },
+        "source_ports": {
+          "other_rows": 736,
+          "top_20_counts": {
+            "32772": 1,
+            "32788": 1,
+            "32938": 1,
+            "32958": 1,
+            "32967": 1,
+            "32984": 1,
+            "33047": 1,
+            "33075": 1,
+            "35488": 2,
+            "38155": 2,
+            "41925": 2,
+            "42624": 2,
+            "45274": 2,
+            "49520": 2,
+            "49896": 2,
+            "51202": 2,
+            "51807": 2,
+            "51866": 2,
+            "54864": 2,
+            "59633": 2
+          },
+          "unique_ports": 756
+        },
+        "unique_exact_vectors": 1
+      }
+    },
+    "groups": {
+      "destination_port": {
+        "123": {
+          "TN": 614
+        },
+        "22": {
+          "FN": 454,
+          "TN": 2272,
+          "TP": 767
+        },
+        "2407": {
+          "FN": 3
+        },
+        "5353": {
+          "TN": 1
+        },
+        "59353": {
+          "FN": 2,
+          "TP": 1
+        },
+        "61530": {
+          "TN": 8
+        },
+        "67": {
+          "TN": 2
+        },
+        "68": {
+          "TN": 1
+        }
+      },
+      "feature_region": {
+        "forward_only_multipacket": {
+          "FN": 438,
+          "TN": 2
+        },
+        "other": {
+          "FN": 1,
+          "TN": 2133,
+          "TP": 768
+        },
+        "positive_duration_bidirectional_payload": {
+          "FN": 20,
+          "TN": 763
+        }
+      },
+      "ip_protocol": {
+        "17": {
+          "TN": 618
+        },
+        "6": {
+          "FN": 459,
+          "TN": 2280,
+          "TP": 768
+        }
+      },
+      "publisher_detail": {
+        "-": {
+          "TN": 2898
+        },
+        "Attack": {
+          "FN": 19
+        },
+        "C&C": {
+          "FN": 3
+        },
+        "PartOfAHorizontalPortScan": {
+          "FN": 437,
+          "TP": 768
+        }
+      },
+      "train_seen": {
+        "False": {
+          "FN": 459,
+          "TN": 2887,
+          "TP": 768
+        },
+        "True": {
+          "TN": 11
+        }
+      }
+    },
+    "mixed_label_vectors": [],
+    "outcomes": {
+      "FN": 459,
+      "TN": 2898,
+      "TP": 768
+    },
+    "publisher_detail_unique_vectors": {
+      "-": 2880,
+      "Attack": 19,
+      "C&C": 3,
+      "PartOfAHorizontalPortScan": 431
+    },
+    "representatives": {
+      "FN|Attack|positive_duration_bidirectional_payload": {
+        "annotation_record": {
+          "byte_length": 160,
+          "byte_offset": 3863448,
+          "data_row": 24869,
+          "line_number": 24877,
+          "record_sha256": "d511da38a353bf3678499e43d028280ff766f3f230abaccf1f51699e8be85e4c",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=24869"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526772451946680000,
+        "feature_values": [
+          1.749464,
+          15,
+          16,
+          1209,
+          1691,
+          589,
+          1047,
+          31,
+          27
+        ],
+        "native_flow_id": "flow:001953a3dd2581fb8ba70a46e94d2e5563c4dd2ed01631a1bd902db37b285557",
+        "network_context": {
+          "destination": {
+            "ip": "31.145.9.194",
+            "port": 22
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 53336
+          }
+        },
+        "official_flow_id": "CY0Jvm4capdkfTE0a",
+        "original_official_det_label": "Attack",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            60067,
+            60067
+          ],
+          [
+            60071,
+            60072
+          ],
+          [
+            60076,
+            60078
+          ],
+          [
+            60081,
+            60083
+          ],
+          [
+            60088,
+            60090
+          ],
+          [
+            60103,
+            60103
+          ],
+          [
+            60107,
+            60112
+          ],
+          [
+            60116,
+            60121
+          ],
+          [
+            60124,
+            60127
+          ],
+          [
+            60130,
+            60131
+          ]
+        ],
+        "source_record": {
+          "line_number": 960,
+          "record_id": "subset-row:sha256:2c724dfbaaed7d271455c9cf17833e861981f3384eea8e5881efe74ee5db75e3",
+          "sha256": "6158c2a50f88b560c60810b287e796bf01b6f178401415409e0db1a5a36c8e7a"
+        },
+        "start_epoch_ns": 1526772450197216000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "FN|C&C|forward_only_multipacket": {
+        "annotation_record": {
+          "byte_length": 138,
+          "byte_offset": 2469177,
+          "data_row": 15910,
+          "line_number": 15918,
+          "record_sha256": "dfc644c215504f0825c08397bdeaea31a747f22e63d6e5cf0373c52258e7d54d",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=15910"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526769314601342000,
+        "feature_values": [
+          2.99128,
+          3,
+          0,
+          180,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:ea2e42212a487ace5e58270b8aff523cba86a12cc63e86a24b4302a155cdacf3",
+        "network_context": {
+          "destination": {
+            "ip": "185.47.129.56",
+            "port": 2407
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 53935
+          }
+        },
+        "official_flow_id": "CYRth92UcAYphcFd",
+        "original_official_det_label": "C&C",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            53014,
+            53015
+          ],
+          [
+            53020,
+            53020
+          ]
+        ],
+        "source_record": {
+          "line_number": 905,
+          "record_id": "subset-row:sha256:8ca5d673e2833640f40000abec0785e1442595395fb48526db08400e29b6bd3a",
+          "sha256": "3a36a826cb1b356a65cee59d88d6cb471608cfe941805972020b8119269790e7"
+        },
+        "start_epoch_ns": 1526769311610062000,
+        "uncalibrated_attack_score": 0.47
+      },
+      "FN|C&C|other": {
+        "annotation_record": {
+          "byte_length": 145,
+          "byte_offset": 1312999,
+          "data_row": 8464,
+          "line_number": 8472,
+          "record_sha256": "3408e5972c89c4353321984e7e67bf3dda8a9b338009a3841abef93f722b04cc",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=8464"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526763512736435000,
+        "feature_values": [
+          0.05671,
+          2,
+          1,
+          100,
+          52,
+          0,
+          0,
+          6,
+          18
+        ],
+        "native_flow_id": "flow:093d414e7959c4cbd4a847ffbd0f2f516815f02636b4b9a97911acfbb151cee8",
+        "network_context": {
+          "destination": {
+            "ip": "185.61.149.22",
+            "port": 2407
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 60987
+          }
+        },
+        "official_flow_id": "CgFkOp3CbNTFuQM6O5",
+        "original_official_det_label": "C&C",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            26405,
+            26405
+          ],
+          [
+            26407,
+            26408
+          ]
+        ],
+        "source_record": {
+          "line_number": 595,
+          "record_id": "subset-row:sha256:b2254f26d10658006b5d944093de6c8c2506f72f4742791986596d59d9aebad9",
+          "sha256": "df889d21b2d84b4220d4b9331366fe7f38c946aef9d69ccaa4003b20bef1f42b"
+        },
+        "start_epoch_ns": 1526763512679725000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "FN|C&C|positive_duration_bidirectional_payload": {
+        "annotation_record": {
+          "byte_length": 160,
+          "byte_offset": 7906,
+          "data_row": 49,
+          "line_number": 57,
+          "record_sha256": "d6759311fd3baeb373badbf7638a9ffa7a5c9788dac713ba7de31f95855d435f",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=49"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526756466599032000,
+        "feature_values": [
+          64.045412,
+          8,
+          10,
+          516,
+          670,
+          92,
+          190,
+          26,
+          31
+        ],
+        "native_flow_id": "flow:1e63fc84dd4b1423fb674358d590ea6282c633e1bbf0e2b4e61b003a736c8b87",
+        "network_context": {
+          "destination": {
+            "ip": "111.230.241.23",
+            "port": 2407
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 45623
+          }
+        },
+        "official_flow_id": "CDoSAt2DOdGEtBAhjl",
+        "original_official_det_label": "C&C",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            122,
+            131
+          ],
+          [
+            133,
+            133
+          ],
+          [
+            168,
+            170
+          ],
+          [
+            189,
+            192
+          ]
+        ],
+        "source_record": {
+          "line_number": 5,
+          "record_id": "subset-row:sha256:fcde712c4de360deddc6780af4f94c9be333bae15fe05e606f056f0896e6caaa",
+          "sha256": "6d2a6c14900570a6d36bb696f61708628c54c371cae60c3ac0bac6b338a68e6e"
+        },
+        "start_epoch_ns": 1526756402553620000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "FN|PartOfAHorizontalPortScan|forward_only_multipacket": {
+        "annotation_record": {
+          "byte_length": 161,
+          "byte_offset": 6163617,
+          "data_row": 39601,
+          "line_number": 39609,
+          "record_sha256": "ae0d84b1a5e1df3bd1ce240310d87dd11c0349bcee2c06b3ebd7c74770c488d8",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=39601"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526788737832787000,
+        "feature_values": [
+          2.994873,
+          3,
+          0,
+          180,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:00834f0166310e8b13f0213a82c6b992c472eeb515f1ca23977e54f4c8469481",
+        "network_context": {
+          "destination": {
+            "ip": "141.100.220.59",
+            "port": 22
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 59973
+          }
+        },
+        "official_flow_id": "CHILu73Z2qjbYm7AR2",
+        "original_official_det_label": "PartOfAHorizontalPortScan",
+        "original_official_label": "Malicious",
+        "outcome": "FN",
+        "packet_ranges": [
+          [
+            120620,
+            120620
+          ],
+          [
+            120626,
+            120626
+          ],
+          [
+            120633,
+            120633
+          ]
+        ],
+        "source_record": {
+          "line_number": 1408,
+          "record_id": "subset-row:sha256:767fb8d75fed201ce59313a5f897d45031e12ed5493da4f8728dafab01d96768",
+          "sha256": "ed32d4346a8b06b54dcf276e64a4a8692bde6c27915f95cd8711725d0cbcd384"
+        },
+        "start_epoch_ns": 1526788734837914000,
+        "uncalibrated_attack_score": 0.47
+      },
+      "TN|-|forward_only_multipacket": {
+        "annotation_record": {
+          "byte_length": 135,
+          "byte_offset": 6531305,
+          "data_row": 41951,
+          "line_number": 41959,
+          "record_sha256": "0bdd1801f3e6e05e7a9c5edb6d2c084e0854f54010507cb5a89cb7d35e6f759b",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=41951"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526790982625459000,
+        "feature_values": [
+          0.009985,
+          2,
+          0,
+          656,
+          0,
+          600,
+          0,
+          0,
+          0
+        ],
+        "native_flow_id": "flow:1b21870dc9a17ba960e0d57dd25d46a606c133f0561f2214241e7e1a51b1626d",
+        "network_context": {
+          "destination": {
+            "ip": "192.168.2.5",
+            "port": 68
+          },
+          "protocol": 17,
+          "source": {
+            "ip": "192.168.2.1",
+            "port": 67
+          }
+        },
+        "official_flow_id": "CpbWB84dhaBfdahMPh",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "TN",
+        "packet_ranges": [
+          [
+            125923,
+            125924
+          ]
+        ],
+        "source_record": {
+          "line_number": 1458,
+          "record_id": "subset-row:sha256:050a061fffadc78cd3ba7f28653eba32db9cf555e40ee2baba3552c9d2be4a68",
+          "sha256": "fff7d6e4f401577fb186ae8116129e231858d6c0a25ea3373559b7cb290d4108"
+        },
+        "start_epoch_ns": 1526790982615474000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "TN|-|other": {
+        "annotation_record": {
+          "byte_length": 135,
+          "byte_offset": 13075858,
+          "data_row": 83772,
+          "line_number": 83780,
+          "record_sha256": "59f83510d4e92047d47a809a780bd9465e887e265bbc879dddc9a3b1235924d0",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=83772"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526824976916988000,
+        "feature_values": [
+          0.336334,
+          1,
+          1,
+          60,
+          40,
+          0,
+          0,
+          2,
+          20
+        ],
+        "native_flow_id": "flow:005168fed68f7c26dc8f8a45f7731d97d55d77721111f686afefce17b5ccdfec",
+        "network_context": {
+          "destination": {
+            "ip": "196.113.1.120",
+            "port": 22
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 50669
+          }
+        },
+        "official_flow_id": "CCwngf41ygQjHTnu0i",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "TN",
+        "packet_ranges": [
+          [
+            264833,
+            264834
+          ]
+        ],
+        "source_record": {
+          "line_number": 2607,
+          "record_id": "subset-row:sha256:17002dde98280308fb3159cc17623f68f024f94981be62294a9b6245cbff938c",
+          "sha256": "147b76e3c6f09b090a9d7d31034fa77bfc7a8c5feb6b166b1cfaf57a8d822d1e"
+        },
+        "start_epoch_ns": 1526824976580654000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "TN|-|positive_duration_bidirectional_payload": {
+        "annotation_record": {
+          "byte_length": 153,
+          "byte_offset": 2546575,
+          "data_row": 16399,
+          "line_number": 16407,
+          "record_sha256": "e5219107ca575cfd71bcc29f26a6e3c5d14b6b00f62de4a7afa6263a08742555",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=16399"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526768123888029000,
+        "feature_values": [
+          4.713284,
+          15,
+          15,
+          1261,
+          1738,
+          641,
+          1102,
+          27,
+          26
+        ],
+        "native_flow_id": "flow:001989831815aa3bb2a2149404879bb3c28c5faeac624a2f67777f5ed10ea514",
+        "network_context": {
+          "destination": {
+            "ip": "69.158.20.101",
+            "port": 22
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 42265
+          }
+        },
+        "official_flow_id": "C7tYMd10zL6UiAzUol",
+        "original_official_det_label": "-",
+        "original_official_label": "Benign",
+        "outcome": "TN",
+        "packet_ranges": [
+          [
+            51820,
+            51822
+          ],
+          [
+            51826,
+            51832
+          ],
+          [
+            51834,
+            51850
+          ],
+          [
+            51852,
+            51854
+          ]
+        ],
+        "source_record": {
+          "line_number": 896,
+          "record_id": "subset-row:sha256:3812997d5fe47dd657863110a62854a294faaf28fc6e8f0bcdade0df17147ecf",
+          "sha256": "85afda17635904b6676313193a19afa68eb21987bf0f381e01ac637aef66acc1"
+        },
+        "start_epoch_ns": 1526768119174745000,
+        "uncalibrated_attack_score": 0.0
+      },
+      "TP|PartOfAHorizontalPortScan|other": {
+        "annotation_record": {
+          "byte_length": 154,
+          "byte_offset": 20811314,
+          "data_row": 133286,
+          "line_number": 133294,
+          "record_sha256": "d1284e59acc3ad61418172164d2420f66b60aa910fcff5cd39523fdb3b44e829",
+          "reference": "zeek:sha256:9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0#data-row=133286"
+        },
+        "capture_id": "capture:sha256:c674dc0c8d584fa66e6f00c60df973c5fbacad551c850a76d75ec9952641d00b",
+        "end_epoch_ns": 1526866876155048000,
+        "feature_values": [
+          0.0,
+          1,
+          0,
+          60,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "native_flow_id": "flow:007dd5f73301f564ca04d5164e886d7895f6caf1efa5f4d31ab5defa32ce97d9",
+        "network_context": {
+          "destination": {
+            "ip": "204.210.227.130",
+            "port": 22
+          },
+          "protocol": 6,
+          "source": {
+            "ip": "192.168.2.5",
+            "port": 58981
+          }
+        },
+        "official_flow_id": "CiQY4D2SR4fi4NNfL8",
+        "original_official_det_label": "PartOfAHorizontalPortScan",
+        "original_official_label": "Malicious",
+        "outcome": "TP",
+        "packet_ranges": [
+          [
+            422214,
+            422214
+          ]
+        ],
+        "source_record": {
+          "line_number": 3636,
+          "record_id": "subset-row:sha256:c1111cf5dcd4dc13d309fa16908d1bfe70c0a655ce48a9c1bc4003bed66baf7d",
+          "sha256": "e69b720fe1c0311b34787b4e86a2e76b77855fc6d51b1e454330373ba4b04ca4"
+        },
+        "start_epoch_ns": 1526866876155048000,
+        "uncalibrated_attack_score": 0.73
+      }
+    },
+    "score_outcome_counts": {
+      "0.01|TN": 3,
+      "0.02|TN": 4,
+      "0.03|TN": 5,
+      "0.08|TN": 1,
+      "0.0|FN": 21,
+      "0.0|TN": 2885,
+      "0.37|FN": 130,
+      "0.45|FN": 2,
+      "0.46|FN": 5,
+      "0.47|FN": 301,
+      "0.73|TP": 768
+    }
+  },
+  "version": "peelsight-native-rf-diagnosis-v1"
+}

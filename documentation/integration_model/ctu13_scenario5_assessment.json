@@ -1,0 +1,2811 @@
+{
+  "acquisition_decision": {
+    "future_minimum_files_if_reconsidered": [
+      {
+        "acquired": false,
+        "kind": "originalPCAP",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/botnet-capture-20110815-fast-flux.pcap"
+      },
+      {
+        "acquired": "COMPLETE original binary annotations already acquired anddecoded; do notredownload.",
+        "kind": "originalbinarylabels",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/capture20110815-2.biargus.long.labeled"
+      },
+      {
+        "kind": "annotations_and_metadata",
+        "state": "CurrentstandardCSV, README, Argus/ra/labelconfigalready preserved; reuse, do not redownload"
+      }
+    ],
+    "future_packet_questions": [
+      "Is the source complete, hash-pinned and readable, with supported link type/timestamps and two identical native extractions?",
+      "Do publisher endpoints, ports, protocol and epochs align with the same packet population at the VM vantage?",
+      "Can original Argus records and native windows be uniquely linked with packet membership, directional counters and exact bounds verified?",
+      "Do byte, decoded transport-payload and directional flag measurements satisfy the unchanged nine-feature contract?",
+      "After explicit rejection accounting, how many original C&C/Normal records meet native R, supported-pattern, quality and independent-origin requirements?"
+    ],
+    "minimum_next_evidence": [
+      "Publisher historical input snapshot and category predicate for 206, or an independently labelled alternative with sufficient C&C volume.",
+      "A defensible full-payload Benign-control source; do not substitute truncated mixed packets.",
+      "Only after evidence changes the decision: bounded PCAP validation of clock/vantage, packet membership and native features, reusing the acquired annotations and pinned reader."
+    ],
+    "reason": "Pinned inspection confirms 24 current explicit C&C records. The source set is below 100 per origin; historical taxonomy and full-payload Benign controls remain unresolved. Packet acquisition cannot resolve those authority/coverage gaps.",
+    "value": "DEFER"
+  },
+  "annotation_summary": {
+    "ambiguous_links": null,
+    "binary_annotation_reference": "argus:sha256:<binaryhash>#offset=<originalrecordbyteoffset>; not aPCAPpacketor flowUID",
+    "binary_source_sha256": "52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e",
+    "bytes": 17766203,
+    "calendar_time": {
+      "basis": "Exported local/calendar strings with six fractiondigits; no offset or epoch in CSV",
+      "first": "2011-08-15T16:43:20.931208",
+      "last": "2011-08-15T17:13:26.758894",
+      "timezone": null
+    },
+    "cohorts": {
+      "background_or_other": {
+        "counts": {
+          "duration_at_most90s": 111723,
+          "duration_gt90s": 12537,
+          "missing_ports": 947,
+          "positive_duration": 122239,
+          "records": 124260,
+          "tcp": 29362,
+          "tcp_positive_duration_two_way_argus_byte_proxy": 27156,
+          "tcp_positive_duration_two_way_argus_byte_proxy_at_most90s": 23028,
+          "udp": 92508,
+          "zero_total_packets": 0
+        },
+        "distinct_original_counter_state_patterns": 31091,
+        "examples": [
+          {
+            "byte_length": 152,
+            "byte_offset": 100,
+            "data_row": 1,
+            "line_number": 2,
+            "raw_fields": {
+              "Dir": "  <?>",
+              "Dport": "54992",
+              "DstAddr": "164.8.32.159",
+              "Dur": "1783.916870",
+              "Label": "flow=Background-Established-cmpgw-CVUT",
+              "Proto": "tcp",
+              "Sport": "64131",
+              "SrcAddr": "147.32.84.59",
+              "SrcBytes": "20485",
+              "StartTime": "2011/08/15 16:43:20.931208",
+              "State": "PA_PA",
+              "TotBytes": "32160",
+              "TotPkts": "293",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "f02d7e1d90703f947f5f3ee6e504d76cfdd682ef8b250f09cf96ee67e8369619"
+          },
+          {
+            "byte_length": 143,
+            "byte_offset": 252,
+            "data_row": 2,
+            "line_number": 3,
+            "raw_fields": {
+              "Dir": "  <?>",
+              "Dport": "3128",
+              "DstAddr": "147.32.80.13",
+              "Dur": "0.444453",
+              "Label": "flow=To-Background-CVUT-Proxy",
+              "Proto": "tcp",
+              "Sport": "49218",
+              "SrcAddr": "147.32.87.252",
+              "SrcBytes": "19566",
+              "StartTime": "2011/08/15 16:43:20.933428",
+              "State": "FPA_FPA",
+              "TotBytes": "747909",
+              "TotPkts": "879",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "767599117b26aa5d35114b04987258344a2153da4a9314b446d90d82d09ad9e1"
+          },
+          {
+            "byte_length": 133,
+            "byte_offset": 395,
+            "data_row": 3,
+            "line_number": 4,
+            "raw_fields": {
+              "Dir": "  <?>",
+              "Dport": "58675",
+              "DstAddr": "147.32.86.179",
+              "Dur": "1804.837158",
+              "Label": "flow=Background",
+              "Proto": "tcp",
+              "Sport": "1328",
+              "SrcAddr": "41.143.58.184",
+              "SrcBytes": "580940",
+              "StartTime": "2011/08/15 16:43:20.933441",
+              "State": "PA_PA",
+              "TotBytes": "942226",
+              "TotPkts": "9547",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "9c2d03a0238a01181a77aceed70850a167023b5217bc497832facf4a8915d1c7"
+          }
+        ],
+        "original_patterns_supported_by_at_least10": 1137,
+        "ranges": {
+          "first_start": "2011/08/15 16:43:20.931208",
+          "last_start": "2011/08/15 17:13:26.758894",
+          "max_duration_seconds": "1805.828491",
+          "min_duration_seconds": "0.000000"
+        }
+      },
+      "publisher_CC": {
+        "counts": {
+          "duration_at_most90s": 24,
+          "duration_gt90s": 0,
+          "missing_ports": 0,
+          "positive_duration": 24,
+          "records": 24,
+          "tcp": 24,
+          "tcp_positive_duration_two_way_argus_byte_proxy": 24,
+          "tcp_positive_duration_two_way_argus_byte_proxy_at_most90s": 24,
+          "udp": 0,
+          "zero_total_packets": 0
+        },
+        "distinct_original_counter_state_patterns": 17,
+        "examples": [
+          {
+            "byte_length": 162,
+            "byte_offset": 7176546,
+            "data_row": 52471,
+            "line_number": 52472,
+            "raw_fields": {
+              "Dir": "   ->",
+              "Dport": "80",
+              "DstAddr": "94.63.150.63",
+              "Dur": "0.847462",
+              "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+              "Proto": "tcp",
+              "Sport": "1058",
+              "SrcAddr": "147.32.84.165",
+              "SrcBytes": "836",
+              "StartTime": "2011/08/15 16:54:36.930921",
+              "State": "FSPA_FSPA",
+              "TotBytes": "9814",
+              "TotPkts": "19",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "5345523bbd643ab8a1b46235ba9df46e79bd150b8fa482b0cf4422f5d9ed0df9"
+          },
+          {
+            "byte_length": 162,
+            "byte_offset": 7198938,
+            "data_row": 52637,
+            "line_number": 52638,
+            "raw_fields": {
+              "Dir": "   ->",
+              "Dport": "80",
+              "DstAddr": "94.63.150.63",
+              "Dur": "0.329515",
+              "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+              "Proto": "tcp",
+              "Sport": "1060",
+              "SrcAddr": "147.32.84.165",
+              "SrcBytes": "763",
+              "StartTime": "2011/08/15 16:54:40.509652",
+              "State": "FSPA_FSPA",
+              "TotBytes": "1306",
+              "TotPkts": "10",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "3589237e81fc3b101e6851cb55796607c55dfe0f2f72f11275dfbaf699c22a93"
+          },
+          {
+            "byte_length": 162,
+            "byte_offset": 7308264,
+            "data_row": 53439,
+            "line_number": 53440,
+            "raw_fields": {
+              "Dir": "   ->",
+              "Dport": "80",
+              "DstAddr": "94.63.150.63",
+              "Dur": "0.328478",
+              "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+              "Proto": "tcp",
+              "Sport": "1061",
+              "SrcAddr": "147.32.84.165",
+              "SrcBytes": "770",
+              "StartTime": "2011/08/15 16:54:51.455002",
+              "State": "FSPA_FSPA",
+              "TotBytes": "1313",
+              "TotPkts": "10",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "fb613245144a091e1159be2cc1662822d482b7020e3b567dc7eddd15db28ee36"
+          }
+        ],
+        "original_patterns_supported_by_at_least10": 0,
+        "ranges": {
+          "first_start": "2011/08/15 16:54:36.930921",
+          "last_start": "2011/08/15 17:12:28.947256",
+          "max_duration_seconds": "71.379028",
+          "min_duration_seconds": "0.324835"
+        }
+      },
+      "publisher_from_botnet": {
+        "counts": {
+          "duration_at_most90s": 894,
+          "duration_gt90s": 7,
+          "missing_ports": 0,
+          "positive_duration": 897,
+          "records": 901,
+          "tcp": 849,
+          "tcp_positive_duration_two_way_argus_byte_proxy": 700,
+          "tcp_positive_duration_two_way_argus_byte_proxy_at_most90s": 693,
+          "udp": 52,
+          "zero_total_packets": 0
+        },
+        "distinct_original_counter_state_patterns": 426,
+        "examples": [
+          {
+            "byte_length": 126,
+            "byte_offset": 6242635,
+            "data_row": 45638,
+            "line_number": 45639,
+            "raw_fields": {
+              "Dir": "  <->",
+              "Dport": "53",
+              "DstAddr": "147.32.80.9",
+              "Dur": "0.000130",
+              "Label": "flow=From-Botnet-V46-UDP-DNS",
+              "Proto": "udp",
+              "Sport": "1025",
+              "SrcAddr": "147.32.84.165",
+              "SrcBytes": "64",
+              "StartTime": "2011/08/15 16:52:50.947767",
+              "State": "CON",
+              "TotBytes": "203",
+              "TotPkts": "2",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "09bf0d7e07c379abdec882d27600014b0daf9d9bdbdca3f188e4ca269a430a43"
+          },
+          {
+            "byte_length": 126,
+            "byte_offset": 6256834,
+            "data_row": 45742,
+            "line_number": 45743,
+            "raw_fields": {
+              "Dir": "  <->",
+              "Dport": "53",
+              "DstAddr": "147.32.80.9",
+              "Dur": "0.000452",
+              "Label": "flow=From-Botnet-V46-UDP-DNS",
+              "Proto": "udp",
+              "Sport": "1025",
+              "SrcAddr": "147.32.84.165",
+              "SrcBytes": "87",
+              "StartTime": "2011/08/15 16:52:53.201828",
+              "State": "CON",
+              "TotBytes": "590",
+              "TotPkts": "2",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "35c0e6b2db085310c552ce796a77c7b011580acaede62685ba3c1108d9ae77c7"
+          },
+          {
+            "byte_length": 161,
+            "byte_offset": 6256960,
+            "data_row": 45743,
+            "line_number": 45744,
+            "raw_fields": {
+              "Dir": "   ->",
+              "Dport": "80",
+              "DstAddr": "74.125.232.195",
+              "Dur": "0.037394",
+              "Label": "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-6",
+              "Proto": "tcp",
+              "Sport": "1027",
+              "SrcAddr": "147.32.84.165",
+              "SrcBytes": "629",
+              "StartTime": "2011/08/15 16:52:53.203182",
+              "State": "SRPA_SPA",
+              "TotBytes": "882",
+              "TotPkts": "7",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "dab4962dfb6c970e82274e7cc989a463c80d149400af8b6034646f350dc1c889"
+          }
+        ],
+        "original_patterns_supported_by_at_least10": 3,
+        "ranges": {
+          "first_start": "2011/08/15 16:52:50.947767",
+          "last_start": "2011/08/15 17:12:54.584374",
+          "max_duration_seconds": "1139.728638",
+          "min_duration_seconds": "0.000000"
+        }
+      },
+      "publisher_from_normal": {
+        "counts": {
+          "duration_at_most90s": 4324,
+          "duration_gt90s": 336,
+          "missing_ports": 3,
+          "positive_duration": 4658,
+          "records": 4660,
+          "tcp": 1688,
+          "tcp_positive_duration_two_way_argus_byte_proxy": 1687,
+          "tcp_positive_duration_two_way_argus_byte_proxy_at_most90s": 1354,
+          "udp": 2969,
+          "zero_total_packets": 0
+        },
+        "distinct_original_counter_state_patterns": 1778,
+        "examples": [
+          {
+            "byte_length": 141,
+            "byte_offset": 24432,
+            "data_row": 179,
+            "line_number": 180,
+            "raw_fields": {
+              "Dir": "  <?>",
+              "Dport": "5222",
+              "DstAddr": "74.125.39.125",
+              "Dur": "1766.891602",
+              "Label": "flow=From-Normal-V46-Stribrek",
+              "Proto": "tcp",
+              "Sport": "46975",
+              "SrcAddr": "147.32.84.170",
+              "SrcBytes": "3974",
+              "StartTime": "2011/08/15 16:43:21.410500",
+              "State": "PA_PA",
+              "TotBytes": "7530",
+              "TotPkts": "92",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "45c53eb47f2b72bdb39c4ba65008c7d7e7116f1fb3e308dbcdb3db12229212f4"
+          },
+          {
+            "byte_length": 131,
+            "byte_offset": 29690,
+            "data_row": 218,
+            "line_number": 219,
+            "raw_fields": {
+              "Dir": "  <?>",
+              "Dport": "8950",
+              "DstAddr": "109.123.211.195",
+              "Dur": "0.000748",
+              "Label": "flow=From-Normal-V46-Jist",
+              "Proto": "tcp",
+              "Sport": "52004",
+              "SrcAddr": "147.32.84.134",
+              "SrcBytes": "66",
+              "StartTime": "2011/08/15 16:43:21.740373",
+              "State": "FA_A",
+              "TotBytes": "132",
+              "TotPkts": "2",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "afd36eb4b86a3b72ad5322b9250ab84f4721aeb08ce4326310c67c9f1167581d"
+          },
+          {
+            "byte_length": 128,
+            "byte_offset": 30203,
+            "data_row": 222,
+            "line_number": 223,
+            "raw_fields": {
+              "Dir": "  <->",
+              "Dport": "53",
+              "DstAddr": "147.32.80.9",
+              "Dur": "0.000277",
+              "Label": "flow=From-Normal-V46-Stribrek",
+              "Proto": "udp",
+              "Sport": "54741",
+              "SrcAddr": "147.32.84.170",
+              "SrcBytes": "81",
+              "StartTime": "2011/08/15 16:43:21.776282",
+              "State": "CON",
+              "TotBytes": "244",
+              "TotPkts": "2",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "c8cf906f8daac16befee8c92e9658e71e12b75a65655ceca1c7a8491ae8a5149"
+          }
+        ],
+        "original_patterns_supported_by_at_least10": 60,
+        "ranges": {
+          "first_start": "2011/08/15 16:43:21.410500",
+          "last_start": "2011/08/15 17:13:24.058003",
+          "max_duration_seconds": "1766.891602",
+          "min_duration_seconds": "0.000000"
+        }
+      },
+      "publisher_to_normal": {
+        "counts": {
+          "duration_at_most90s": 1,
+          "duration_gt90s": 10,
+          "missing_ports": 0,
+          "positive_duration": 11,
+          "records": 11,
+          "tcp": 0,
+          "tcp_positive_duration_two_way_argus_byte_proxy": 0,
+          "tcp_positive_duration_two_way_argus_byte_proxy_at_most90s": 0,
+          "udp": 11,
+          "zero_total_packets": 0
+        },
+        "distinct_original_counter_state_patterns": 8,
+        "examples": [
+          {
+            "byte_length": 140,
+            "byte_offset": 189066,
+            "data_row": 1390,
+            "line_number": 1391,
+            "raw_fields": {
+              "Dir": "  <->",
+              "Dport": "123",
+              "DstAddr": "82.208.56.89",
+              "Dur": "1737.704346",
+              "Label": "flow=To-Normal-V46-UDP-NTP-server",
+              "Proto": "udp",
+              "Sport": "35991",
+              "SrcAddr": "147.32.84.25",
+              "SrcBytes": "2520",
+              "StartTime": "2011/08/15 16:43:29.957349",
+              "State": "CON",
+              "TotBytes": "5040",
+              "TotPkts": "56",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "6ee0e732e824c9c9dab328c35adc1313bcd6e0a253ae93647228567704c2c4d9"
+          },
+          {
+            "byte_length": 136,
+            "byte_offset": 333564,
+            "data_row": 2447,
+            "line_number": 2448,
+            "raw_fields": {
+              "Dir": "  <->",
+              "Dport": "123",
+              "DstAddr": "82.208.56.89",
+              "Dur": "1063.999146",
+              "Label": "flow=To-Normal-V46-UDP-NTP-server",
+              "Proto": "udp",
+              "Sport": "123",
+              "SrcAddr": "147.32.84.232",
+              "SrcBytes": "180",
+              "StartTime": "2011/08/15 16:43:39.276524",
+              "State": "CON",
+              "TotBytes": "360",
+              "TotPkts": "4",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "0830a97c8d94239a9a71019f676894e4280c8964d5e530b86a1be7e7d3cc0812"
+          },
+          {
+            "byte_length": 142,
+            "byte_offset": 385951,
+            "data_row": 2830,
+            "line_number": 2831,
+            "raw_fields": {
+              "Dir": "  <->",
+              "Dport": "123",
+              "DstAddr": "82.208.56.89",
+              "Dur": "1766.277222",
+              "Label": "flow=To-Normal-V46-UDP-NTP-server",
+              "Proto": "udp",
+              "Sport": "40623",
+              "SrcAddr": "147.32.86.96",
+              "SrcBytes": "5040",
+              "StartTime": "2011/08/15 16:43:42.995847",
+              "State": "CON",
+              "TotBytes": "10080",
+              "TotPkts": "112",
+              "dTos": "0",
+              "sTos": "0"
+            },
+            "record_sha256": "46fdec2ba1d8ffcef7a9c70ade31f694a7614a62e83abd5e0ed6f5c8824bd2b9"
+          }
+        ],
+        "original_patterns_supported_by_at_least10": 0,
+        "ranges": {
+          "first_start": "2011/08/15 16:43:29.957349",
+          "last_start": "2011/08/15 16:57:49.339273",
+          "max_duration_seconds": "1766.277222",
+          "min_duration_seconds": "0.000719"
+        }
+      }
+    },
+    "conflicting_packet_links": null,
+    "delimiter": "comma; UTF8; headered CSV; fields/empty values preserved",
+    "direction_values": {
+      "   ->": 34748,
+      "   ?>": 325,
+      "  <-": 570,
+      "  <->": 92606,
+      "  <?>": 1512,
+      "  who": 71
+    },
+    "duplicates": {
+      "exact_row_extra_records": 0,
+      "oriented_5tuple_plus_start_duplicate_groups": 0,
+      "oriented_5tuple_plus_start_extra_records": 0,
+      "same_key_different_original_label_groups": 0
+    },
+    "empty_fields": {
+      "Dport": 377,
+      "Sport": 797,
+      "dTos": 6896,
+      "sTos": 858
+    },
+    "explicit_CC_count": 24,
+    "explicit_CC_labels": {
+      "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted": 5,
+      "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted": 11,
+      "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data": 7,
+      "flow=From-Botnet-V46-TCP-CC7-Custom-Encryption": 1
+    },
+    "field_order": [
+      "StartTime",
+      "Dur",
+      "Proto",
+      "SrcAddr",
+      "Sport",
+      "Dir",
+      "DstAddr",
+      "Dport",
+      "State",
+      "sTos",
+      "dTos",
+      "TotPkts",
+      "TotBytes",
+      "SrcBytes",
+      "Label"
+    ],
+    "flow_identity": "No exportedUID/packet reference; future sourceSHA256+data-row+rawrecordSHA identity, tuple/protocol/calendar-time for candidate matching only",
+    "historical_table": {
+      "Background": 124252,
+      "CandC": 206,
+      "Normal": 4679,
+      "botnet_excluding_historical_CC": 695,
+      "sha256": "74a171d4bf0f219b060e1ec662eba9c03178a36ee4174b8ee21d0ce1bb41c92e",
+      "source": "data/external/iot23/v2_screening_20261020/ctu13_publisher_table4.jpg",
+      "total": 129832
+    },
+    "native_R_counts": null,
+    "native_flow_count": null,
+    "protocol_counts": {
+      "arp": 71,
+      "icmp": 2062,
+      "igmp": 150,
+      "ipv6-icmp": 11,
+      "ipx/spx": 1,
+      "pim": 1,
+      "rsvp": 1,
+      "rtcp": 68,
+      "rtp": 28,
+      "tcp": 31899,
+      "udp": 95540
+    },
+    "publisher_roles": {
+      "background_or_other": 124260,
+      "publisher_from_botnet": 901,
+      "publisher_from_normal": 4660,
+      "publisher_to_normal": 11
+    },
+    "raw_label_counts": {
+      "flow=Background": 3426,
+      "flow=Background-Attempt-cmpgw-CVUT": 470,
+      "flow=Background-Established-cmpgw-CVUT": 9331,
+      "flow=Background-TCP-Attempt": 1847,
+      "flow=Background-TCP-Established": 15156,
+      "flow=Background-UDP-Attempt": 2893,
+      "flow=Background-UDP-Established": 37203,
+      "flow=Background-UDP-NTP-Established-1": 317,
+      "flow=Background-ajax.google": 15,
+      "flow=Background-google-analytics1": 82,
+      "flow=Background-google-analytics10": 52,
+      "flow=Background-google-analytics11": 31,
+      "flow=Background-google-analytics12": 49,
+      "flow=Background-google-analytics13": 48,
+      "flow=Background-google-analytics14": 42,
+      "flow=Background-google-analytics15": 49,
+      "flow=Background-google-analytics16": 57,
+      "flow=Background-google-analytics2": 53,
+      "flow=Background-google-analytics3": 37,
+      "flow=Background-google-analytics4": 128,
+      "flow=Background-google-analytics5": 87,
+      "flow=Background-google-analytics6": 39,
+      "flow=Background-google-analytics7": 48,
+      "flow=Background-google-analytics8": 73,
+      "flow=Background-google-analytics9": 21,
+      "flow=Background-google-pop": 23,
+      "flow=Background-google-webmail": 72,
+      "flow=Background-www.fel.cvut.cz": 34,
+      "flow=From-Background-CVUT-Proxy": 55,
+      "flow=From-Botnet-V46-TCP-Attempt": 422,
+      "flow=From-Botnet-V46-TCP-Attempt-SPAM": 19,
+      "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted": 5,
+      "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted": 11,
+      "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data": 7,
+      "flow=From-Botnet-V46-TCP-CC7-Custom-Encryption": 1,
+      "flow=From-Botnet-V46-TCP-Established": 1,
+      "flow=From-Botnet-V46-TCP-Established-Custom-Encryption-1": 17,
+      "flow=From-Botnet-V46-TCP-Established-Custom-Encryption-8": 1,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-Ad-4": 1,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-Ad-46": 13,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-Binary-Download-1": 2,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-Binary-Download-3": 4,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-4": 9,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-5": 9,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-6": 21,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-7": 10,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-1": 7,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-2": 6,
+      "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-3": 7,
+      "flow=From-Botnet-V46-TCP-Established-SPAM": 19,
+      "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-3": 3,
+      "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-4": 6,
+      "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-5": 5,
+      "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-6": 16,
+      "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-7": 13,
+      "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-2": 17,
+      "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-6": 1,
+      "flow=From-Botnet-V46-TCP-Not-Encrypted-SMTP-Private-Proxy-1": 181,
+      "flow=From-Botnet-V46-TCP-WEB-Established": 5,
+      "flow=From-Botnet-V46-TCP-WEB-Established-SSL": 10,
+      "flow=From-Botnet-V46-UDP-Attempt-DNS": 3,
+      "flow=From-Botnet-V46-UDP-DNS": 49,
+      "flow=From-Normal-V46-CVUT-WebServer": 14,
+      "flow=From-Normal-V46-Grill": 1722,
+      "flow=From-Normal-V46-Jist": 1107,
+      "flow=From-Normal-V46-MatLab-Server": 2,
+      "flow=From-Normal-V46-Stribrek": 1810,
+      "flow=From-Normal-V46-UDP-CVUT-DNS-Server": 5,
+      "flow=Normal-V46-HTTP-windowsupdate": 8,
+      "flow=To-Background-CVUT-Proxy": 1340,
+      "flow=To-Background-CVUT-WebServer": 254,
+      "flow=To-Background-Grill": 15,
+      "flow=To-Background-Jist": 11,
+      "flow=To-Background-MatLab-Server": 74,
+      "flow=To-Background-Stribrek": 3,
+      "flow=To-Background-UDP-CVUT-DNS-Server": 50817,
+      "flow=To-Normal-V46-UDP-NTP-server": 11
+    },
+    "reconciliation": {
+      "CandC_taxonomy_reconciled": false,
+      "all_FromBotnet_901_equals_historical_695_plus206": true,
+      "current_artifact_CC_set_confirmed": true,
+      "current_binary_CSV_label_populations_equal": true,
+      "current_binary_explicit_CC_count": 24,
+      "inference_forbidden": "Do not reinterpret 181 SMTP-proxy records plus one other row as 182 additional C&C records merely to reproduce 206.",
+      "normal_associated_count_matches": true,
+      "status": "PARTIALLY RESOLVED",
+      "total_matches": true
+    },
+    "records": 129832,
+    "sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c",
+    "source_invalid_numeric_rows": 0,
+    "source_malformed_rows": 0,
+    "source_path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.binetflow",
+    "strong_links": null,
+    "unmatched_native_flows": null
+  },
+  "argus_evidence": {
+    "active_settings": {
+      "ARGUS_ACCESS_PORT": "561",
+      "ARGUS_CAPTURE_DATA_LEN": "300",
+      "ARGUS_CAPTURE_FULL_CONTROL_DATA": "yes",
+      "ARGUS_DEBUG_LEVEL": "0",
+      "ARGUS_FLOW_KEY": "\"CLASSIC_5_TUPLE\"",
+      "ARGUS_FLOW_STATUS_INTERVAL": "3600",
+      "ARGUS_FLOW_TYPE": "\"Bidirectional\"",
+      "ARGUS_GENERATE_APPBYTE_METRIC": "yes",
+      "ARGUS_GENERATE_BIDIRECTIONAL_TIMESTAMPS": "yes",
+      "ARGUS_GENERATE_JITTER_DATA": "yes",
+      "ARGUS_GENERATE_MAC_DATA": "yes",
+      "ARGUS_GENERATE_PACKET_SIZE": "yes",
+      "ARGUS_GENERATE_RESPONSE_TIME_DATA": "yes",
+      "ARGUS_GENERATE_TCP_PERF_METRIC": "yes",
+      "ARGUS_KEYSTROKE": "\"ssh\"",
+      "ARGUS_KEYSTROKE_CONF": "\"DC_MIN=20;DS_MIN=20\"",
+      "ARGUS_MAR_STATUS_INTERVAL": "60",
+      "ARGUS_MONITOR_ID": "`hostname`",
+      "ARGUS_PID_PATH": "\"/var/run\"",
+      "ARGUS_SET_PID": "yes"
+    },
+    "actual_generator_version": null,
+    "actual_max_label_length": 61,
+    "binary_label_export": {
+      "decoded": true,
+      "format": "Binary Argus, not extendedCSV",
+      "full_file_acquired": true,
+      "full_file_bytes": 28222440,
+      "full_file_sha256": "52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e",
+      "sample_bytes": 4096,
+      "sample_scope": "Earlier4096byteprefix retained unchanged",
+      "total_remote_bytes": 28222440,
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/capture20110815-2.biargus.long.labeled"
+    },
+    "bro_schema": {
+      "fields_include_label": false,
+      "fields_include_uid": true,
+      "note": "The sampled schema includes UID and directional metrics but has no publisher label fields. Do not create authoritative labels through an unverified Argus/Zeek join.",
+      "sample_only": true,
+      "source": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/bro/conn.log"
+    },
+    "csv_clock_relation": "Formatting all 129,832 stored start epochs in Europe/Prague reproduces the CSV calendar strings. This verifies the artifact display relationship, not PCAP clock accuracy or an assumed PCAP shift.",
+    "export_width_note": "Current CSV labels exceed 40 characters. The posted ra configuration does not pin the actual export invocation; do not truncate source values or assume missing tails.",
+    "installed_argus": null,
+    "installed_ra": null,
+    "ra_field_specifier": "stime dur proto:10 saddr:27 sport dir daddr:27 dport state stos dtos pkts bytes sbytes label:40",
+    "ra_time_format": "%Y/%m/%d %T.%f",
+    "ra_timezone": null,
+    "ra_usec_precision": 6,
+    "reader_status": "ISOLATED_PINNED_READER_AVAILABLE",
+    "version_note": "The original generator build remains unknown. A separate official reader 3.0.8.4 is now pinned and tested; it is not claimed to be the original sensor/exporter."
+  },
+  "argus_reader": {
+    "binary_sha256": "56af416c3078965bc78d6024e20a3c2f93adfe5f391a732a59763df310bfa888",
+    "build_manifest": {
+      "path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/reader_build_manifest.json",
+      "sha256": "edcafd02aa765357c90313ae3b1335b69b08c43b8f124c221a87ec08976a7ec6"
+    },
+    "build_reproducibility_scope": "Exact official source commit/archive, build recipe, compiler and binary hashes pinned. Cross-platform bit-identical machine binaries are not claimed; complete decoded data outputs compared byte-for-byte on this runtime.",
+    "commit": "04688538a0d0f5ecc466ba84b2882b98a46072d2",
+    "configuration": "Explicit -X -n -u -p 6 -M TZ=UTC -c , -L 0 -Z b and fixed field lists; no ambient configuration, filters or aggregation.",
+    "decoded_bytes": 23851232,
+    "decoded_records": 129832,
+    "decoded_sha256": "acd6b9d93b5cf95ea7d987cc6280733387aef0777023ed4575f39f618a684856",
+    "decoded_stderr_bytes": [
+      0,
+      0
+    ],
+    "directional_command_file": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/directional_reader_command.json",
+    "exact_original_generator_version": null,
+    "executable": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/ra",
+    "global_install": false,
+    "name": "ra",
+    "primary_command_file": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/reader_command.json",
+    "repeat_byte_identical": true,
+    "source_archive_sha256": "0cf212e907a37511d52af02704a726c7929d0b67114710a5bf6fa1eccaaab128",
+    "source_patches": [],
+    "source_url": "https://codeload.github.com/openargus/clients/tar.gz/04688538a0d0f5ecc466ba84b2882b98a46072d2",
+    "tag": "v3.0.8.4",
+    "version": "3.0.8.4"
+  },
+  "assessment_date": "2026-10-20",
+  "cc_taxonomy_resolution": {
+    "additional_current_rows_authoritatively_qualified_as_CC": 0,
+    "all_three_current_original_label_populations_equal": true,
+    "artifact_date_interpretation": "Different publication dates do not establish different label versions.",
+    "artifact_dates": {
+      "CSV": "2017-01-31",
+      "alternate_33field_export": "2017-05-08",
+      "binary": "2014-07-18"
+    },
+    "current_33field_export_explicit_CC_count": 24,
+    "current_CSV_explicit_CC_count": 24,
+    "current_artifacts_checked": 3,
+    "current_binary_explicit_CC_count": 24,
+    "filtering_aggregation_renaming_reclassification_between_current_artifacts": "Not demonstrated: complete original label populations agree across all three artifacts; shared fields in the alternate export also match the binary reader in original record order.",
+    "forbidden_inference": "Do not promote SMTP, custom-encryption or other Botnet labels to C&C. The verified current publisher C&C set remains 24.",
+    "full_original_label_populations_equal": true,
+    "historical_206_explanation": "UNRESOLVED",
+    "historical_table_CC_count": 206,
+    "missing_evidence": [
+      "Exact historical source snapshot used for Table 4.",
+      "Publisher category-selection/counting predicate or versioned record mapping explaining 206."
+    ],
+    "publisher_CC_definition_labels": 55,
+    "publisher_CC_definition_matching_records": 24,
+    "records_per_artifact": 129832,
+    "source_census": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/taxonomy_crosscheck.json",
+    "status": "PARTIALLY RESOLVED"
+  },
+  "evidence_artifacts": {
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.biargus.long.labeled": {
+      "bytes": 28222440,
+      "sha256": "52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.binetflow": {
+      "bytes": 17766203,
+      "sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.binetflow.2format": {
+      "bytes": 32079494,
+      "sha256": "f6fd1d0fd8e13cbd54a2e8e5235dc6dce0d2beee58b78ce2c176646cf00c3807"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/README.md": {
+      "bytes": 4580,
+      "sha256": "ce95fb1e2127a3887acb2157ba74bef6ca82341089682739dda76cd0262f9458"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/annotation_census.json": {
+      "bytes": 24812,
+      "sha256": "013b843b5e09883f0b4e214eadaecdc087cd44b761b7897adc537eb3021e9c3b"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus.conf": {
+      "bytes": 20556,
+      "sha256": "7d033ff19ccc8d8454cbbdee71b7e7dac4d751567ba03505273ad91f331a741a"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/alternate_33field_census.json": {
+      "bytes": 5182,
+      "sha256": "d5e956822128f816a381274275de65e52a06fa3143c91c2f0710f3387312598a"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/alternate_33field_export_first4096.csv": {
+      "bytes": 4096,
+      "sha256": "3143f99f3da52a95a136787c50669d8f53c8dcb97d22ed0c45c69d7d8e23838f"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/alternate_33field_export_headers.txt": {
+      "bytes": 251,
+      "sha256": "5e6e54a2b8668fc73b1dfbc78c2e0391bcf6fb3143aae32b14a5093d7a5faf84"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/alternate_33field_full_http_headers.txt": {
+      "bytes": 204,
+      "sha256": "4299983f0101ead1cee287b2bdb774e7bcfcc8db661814e0b24d1766417a151f"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/binary_http_headers.txt": {
+      "bytes": 204,
+      "sha256": "237176838d7c6b78af48983e067af09dcc0e0e946b6a3fde0050160580ccb549"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/csv_binary_record_comparison.json": {
+      "bytes": 700,
+      "sha256": "9c9eb67705f9520f60ccecf4a31d9daec54de729ae7b38167e0a855dc2a3c770"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/decoded_first.csv": {
+      "bytes": 23851232,
+      "sha256": "acd6b9d93b5cf95ea7d987cc6280733387aef0777023ed4575f39f618a684856"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/decoded_first.csv.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/decoded_repeat.csv": {
+      "bytes": 23851232,
+      "sha256": "acd6b9d93b5cf95ea7d987cc6280733387aef0777023ed4575f39f618a684856"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/decoded_repeat.csv.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/directional_reader_command.json": {
+      "bytes": 683,
+      "sha256": "f7a23e3fd8ba8312327fdf53c8d37cd34ce1dfc00af305fa07e68865a8824c8d"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/directional_times.csv": {
+      "bytes": 27060394,
+      "sha256": "ced3422333ce1d994ab85028c0d1871418b21ea357a8a07bb880bf666ca57d5b"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/directional_times.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/previous_assessment.json": {
+      "bytes": 51142,
+      "sha256": "4ae970cea96d6ae1d849905a31d97af47cb7f7e3fb94f6d9a262b410f4c6a437"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/previous_assessment.md": {
+      "bytes": 16730,
+      "sha256": "38b3acedc5a11cc72a9f4c24bf6ffafef7c4766bbc3f50d1b2491dea9a7607f0"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/reader_census.json": {
+      "bytes": 26412,
+      "sha256": "1df2a615c9c7e54b3948c3e8af742d92be3df209a1309b1f6d122e67e0d23704"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/reader_command.json": {
+      "bytes": 817,
+      "sha256": "3217d3356c38444f9c6621edce4d7f29af0e3327ea22b7ad2de0004ef84c4b9b"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/reader_semantic_checks.json": {
+      "bytes": 11574,
+      "sha256": "559b2677da4809fc2ba28f1525e0fea16a4e188078d1a3afd2d99a5f1c339fba"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/reader_validation_checks.json": {
+      "bytes": 7773,
+      "sha256": "818eab2ca807cd359a61527c54990ef39d7419c077d0d90831af74b1e9fe3bec"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/taxonomy_crosscheck.json": {
+      "bytes": 1349,
+      "sha256": "23d82d1c3d4b0460b738b1d5cb12a6afce969e945d112bc8c935931a29a6c52c"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/timing_and_counter_checks.json": {
+      "bytes": 3228,
+      "sha256": "4ee734fe89e1bb5c29663e440e29b0eee4a707c535ca67b634c59f33f6ba32b3"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/argus_config.h": {
+      "bytes": 17771,
+      "sha256": "fae538289d9fc6ea5f39ae4500a48fcbef3e1381e4344e3cdd81ef3df0662e6e"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/openargus-clients-04688538a0d0f5ecc466ba84b2882b98a46072d2.tar.gz": {
+      "bytes": 2775751,
+      "sha256": "0cf212e907a37511d52af02704a726c7929d0b67114710a5bf6fa1eccaaab128"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/original_build_provenance.json": {
+      "bytes": 3382,
+      "sha256": "a2e904556aa7cedaf2a40ef7a1229bc39cfca079f7fa5905598cdac6ce80bed3"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/peelsight-argus-build-common.log": {
+      "bytes": 11607,
+      "sha256": "b459a2a8e8689a91a9c3e5244f2c8475692c0bd7df8c9a4fb3ae51370a89df03"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/peelsight-argus-build-ra.log": {
+      "bytes": 565,
+      "sha256": "80ec018dece8928a0d72dfd0a6d3afbac75df28962a0693e7a4ffba4ffc60622"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/peelsight-argus-configure.log": {
+      "bytes": 9970,
+      "sha256": "0b358df7aa9c260fc4d5c6ff89278baa2b2db8a568ad8d7169675d6e5c2d1756"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/ra": {
+      "bytes": 696720,
+      "sha256": "56af416c3078965bc78d6024e20a3c2f93adfe5f391a732a59763df310bfa888"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/tooling/reader_build_manifest.json": {
+      "bytes": 5690,
+      "sha256": "edcafd02aa765357c90313ae3b1335b69b08c43b8f124c221a87ec08976a7ec6"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/biargus_first4096.bin": {
+      "bytes": 4096,
+      "sha256": "17eca96c2d709182ab6d4567ee6b69b06aef7eccda9fcf9b6303f97ed75c7ddd"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/biargus_range_http_headers.txt": {
+      "bytes": 251,
+      "sha256": "9dbabe820b75e2681570a8af20e83a74bca196ab8b329fef3004b0a2c8f69488"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/binetflow_http_headers.txt": {
+      "bytes": 204,
+      "sha256": "762353f6ce6058a2d05f4ffd782b2cf8d5f8e8d1bdcfdf984452b5965dafff73"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/connlog-first2048.log": {
+      "bytes": 2048,
+      "sha256": "0e4b35948390c98200c5bfe83ec816a26391322fa8faf793c94e87032b9ecfc5"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/connlog.headers": {
+      "bytes": 251,
+      "sha256": "a49632ae8876b9eb86e76529b021eaa89085b43009848cded1811bd11a84b578"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/provenance.json": {
+      "bytes": 4159,
+      "sha256": "85c858a5c1f8a1f766ddea062ecf709930b86a7286ea1b3acceea75274521f18"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/ra.conf": {
+      "bytes": 2089,
+      "sha256": "589970fce94b80d1558a978f93afda47925f875706de2452ffcf266b1309b211"
+    },
+    "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/ralabel-flowfilter.conf.generic": {
+      "bytes": 80889,
+      "sha256": "5cb56a3282244d80b305a541df3cfa20ee8f0f57f67d8a01affc9245be67302a"
+    }
+  },
+  "evidence_categories": {
+    "project_measured": [
+      "Complete CSV and binary both contain 129,832 flow records with identical original label populations and 24 explicit C&C records.",
+      "Exact membership in 55 publisher C&C-section label definitions returns the same 24; no other current labels qualify.",
+      "Pinned reader 3.0.8.4 produces byte-identical complete exports; directional packet/transaction-byte sums equal totals.",
+      "All 129,832 records have unique time/protocol/address correspondence and matching labels/shared counters. Full keys match for 129,105; 727 blank-versus-zero port displays remain unfilled.",
+      "Stored epochs reproduce CSV calendar times. Repeated source-ID/sequence pairs and qualified timing projections are documented.",
+      "Native packet membership and feature compatibility remain untested."
+    ],
+    "publisher_documented": [
+      "Scenario 5 is CTU-Malware-Capture-Botnet-46: a probable Virut fast-flux experiment on a Windows XP VM, August 15, 2011.",
+      "Publisher scenario analysis supplies the original detailed bidirectional labels.",
+      "The full mixed router PCAP is private; the public original PCAP was captured at the infected VM. The public mixed derivative is truncated.",
+      "Posted Argus/ra settings are available, but the actual generator version, invocation and export timezone are unpinned."
+    ],
+    "unresolved": [
+      "Historical table input snapshot and predicate for the 206 C&C category.",
+      "Actual PCAP vantage/clock, packet membership, native 90-second windows and first-observed direction.",
+      "Counter layer, missing application-metric presence and application/native-payload equivalence.",
+      "Full-payload Normal controls and enough independent v2 origins.",
+      "Original generator version and publisher label-quality caveats, including CC12."
+    ]
+  },
+  "feature_changes": 0,
+  "feature_mapping": [
+    {
+      "assessment": "Reader projections/display precision and packet bounds need native validation.",
+      "available_source": "Epochs, directional endpoints and Dur",
+      "native_feature": "duration_seconds",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Directional counter exposed; native orientation and packet population unverified.",
+      "available_source": "SrcPkts",
+      "native_feature": "fwd_packets",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Directional counter exposed; native orientation and packet population unverified.",
+      "available_source": "DstPkts",
+      "native_feature": "bwd_packets",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Stored transaction bytes; native IPv4 layer/accounting unverified.",
+      "available_source": "SrcBytes",
+      "native_feature": "fwd_ip_bytes",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Stored transaction bytes; native IPv4 layer/accounting unverified.",
+      "available_source": "DstBytes",
+      "native_feature": "bwd_ip_bytes",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Presence-sensitive application metric; missing may print zero. Transport-payload parity unverified.",
+      "available_source": "SAppBytes display",
+      "native_feature": "fwd_payload_bytes",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Presence-sensitive application metric; missing may print zero. Transport-payload parity unverified.",
+      "available_source": "DAppBytes display",
+      "native_feature": "bwd_payload_bytes",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Reader display mode pinned; native bitmask, direction and packet population unverified.",
+      "available_source": "State under explicit -Z b",
+      "native_feature": "fwd_tcp_flag_or",
+      "status": "UNVERIFIED"
+    },
+    {
+      "assessment": "Reader display mode pinned; native bitmask, direction and packet population unverified.",
+      "available_source": "State under explicit -Z b",
+      "native_feature": "bwd_tcp_flag_or",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "gate_items": [
+    {
+      "evidence": "Publisher authority, access and acquired annotation hashes documented; original PCAP not acquired or hashed.",
+      "id": "G01",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "Original binary-to-publisher label correspondence verified, but no packet membership/native direction/capture-clock evidence; gate remains BLOCKED.",
+      "id": "G02",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "BLOCKED"
+    },
+    {
+      "evidence": "Scenario 5 is only one potential origin, without a qualified T1/T2/V/H collection. Capture-34 remains diagnostic-only and H49 is untouched.",
+      "id": "G03",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "BLOCKED"
+    },
+    {
+      "evidence": "Both current sources and exact publisher C&C-section membership establish only 24 source records, below 100 per origin. Actual native R, Benign controls and supported native patterns are unverified.",
+      "id": "G04",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "BLOCKED"
+    },
+    {
+      "evidence": "Missing/zero displays and all 25 larger timing projections documented. CC12 source uncertainty and packet quality/retention remain unresolved.",
+      "id": "G05",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "Native nine unchanged. Pinned reader exposes directional metrics; layer/presence/native-direction and packet parity remain unverified.",
+      "id": "G06",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "No original packet/replay or native collision audit; no PCAP acquired.",
+      "id": "G07",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "NOT TESTED"
+    },
+    {
+      "evidence": "Annotation hashes/provenance recorded, but no v2 labelled subset, partitions or release manifests created.",
+      "id": "G08",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "NOT TESTED"
+    },
+    {
+      "evidence": "H49 reservation preserved. This task does not access its annotations/features or validate its holdout status.",
+      "id": "G09",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "NOT TESTED"
+    },
+    {
+      "evidence": "Approved v2 intended-use targets remain unset; no model/threshold selection performed.",
+      "id": "G10",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "BLOCKED"
+    },
+    {
+      "evidence": "Separate assessment/evidence files, preservation and regression checks; no SOC, model or existing source edits.",
+      "id": "G11",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Training explicitly prohibited. No subsequent authorization after all other gate items pass.",
+      "id": "G12",
+      "scope": "Scenario5 preacquisition; not a certification of overall v2 readiness",
+      "status": "BLOCKED"
+    }
+  ],
+  "gate_status": "BLOCKED",
+  "gate_status_counts": {
+    "BLOCKED": 5,
+    "NOT TESTED": 3,
+    "PARTIAL": 3,
+    "PASS": 1
+  },
+  "label_policy": {
+    "Background": "Unknown; never default Benign",
+    "CC": "Only explicit publisher CC identifiers counted here; generic configuration templates do not prove observed behavior",
+    "CC12_uncertainty": "Generic publisher comments question CC12 classification. Preserve its 11 original labels; do not drop or reinterpret them.",
+    "From_Botnet": "Publisher malware-origin context, not independently verified malicious intent of every packet; count original labels only",
+    "From_Normal": "Publisher identified Normal sources; must still link to available original packets and review source quality",
+    "Normal_and_To_Normal": "Separate original strings, not silently collapsed into From-Normal",
+    "To_Botnet": "Publisher explicitly says incoming unknown-host flows are not inherently malicious",
+    "generic_filter_caveat": "The publisher used analyst/host/protocol filters. These labels are independent of project heuristics, but are not infallible or causal labels.",
+    "original_labels_preserved": true,
+    "smtp_proxy_section": "SMTP proxy filters occur outside the explicit C&C section and provide no authority to promote these records to C&C.",
+    "source_CC_section_lines": [
+      175,
+      544
+    ],
+    "training_binary_encoding_created": false
+  },
+  "labels_transferred": 0,
+  "linkage": {
+    "acceptance_policy": "No zero-fill, timestamp shift, label expansion, relaxed tolerances, ambiguous merging or per-host labels; source-specific semantics validation required",
+    "blockers": [
+      "No Scenario-5 PCAP or verified packet membership across capture vantage points.",
+      "Native clock alignment, direction, window boundaries and packet-layer semantics unverified.",
+      "727 missing-versus-zero port displays are not filled or treated as exact full-key matches.",
+      "Global LastTime and application-zero displays require qualifier-aware handling; no native imputation.",
+      "Current C&C volume is below 100 per origin; historical 206 taxonomy and Normal packet controls remain unresolved."
+    ],
+    "positive_evidence": [
+      "Complete binary and CSV publisher labels agree; the current 24-record C&C set is confirmed.",
+      "Directional metrics, epoch/directional timestamps and original record offsets are exposed.",
+      "All rows align on time/protocol/addresses; the 24 C&C rows also have full-key and counter equality."
+    ]
+  },
+  "linkage_assessment": "PLAUSIBLE BUT UNVERIFIED",
+  "linkage_components": [
+    {
+      "component": "Original binary to decoded records/labels",
+      "evidence": "Complete hash-pinned input, fixed reader/configuration, 129,832 flows and two identical decodes.",
+      "status": "VERIFIED"
+    },
+    {
+      "component": "Decoded records to CSV labels/shared counters",
+      "evidence": "All records agree through unique address/time/protocol correspondence. Full keys match 129,105; 727 port-display differences remain explicit.",
+      "status": "VERIFIED"
+    },
+    {
+      "component": "Stored epochs to CSV calendar times",
+      "evidence": "All start times reproduced using Europe/Prague formatting; no PCAP clock claim.",
+      "status": "VERIFIED"
+    },
+    {
+      "component": "Original record identity",
+      "evidence": "Unique byte offset plus file hash; source-ID/sequence alone has 35 duplicate extra records.",
+      "status": "VERIFIED"
+    },
+    {
+      "component": "PCAP to same Argus packet population",
+      "evidence": "Publisher scenario provenance exists, but router/VM membership and clock relationship remain untested.",
+      "status": "PLAUSIBLE"
+    },
+    {
+      "component": "Argus record to native window/direction",
+      "evidence": "No Scenario-5 PCAP extraction or segmentation comparison.",
+      "status": "UNVERIFIED"
+    },
+    {
+      "component": "Counter/payload/flag to native features",
+      "evidence": "Layer, presence, orientation and packet formulas are not established.",
+      "status": "UNVERIFIED"
+    },
+    {
+      "component": "Direct existing Zeek validator use",
+      "evidence": "A minimal Argus schema/semantics bridge would be required; acceptance checks remain strict.",
+      "status": "BLOCKED"
+    }
+  ],
+  "models_trained": 0,
+  "official_definition_sources": {
+    "argus_configuration_manual": "https://openargus.org/oldsite/man/man5/argus.conf.5.pdf",
+    "overview": "https://www.stratosphereips.org/datasets-ctu13",
+    "ra_manual": "https://openargus.org/oldsite/man/man1/ra.1.pdf",
+    "scenario_index": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/"
+  },
+  "pcap_acquired": false,
+  "pcap_sha256": null,
+  "policy_inputs": {
+    "documentation/integration_model/v2_data_feature_plan.json": "50fd69d98fc86dd8da98c873eb46a118403b3bb85a2799db9a2b8894258d4046",
+    "documentation/integration_model/v2_data_feature_plan.md": "0018da7af9f955dba0f7614a45985477db399c255879400427d8188af3bca681",
+    "documentation/integration_model/v2_dataset_screening.json": "f558956bbb0fbdd48a4bb062b850577cc0ecb69ac50d3e56c49c57efe2d9417f",
+    "documentation/integration_model/v2_dataset_screening.md": "490d05e5b18b40c955cf6c6a34e21ec7f913b2018a66cf66ec677ab1cb8cc214",
+    "documentation/integration_model/v2_holdout_reservation.json": "1ac84b096895beda25b6872f8a9747834e82e19e19e16216070c8fa1670ffbd7"
+  },
+  "reader_resolution": {
+    "actual_native_R_CC_count": null,
+    "alternate_33field_export": {
+      "explicit_CC_count": 24,
+      "fields": [
+        "SrcAddr",
+        "DstAddr",
+        "Proto",
+        "Sport",
+        "Dport",
+        "State",
+        "sTos",
+        "dTos",
+        "SrcWin",
+        "DstWin",
+        "sHops",
+        "dHops",
+        "StartTime",
+        "LastTime",
+        "sTtl",
+        "dTtl",
+        "TcpRtt",
+        "SynAck",
+        "AckDat",
+        "SrcPkts",
+        "DstPkts",
+        "SrcBytes",
+        "DstBytes",
+        "SAppBytes",
+        "DAppBytes",
+        "Dur",
+        "TotPkts",
+        "TotBytes",
+        "TotAppByte",
+        "Rate",
+        "SrcRate",
+        "DstRate",
+        "Label"
+      ],
+      "full_label_population_equal_to_binary_and15fieldCSV": true,
+      "original_label_counts": {
+        "flow=Background": 3426,
+        "flow=Background-Attempt-cmpgw-CVUT": 470,
+        "flow=Background-Established-cmpgw-CVUT": 9331,
+        "flow=Background-TCP-Attempt": 1847,
+        "flow=Background-TCP-Established": 15156,
+        "flow=Background-UDP-Attempt": 2893,
+        "flow=Background-UDP-Established": 37203,
+        "flow=Background-UDP-NTP-Established-1": 317,
+        "flow=Background-ajax.google": 15,
+        "flow=Background-google-analytics1": 82,
+        "flow=Background-google-analytics10": 52,
+        "flow=Background-google-analytics11": 31,
+        "flow=Background-google-analytics12": 49,
+        "flow=Background-google-analytics13": 48,
+        "flow=Background-google-analytics14": 42,
+        "flow=Background-google-analytics15": 49,
+        "flow=Background-google-analytics16": 57,
+        "flow=Background-google-analytics2": 53,
+        "flow=Background-google-analytics3": 37,
+        "flow=Background-google-analytics4": 128,
+        "flow=Background-google-analytics5": 87,
+        "flow=Background-google-analytics6": 39,
+        "flow=Background-google-analytics7": 48,
+        "flow=Background-google-analytics8": 73,
+        "flow=Background-google-analytics9": 21,
+        "flow=Background-google-pop": 23,
+        "flow=Background-google-webmail": 72,
+        "flow=Background-www.fel.cvut.cz": 34,
+        "flow=From-Background-CVUT-Proxy": 55,
+        "flow=From-Botnet-V46-TCP-Attempt": 422,
+        "flow=From-Botnet-V46-TCP-Attempt-SPAM": 19,
+        "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted": 5,
+        "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted": 11,
+        "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data": 7,
+        "flow=From-Botnet-V46-TCP-CC7-Custom-Encryption": 1,
+        "flow=From-Botnet-V46-TCP-Established": 1,
+        "flow=From-Botnet-V46-TCP-Established-Custom-Encryption-1": 17,
+        "flow=From-Botnet-V46-TCP-Established-Custom-Encryption-8": 1,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Ad-4": 1,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Ad-46": 13,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Binary-Download-1": 2,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Binary-Download-3": 4,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-4": 9,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-5": 9,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-6": 21,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-7": 10,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-1": 7,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-2": 6,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-3": 7,
+        "flow=From-Botnet-V46-TCP-Established-SPAM": 19,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-3": 3,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-4": 6,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-5": 5,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-6": 16,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-7": 13,
+        "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-2": 17,
+        "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-6": 1,
+        "flow=From-Botnet-V46-TCP-Not-Encrypted-SMTP-Private-Proxy-1": 181,
+        "flow=From-Botnet-V46-TCP-WEB-Established": 5,
+        "flow=From-Botnet-V46-TCP-WEB-Established-SSL": 10,
+        "flow=From-Botnet-V46-UDP-Attempt-DNS": 3,
+        "flow=From-Botnet-V46-UDP-DNS": 49,
+        "flow=From-Normal-V46-CVUT-WebServer": 14,
+        "flow=From-Normal-V46-Grill": 1722,
+        "flow=From-Normal-V46-Jist": 1107,
+        "flow=From-Normal-V46-MatLab-Server": 2,
+        "flow=From-Normal-V46-Stribrek": 1810,
+        "flow=From-Normal-V46-UDP-CVUT-DNS-Server": 5,
+        "flow=Normal-V46-HTTP-windowsupdate": 8,
+        "flow=To-Background-CVUT-Proxy": 1340,
+        "flow=To-Background-CVUT-WebServer": 254,
+        "flow=To-Background-Grill": 15,
+        "flow=To-Background-Jist": 11,
+        "flow=To-Background-MatLab-Server": 74,
+        "flow=To-Background-Stribrek": 3,
+        "flow=To-Background-UDP-CVUT-DNS-Server": 50817,
+        "flow=To-Normal-V46-UDP-NTP-server": 11
+      },
+      "qualification": "Complete alternate schema is another publisher annotation export, not packets; raw values preserved. No project labels or native features created.",
+      "records": 129832,
+      "same_ordinal_comparison_difference_counts": {},
+      "source": {
+        "bytes": 32079494,
+        "path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.binetflow.2format",
+        "sha256": "f6fd1d0fd8e13cbd54a2e8e5235dc6dce0d2beee58b78ce2c176646cf00c3807",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/capture20110815-2.binetflow.2format"
+      }
+    },
+    "full_original_binary": {
+      "bytes": 28222440,
+      "http_content_length_matches": true,
+      "independently_published_digest_verified": false,
+      "path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.biargus.long.labeled",
+      "previous4096byte_sample_matches": true,
+      "sha256": "52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e"
+    },
+    "maximum_CC_rows_under_verified_source_taxonomy_and_one_to_one_policy": 24,
+    "qualification": "Annotation-record validation only: no PCAP/native-flow membership, generated model features or labelled integration dataset.",
+    "reader_census": {
+      "CC_records": [
+        {
+          "csv_row": 52471,
+          "reader_row": 52483,
+          "record": {
+            "DAppBytes": "8418",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "8978",
+            "DstPkts": "10",
+            "Dur": "0.847462",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420077.778383",
+            "Offset": "11554488",
+            "Proto": "tcp",
+            "SAppBytes": "300",
+            "Seq": "52460",
+            "Sport": "1058",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "836",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "9",
+            "StartTime": "1313420076.930921",
+            "State": "FSPA_FSPA",
+            "TotBytes": "9814",
+            "TotPkts": "19"
+          }
+        },
+        {
+          "csv_row": 52637,
+          "reader_row": 52649,
+          "record": {
+            "DAppBytes": "247",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "543",
+            "DstPkts": "5",
+            "Dur": "0.329515",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420080.839167",
+            "Offset": "11588300",
+            "Proto": "tcp",
+            "SAppBytes": "467",
+            "Seq": "52626",
+            "Sport": "1060",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "763",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420080.509652",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1306",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 53439,
+          "reader_row": 53451,
+          "record": {
+            "DAppBytes": "247",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "543",
+            "DstPkts": "5",
+            "Dur": "0.328478",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420091.783480",
+            "Offset": "11752840",
+            "Proto": "tcp",
+            "SAppBytes": "474",
+            "Seq": "53428",
+            "Sport": "1061",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "770",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420091.455002",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1313",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 55865,
+          "reader_row": 55877,
+          "record": {
+            "DAppBytes": "247",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "543",
+            "DstPkts": "5",
+            "Dur": "0.326460",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420123.474130",
+            "Offset": "12264168",
+            "Proto": "tcp",
+            "SAppBytes": "467",
+            "Seq": "55854",
+            "Sport": "1113",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "763",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420123.147670",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1306",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 57641,
+          "reader_row": 57653,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "3.385456",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420147.562755",
+            "Offset": "12659196",
+            "Proto": "tcp",
+            "SAppBytes": "378",
+            "Seq": "57630",
+            "Sport": "1165",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "736",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "6",
+            "StartTime": "1313420144.177299",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1198",
+            "TotPkts": "11"
+          }
+        },
+        {
+          "csv_row": 57642,
+          "reader_row": 57654,
+          "record": {
+            "DAppBytes": "247",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "543",
+            "DstPkts": "5",
+            "Dur": "0.327456",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420144.504862",
+            "Offset": "12659572",
+            "Proto": "tcp",
+            "SAppBytes": "471",
+            "Seq": "57631",
+            "Sport": "1216",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "767",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420144.177406",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1310",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 57871,
+          "reader_row": 57883,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "3.315307",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420150.860698",
+            "Offset": "12713036",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "57860",
+            "Sport": "1268",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "607",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "6",
+            "StartTime": "1313420147.545391",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1069",
+            "TotPkts": "11"
+          }
+        },
+        {
+          "csv_row": 59685,
+          "reader_row": 59696,
+          "record": {
+            "DAppBytes": "247",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "543",
+            "DstPkts": "5",
+            "Dur": "0.324867",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420168.537346",
+            "Offset": "13103452",
+            "Proto": "tcp",
+            "SAppBytes": "467",
+            "Seq": "59672",
+            "Sport": "1269",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "763",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420168.212479",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1306",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 60199,
+          "reader_row": 60210,
+          "record": {
+            "DAppBytes": "262",
+            "Dir": " ->",
+            "Dport": "6667",
+            "DstAddr": "61.150.114.216",
+            "DstBytes": "558",
+            "DstPkts": "5",
+            "Dur": "4.874175",
+            "Label": "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted",
+            "LastTime": "1313420181.290799",
+            "Offset": "13214668",
+            "Proto": "tcp",
+            "SAppBytes": "664",
+            "Seq": "60186",
+            "Sport": "1273",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "1014",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "6",
+            "StartTime": "1313420176.416624",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1572",
+            "TotPkts": "11"
+          }
+        },
+        {
+          "csv_row": 60316,
+          "reader_row": 60327,
+          "record": {
+            "DAppBytes": "247",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "94.63.150.63",
+            "DstBytes": "543",
+            "DstPkts": "5",
+            "Dur": "0.324835",
+            "Label": "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data",
+            "LastTime": "1313420179.485975",
+            "Offset": "13239660",
+            "Proto": "tcp",
+            "SAppBytes": "471",
+            "Seq": "60303",
+            "Sport": "1274",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "767",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420179.161140",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1310",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 60394,
+          "reader_row": 60404,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "0.349635",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420181.080414",
+            "Offset": "13255756",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "60380",
+            "Sport": "1275",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "545",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420180.730779",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1007",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 62176,
+          "reader_row": 62186,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "522",
+            "DstPkts": "6",
+            "Dur": "3.357534",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420214.335548",
+            "Offset": "13634396",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "62161",
+            "Sport": "1280",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "667",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "7",
+            "StartTime": "1313420210.978014",
+            "State": "FSRPA_FSPA",
+            "TotBytes": "1189",
+            "TotPkts": "13"
+          }
+        },
+        {
+          "csv_row": 62939,
+          "reader_row": 62949,
+          "record": {
+            "DAppBytes": "59860",
+            "Dir": " ->",
+            "Dport": "443",
+            "DstAddr": "74.3.164.222",
+            "DstBytes": "62136",
+            "DstPkts": "42",
+            "Dur": "71.379028",
+            "Label": "flow=From-Botnet-V46-TCP-CC7-Custom-Encryption",
+            "LastTime": "1313420291.708412",
+            "Offset": "13810276",
+            "Proto": "tcp",
+            "SAppBytes": "254",
+            "Seq": "62924",
+            "Sport": "1283",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "2590",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "39",
+            "StartTime": "1313420220.329384",
+            "State": "FSRPA_SPA",
+            "TotBytes": "64726",
+            "TotPkts": "81"
+          }
+        },
+        {
+          "csv_row": 64423,
+          "reader_row": 64433,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "0.403103",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420244.783927",
+            "Offset": "14130508",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "64408",
+            "Sport": "1286",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "545",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420244.380824",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1007",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 66564,
+          "reader_row": 66574,
+          "record": {
+            "DAppBytes": "262",
+            "Dir": " ->",
+            "Dport": "6667",
+            "DstAddr": "184.106.213.57",
+            "DstBytes": "558",
+            "DstPkts": "5",
+            "Dur": "0.425902",
+            "Label": "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted",
+            "LastTime": "1313420272.748769",
+            "Offset": "14594832",
+            "Proto": "tcp",
+            "SAppBytes": "268",
+            "Seq": "66549",
+            "Sport": "1291",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "564",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420272.322867",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1122",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 68961,
+          "reader_row": 68969,
+          "record": {
+            "DAppBytes": "262",
+            "Dir": " ->",
+            "Dport": "6667",
+            "DstAddr": "184.106.213.57",
+            "DstBytes": "558",
+            "DstPkts": "5",
+            "Dur": "0.465124",
+            "Label": "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted",
+            "LastTime": "1313420306.105667",
+            "Offset": "15112784",
+            "Proto": "tcp",
+            "SAppBytes": "344",
+            "Seq": "68943",
+            "Sport": "1334",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "640",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420305.640543",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1198",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 91007,
+          "reader_row": 91014,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "522",
+            "DstPkts": "6",
+            "Dur": "0.349188",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420626.054760",
+            "Offset": "19869972",
+            "Proto": "tcp",
+            "SAppBytes": "266",
+            "Seq": "90986",
+            "Sport": "1598",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "562",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420625.705572",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1084",
+            "TotPkts": "11"
+          }
+        },
+        {
+          "csv_row": 92973,
+          "reader_row": 92980,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "9.278430",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420665.223782",
+            "Offset": "20289752",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "92952",
+            "Sport": "1651",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "669",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "7",
+            "StartTime": "1313420655.945352",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1131",
+            "TotPkts": "12"
+          }
+        },
+        {
+          "csv_row": 95943,
+          "reader_row": 95949,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "0.391415",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313420695.549507",
+            "Offset": "20937560",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "95920",
+            "Sport": "1765",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "545",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420695.158092",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1007",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 101210,
+          "reader_row": 101215,
+          "record": {
+            "DAppBytes": "262",
+            "Dir": " ->",
+            "Dport": "6667",
+            "DstAddr": "61.17.216.4",
+            "DstBytes": "558",
+            "DstPkts": "5",
+            "Dur": "1.047339",
+            "Label": "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted",
+            "LastTime": "1313420772.108896",
+            "Offset": "22078156",
+            "Proto": "tcp",
+            "SAppBytes": "289",
+            "Seq": "101185",
+            "Sport": "1912",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "585",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420771.061557",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1143",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 105668,
+          "reader_row": 105673,
+          "record": {
+            "DAppBytes": "262",
+            "Dir": " ->",
+            "Dport": "6667",
+            "DstAddr": "217.34.4.225",
+            "DstBytes": "558",
+            "DstPkts": "5",
+            "Dur": "0.531922",
+            "Label": "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted",
+            "LastTime": "1313420829.937485",
+            "Offset": "23017048",
+            "Proto": "tcp",
+            "SAppBytes": "344",
+            "Seq": "105643",
+            "Sport": "2009",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "640",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "5",
+            "StartTime": "1313420829.405563",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1198",
+            "TotPkts": "10"
+          }
+        },
+        {
+          "csv_row": 122000,
+          "reader_row": 122003,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "3.332213",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313421079.795160",
+            "Offset": "26559884",
+            "Proto": "tcp",
+            "SAppBytes": "266",
+            "Seq": "121971",
+            "Sport": "2173",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "624",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "6",
+            "StartTime": "1313421076.462947",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1086",
+            "TotPkts": "11"
+          }
+        },
+        {
+          "csv_row": 124067,
+          "reader_row": 124068,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "522",
+            "DstPkts": "6",
+            "Dur": "9.383011",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313421119.064063",
+            "Offset": "26996844",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "124034",
+            "Sport": "2198",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "669",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "7",
+            "StartTime": "1313421109.681052",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1191",
+            "TotPkts": "13"
+          }
+        },
+        {
+          "csv_row": 126483,
+          "reader_row": 126484,
+          "record": {
+            "DAppBytes": "166",
+            "Dir": " ->",
+            "Dport": "80",
+            "DstAddr": "91.220.0.52",
+            "DstBytes": "462",
+            "DstPkts": "5",
+            "Dur": "3.251117",
+            "Label": "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted",
+            "LastTime": "1313421152.198373",
+            "Offset": "27502132",
+            "Proto": "tcp",
+            "SAppBytes": "249",
+            "Seq": "126450",
+            "Sport": "2224",
+            "SrcAddr": "147.32.84.165",
+            "SrcBytes": "607",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "6",
+            "StartTime": "1313421148.947256",
+            "State": "FSPA_FSPA",
+            "TotBytes": "1069",
+            "TotPkts": "11"
+          }
+        }
+      ],
+      "all_offsets_min_max": [
+        896,
+        28222148
+      ],
+      "binary_file": {
+        "path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.biargus.long.labeled",
+        "sha256": "52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e"
+      },
+      "clock_comparison": "Epoch->Europe/Prague wallclock metadata comparison; not PCAP clock proof",
+      "csv_matches": 129105,
+      "decoded_file": {
+        "path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/decoded_first.csv",
+        "sha256": "acd6b9d93b5cf95ea7d987cc6280733387aef0777023ed4575f39f618a684856"
+      },
+      "duplicate_offset_count": 0,
+      "duplicate_srcid_seq_extra_records": 35,
+      "duration_summary_scope": "Only129105exactsourcekeymatches; full129832recordtimingstats are in timing_and_counter_checks.json",
+      "duration_vs_explicit_bounds": {
+        "duration_vs_explicit_bounds_rows": 16355,
+        "maximum_absolute_delta_seconds": "974.162385"
+      },
+      "explicit_CC_count": 24,
+      "explicit_CC_labels": {
+        "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted": 5,
+        "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted": 11,
+        "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data": 7,
+        "flow=From-Botnet-V46-TCP-CC7-Custom-Encryption": 1
+      },
+      "field_mismatch_counts": {},
+      "mismatch_examples": {},
+      "original_label_counts": {
+        "flow=Background": 3426,
+        "flow=Background-Attempt-cmpgw-CVUT": 470,
+        "flow=Background-Established-cmpgw-CVUT": 9331,
+        "flow=Background-TCP-Attempt": 1847,
+        "flow=Background-TCP-Established": 15156,
+        "flow=Background-UDP-Attempt": 2893,
+        "flow=Background-UDP-Established": 37203,
+        "flow=Background-UDP-NTP-Established-1": 317,
+        "flow=Background-ajax.google": 15,
+        "flow=Background-google-analytics1": 82,
+        "flow=Background-google-analytics10": 52,
+        "flow=Background-google-analytics11": 31,
+        "flow=Background-google-analytics12": 49,
+        "flow=Background-google-analytics13": 48,
+        "flow=Background-google-analytics14": 42,
+        "flow=Background-google-analytics15": 49,
+        "flow=Background-google-analytics16": 57,
+        "flow=Background-google-analytics2": 53,
+        "flow=Background-google-analytics3": 37,
+        "flow=Background-google-analytics4": 128,
+        "flow=Background-google-analytics5": 87,
+        "flow=Background-google-analytics6": 39,
+        "flow=Background-google-analytics7": 48,
+        "flow=Background-google-analytics8": 73,
+        "flow=Background-google-analytics9": 21,
+        "flow=Background-google-pop": 23,
+        "flow=Background-google-webmail": 72,
+        "flow=Background-www.fel.cvut.cz": 34,
+        "flow=From-Background-CVUT-Proxy": 55,
+        "flow=From-Botnet-V46-TCP-Attempt": 422,
+        "flow=From-Botnet-V46-TCP-Attempt-SPAM": 19,
+        "flow=From-Botnet-V46-TCP-CC1-HTTP-Not-Encrypted": 5,
+        "flow=From-Botnet-V46-TCP-CC12-HTTP-Not-Encrypted": 11,
+        "flow=From-Botnet-V46-TCP-CC5-Plain-HTTP-Encrypted-Data": 7,
+        "flow=From-Botnet-V46-TCP-CC7-Custom-Encryption": 1,
+        "flow=From-Botnet-V46-TCP-Established": 1,
+        "flow=From-Botnet-V46-TCP-Established-Custom-Encryption-1": 17,
+        "flow=From-Botnet-V46-TCP-Established-Custom-Encryption-8": 1,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Ad-4": 1,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Ad-46": 13,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Binary-Download-1": 2,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-Binary-Download-3": 4,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-4": 9,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-5": 9,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-6": 21,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-7": 10,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-1": 7,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-2": 6,
+        "flow=From-Botnet-V46-TCP-Established-HTTP-To-Microsoft-Live-3": 7,
+        "flow=From-Botnet-V46-TCP-Established-SPAM": 19,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-3": 3,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-4": 6,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-5": 5,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-6": 16,
+        "flow=From-Botnet-V46-TCP-Established-SSL-To-Microsoft-7": 13,
+        "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-2": 17,
+        "flow=From-Botnet-V46-TCP-HTTP-Google-Net-Established-6": 1,
+        "flow=From-Botnet-V46-TCP-Not-Encrypted-SMTP-Private-Proxy-1": 181,
+        "flow=From-Botnet-V46-TCP-WEB-Established": 5,
+        "flow=From-Botnet-V46-TCP-WEB-Established-SSL": 10,
+        "flow=From-Botnet-V46-UDP-Attempt-DNS": 3,
+        "flow=From-Botnet-V46-UDP-DNS": 49,
+        "flow=From-Normal-V46-CVUT-WebServer": 14,
+        "flow=From-Normal-V46-Grill": 1722,
+        "flow=From-Normal-V46-Jist": 1107,
+        "flow=From-Normal-V46-MatLab-Server": 2,
+        "flow=From-Normal-V46-Stribrek": 1810,
+        "flow=From-Normal-V46-UDP-CVUT-DNS-Server": 5,
+        "flow=Normal-V46-HTTP-windowsupdate": 8,
+        "flow=To-Background-CVUT-Proxy": 1340,
+        "flow=To-Background-CVUT-WebServer": 254,
+        "flow=To-Background-Grill": 15,
+        "flow=To-Background-Jist": 11,
+        "flow=To-Background-MatLab-Server": 74,
+        "flow=To-Background-Stribrek": 3,
+        "flow=To-Background-UDP-CVUT-DNS-Server": 50817,
+        "flow=To-Normal-V46-UDP-NTP-server": 11
+      },
+      "records": 129832,
+      "source_ids": {
+        "195.113.214.4": 129832
+      },
+      "unmatched": [
+        {
+          "key": [
+            "2011/08/15 16:43:23.075237",
+            "ipx/spx",
+            "00:15:17:2c:e5:2d",
+            "0",
+            "ff:ff:ff:ff:ff:ff",
+            "0"
+          ],
+          "reader_row": 402,
+          "record": {
+            "DAppBytes": "0",
+            "Dir": " ->",
+            "Dport": "0",
+            "DstAddr": "ff:ff:ff:ff:ff:ff",
+            "DstBytes": "0",
+            "DstPkts": "0",
+            "Dur": "1798.142822",
+            "Label": "flow=Background",
+            "LastTime": "1313421201.218086",
+            "Offset": "114876",
+            "Proto": "ipx/spx",
+            "SAppBytes": "26452",
+            "Seq": "397",
+            "Sport": "0",
+            "SrcAddr": "00:15:17:2c:e5:2d",
+            "SrcBytes": "26452",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "285",
+            "StartTime": "1313419403.075237",
+            "State": "INT",
+            "TotBytes": "26452",
+            "TotPkts": "285"
+          }
+        },
+        {
+          "key": [
+            "2011/08/15 16:43:37.633991",
+            "icmp",
+            "147.32.87.53",
+            "0x000b",
+            "219.235.4.128",
+            "0x0000"
+          ],
+          "reader_row": 2317,
+          "record": {
+            "DAppBytes": "0",
+            "Dir": " ->",
+            "Dport": "0x0000",
+            "DstAddr": "219.235.4.128",
+            "DstBytes": "0",
+            "DstPkts": "0",
+            "Dur": "0.000000",
+            "Label": "flow=Background",
+            "LastTime": "1313419417.633991",
+            "Offset": "579848",
+            "Proto": "icmp",
+            "SAppBytes": "24",
+            "Seq": "2311",
+            "Sport": "0x000b",
+            "SrcAddr": "147.32.87.53",
+            "SrcBytes": "70",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "1",
+            "StartTime": "1313419417.633991",
+            "State": "TXD",
+            "TotBytes": "70",
+            "TotPkts": "1"
+          }
+        },
+        {
+          "key": [
+            "2011/08/15 16:43:38.348102",
+            "icmp",
+            "147.32.85.63",
+            "0x0a03",
+            "208.43.179.24",
+            "0x0000"
+          ],
+          "reader_row": 2388,
+          "record": {
+            "DAppBytes": "0",
+            "Dir": " ->",
+            "Dport": "0x0000",
+            "DstAddr": "208.43.179.24",
+            "DstBytes": "0",
+            "DstPkts": "0",
+            "Dur": "6.433481",
+            "Label": "flow=Background",
+            "LastTime": "1313419424.781583",
+            "Offset": "597012",
+            "Proto": "icmp",
+            "SAppBytes": "40",
+            "Seq": "2382",
+            "Sport": "0x0a03",
+            "SrcAddr": "147.32.85.63",
+            "SrcBytes": "164",
+            "SrcId": "195.113.214.4",
+            "SrcPkts": "2",
+            "StartTime": "1313419418.348102",
+            "State": "URHPRO",
+            "TotBytes": "164",
+            "TotPkts": "2"
+          }
+        }
+      ],
+      "unmatched_count": 727
+    },
+    "source_csv_comparison": {
+      "example": {
+        "label": "flow=Background",
+        "offset": "114876",
+        "original_ports": [
+          "",
+          ""
+        ],
+        "reader_ports": [
+          "0",
+          "0"
+        ]
+      },
+      "port_display_difference_records_by_protocol": {
+        "icmp": 657,
+        "ipv6-icmp": 11,
+        "ipx/spx": 1,
+        "tcp": 58
+      },
+      "qualification": "727 missing-versus-zero port displays retained; not filled or accepted as packet-level or exact5tuple matches. Complete original label/counter equality checked independently after metadata-key matching.",
+      "reduced_key": "calendarStart/protocol/sourceAddress/destinationAddress; no ports or labels in matching key",
+      "stats": {
+        "unique_reduced_key_matches": 129832
+      }
+    },
+    "source_semantics": {
+      "application_metric_caveat": "Reader canonically prints zero application bytes for meter subtype1 without application counters. Zero displayed values are not proof of zero transport payload.",
+      "large_timing_discrepancy_checks": [
+        {
+          "decoded_difference_seconds": "-3.922572",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 152084,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=152084",
+          "time_dsr_hex": "033d18054e49308c00041f3f001e7697005a5123",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-12.711184",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 1349128,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=1349128",
+          "time_dsr_hex": "033d18054e4930bb00020890005c1ef7011e1406",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-20.063577",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-TCP-Established",
+          "record_offset": 2904192,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=2904192",
+          "time_dsr_hex": "033d18054e4931060006576000885ecf01ba8427",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-3.130317",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background",
+          "record_offset": 4830920,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=4830920",
+          "time_dsr_hex": "033d18054e4931720001a9a601190c360148d003",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-4.056500",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 5464352,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=5464352",
+          "time_dsr_hex": "033d18054e49319a0001fea0005b76f600995caa",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-2.554304",
+          "dst_end_flag_present": false,
+          "original_label": "flow=To-Background-UDP-CVUT-DNS-Server",
+          "record_offset": 5469584,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=5469584",
+          "time_dsr_hex": "033d18054e49319a00075beb003d08e4006402a4",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.945217",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 5799424,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=5799424",
+          "time_dsr_hex": "033d18054e4931af0006e83c002175eb003f246c",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-34.256235",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-Established-cmpgw-CVUT",
+          "record_offset": 6303180,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=6303180",
+          "time_dsr_hex": "033d18054e4931cd0003e96a002ddfed02389559",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-33.146494",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-Established-cmpgw-CVUT",
+          "record_offset": 6317256,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=6317256",
+          "time_dsr_hex": "033d18054e4931ce00059e0e002de0ec0227a769",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-36.032347",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-Established-cmpgw-CVUT",
+          "record_offset": 6327384,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=6327384",
+          "time_dsr_hex": "033d18054e4931cf000752dd002de1790253b0d6",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-4.025046",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-Established-cmpgw-CVUT",
+          "record_offset": 9322528,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=9322528",
+          "time_dsr_hex": "033d18054e49328a000ca625005c007b00996b51",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-553.819202",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 10644548,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=10644548",
+          "time_dsr_hex": "033d18054e4932ec0004250c005c8a82215f26c6",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.166969",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 10829296,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=10829296",
+          "time_dsr_hex": "033d18054e4932f8000be155001ebb220030899b",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-479.163523",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 10882656,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=10882656",
+          "time_dsr_hex": "033d18054e4932fc000e3da1005eb9651cee2de5",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-5.057460",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 10965120,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=10965120",
+          "time_dsr_hex": "033d18054e49330000020f5f002dc97a007af52e",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-974.162385",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 11625020,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=11625020",
+          "time_dsr_hex": "033d18054e4933330008d84a000000d53a108a9e",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-2.218320",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 15091652,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=15091652",
+          "time_dsr_hex": "033d18054e49340f0006e046001e73af00404cff",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-2.326301",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 17583304,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=17583304",
+          "time_dsr_hex": "033d18054e4934b400071e9a001df0f800417015",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.290434",
+          "dst_end_flag_present": false,
+          "original_label": "flow=To-Background-UDP-CVUT-DNS-Server",
+          "record_offset": 18539460,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=18539460",
+          "time_dsr_hex": "033d18054e4934f5000aeeaf000f40af0022f171",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.213760",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 19085020,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=19085020",
+          "time_dsr_hex": "033d18054e493517000a4c8d001db84800303d88",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.136031",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 22130200,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=22130200",
+          "time_dsr_hex": "033d18054e4935e70009eb6d0087232b009878ca",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.835569",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 23268196,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=23268196",
+          "time_dsr_hex": "033d18054e49362d00095bba002f61f8004b6429",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-27.774638",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-TCP-Attempt",
+          "record_offset": 25020864,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=25020864",
+          "time_dsr_hex": "033d18054e493694000d0802002d2e3c01d4fce9",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-3.695595",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 26613380,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=26613380",
+          "time_dsr_hex": "033d18054e4937190000805700217f6f0059e35a",
+          "time_dsr_relative_offset": 36
+        },
+        {
+          "decoded_difference_seconds": "-1.878685",
+          "dst_end_flag_present": false,
+          "original_label": "flow=Background-UDP-Established",
+          "record_offset": 27946004,
+          "source_reference": "argus:sha256:52e67efd91cec2b936791e6e02c7453c4e833b33c5e7a79fbc5113fd3345240e#offset=27946004",
+          "time_dsr_hex": "033d18054e49377f000665e5001ee24a003b8ce7",
+          "time_dsr_relative_offset": 36
+        }
+      ],
+      "native_packet_compatibility_verified": false,
+      "pinned_source_commit": "04688538a0d0f5ecc466ba84b2882b98a46072d2",
+      "schema_version": "peelsight-argus-reader-semantic-checks-v1",
+      "source_references": [
+        {
+          "function": "ArgusFetchLastuSecTime",
+          "near_line": 11906,
+          "path": "common/argus_client.c"
+        },
+        {
+          "function": "ArgusGenerateRecordStruct time canonicalization",
+          "near_line": 2052,
+          "path": "common/argus_client.c"
+        },
+        {
+          "function": "RaGetFloatDuration",
+          "near_line": 5193,
+          "path": "common/argus_util.c"
+        }
+      ],
+      "verified_projection_behavior": "All25 >1s differences have source-start/source-end/destination-start but no destination-end flag. Pinned reader global LastTime selects source end; duration includes destination start. No source timestamp corruption established; no input or native timestamp repaired."
+    },
+    "timing_and_counters": {
+      "counts": {
+        "directional_maximum_differs_from_global_last": 170,
+        "global_difference_exceeds1ms": 165,
+        "global_difference_exceeds1s": 25,
+        "global_difference_exceeds1us": 12591,
+        "global_end_minus_start_differs_from_displayed_duration": 16390,
+        "records": 129832
+      },
+      "explicit_CC": {
+        "both_direction_packet_counters_positive": 24,
+        "global_duration_discrepancy": 0,
+        "positive_application_bytes_printed": 24,
+        "records": 24
+      },
+      "large_discrepancy_explanation": "Original timeDSR qualifiers and pinned reader source verified for all25cases over1s; see reader_semantic_checks.json. No timestamp repair or native equivalence claimed.",
+      "qualification": "Printed reader fields only. Per-direction timestamps retained. No global timestamp repaired or used as native evidence. Small display deltas may reflect precision; larger disagreements require explicit source-reader semantics, not assumed clock shifts. Printed application zeros may represent missing metrics.",
+      "representative_projection_discrepancies": [
+        {
+          "directional_span_seconds": "0.045288",
+          "global_minus_duration_seconds": "-0.016467",
+          "record": {
+            "Dir": "<->",
+            "Dport": "53",
+            "DstAddr": "147.32.80.9",
+            "DstLastTime": "1313419402.490154",
+            "DstPkts": "1",
+            "DstStartTime": "1313419402.490154",
+            "Dur": "0.045288",
+            "Label": "flow=To-Background-UDP-CVUT-DNS-Server",
+            "LastTime": "1313419402.473687",
+            "Offset": "93128",
+            "Proto": "udp",
+            "Sport": "56972",
+            "SrcAddr": "147.32.86.186",
+            "SrcLastTime": "1313419402.473687",
+            "SrcPkts": "2",
+            "SrcStartTime": "1313419402.444866",
+            "StartTime": "1313419402.444866"
+          }
+        },
+        {
+          "directional_span_seconds": "5.919011",
+          "global_minus_duration_seconds": "-3.922572",
+          "record": {
+            "Dir": "<->",
+            "Dport": "34335",
+            "DstAddr": "132.230.191.145",
+            "DstLastTime": "1313419410.189154",
+            "DstPkts": "1",
+            "DstStartTime": "1313419410.189154",
+            "Dur": "5.919011",
+            "Label": "flow=Background-UDP-Established",
+            "LastTime": "1313419406.266582",
+            "Offset": "152084",
+            "Proto": "udp",
+            "Sport": "13363",
+            "SrcAddr": "147.32.84.229",
+            "SrcLastTime": "1313419406.266582",
+            "SrcPkts": "2",
+            "SrcStartTime": "1313419404.270143",
+            "StartTime": "1313419404.270143"
+          }
+        },
+        {
+          "directional_span_seconds": "2.073142",
+          "global_minus_duration_seconds": "-0.059477",
+          "record": {
+            "Dir": "<->",
+            "Dport": "2550",
+            "DstAddr": "94.19.126.182",
+            "DstLastTime": "1313419433.042628",
+            "DstPkts": "1",
+            "DstStartTime": "1313419433.042628",
+            "Dur": "2.073142",
+            "Label": "flow=Background-UDP-Established",
+            "LastTime": "1313419432.983151",
+            "Offset": "932324",
+            "Proto": "udp",
+            "Sport": "13363",
+            "SrcAddr": "147.32.84.229",
+            "SrcLastTime": "1313419432.983151",
+            "SrcPkts": "2",
+            "SrcStartTime": "1313419430.969486",
+            "StartTime": "1313419430.969486"
+          }
+        }
+      ]
+    }
+  },
+  "recommendation": "DEFER",
+  "scenario_composition": {
+    "behaviors_from_original_labels": [
+      "Explicit HTTP/not-encrypted and encrypted/custom-data C&C subtypes.",
+      "TCP attempts, spam, DNS and web/download traffic, as original publisher labels; no project reclassification."
+    ],
+    "diversity_vs_v1": "The 2011 Windows/HTTP/C&C-labelled population differs from the 2018 IoT singleton-dominated training source. Native feature-pattern diversity and independent origins remain unverified.",
+    "documented_collection_date": "2011-08-15",
+    "independence": "One scenario is one potential origin. Multiple Normal hosts or C&C targets do not provide independent capture groups; shared laboratory dependencies remain.",
+    "origin_device": "WindowsXP virtual machine, publisher SARUMAN",
+    "probable_name": "Virut (publisher attribution only; not a label assignment)",
+    "public_pcap_size_listing": "30M; exact bytes/hash not acquired",
+    "raw_capture_names": {
+      "private_mixed": "capture20110815-2.pcap",
+      "public_original": "botnet-capture-20110815-fast-flux.pcap",
+      "public_truncated_mixed": "capture20110815-2.truncated.pcap.bz2"
+    },
+    "timeline_timezone": "CEST in README; CSV has no timezone"
+  },
+  "scenario_verdict": "DEFER: both current publisher sources confirm 24 explicit C&C records, below 100 per qualifying origin. The historical 206-record category and full-payload Normal controls remain unresolved.",
+  "schema_version": "peelsight-ctu13-scenario5-assessment-v2",
+  "source_provenance": {
+    "access_basis": {
+      "citation": "Garcia, Grill, Stiborek and Zunino. An empirical comparison of botnet detection methods. Computers & Security 45 (2014), 100\u2013123. DOI: 10.1016/j.cose.2014.05.011.",
+      "dataset_index": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-13-Dataset/",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "scenario_readme": "Publisher permits attributed use"
+    },
+    "annotation_sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c",
+    "bro_schema_range": {
+      "first": 0,
+      "full_log_acquired": false,
+      "label_fields_present": false,
+      "last": 2047
+    },
+    "dataset": "CTU-13",
+    "derived_census": {
+      "path": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/annotation_census.json",
+      "repeated_census_byte_identical": true,
+      "sha256": "013b843b5e09883f0b4e214eadaecdc087cd44b761b7897adc537eb3021e9c3b"
+    },
+    "extended_binary_range": {
+      "decoded": false,
+      "first": 0,
+      "http_status": 206,
+      "last": 4095,
+      "sha256_scope": "first4096bytes only, not full file",
+      "total_remote_bytes": 28222440
+    },
+    "integrity_basis": "Authenticated HTTPS annotation/config responses and verified copy SHA256; no independently published annotation or PCAP checksum verified",
+    "labels_assigned": false,
+    "original_values_preserved": true,
+    "pcap_acquired": false,
+    "pcap_sha256": null,
+    "retrieved_on": "2026-10-20",
+    "scenario": 5,
+    "scenario_directory": "CTU-Malware-Capture-Botnet-46",
+    "schema_version": "peelsight-ctu13-scenario5-preacquisition-provenance-v1",
+    "source_files": {
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/labels/capture20110815-2.binetflow": {
+        "bytes": 17766203,
+        "scope": "complete response",
+        "sha256": "ef5c9ed6895d4ca5aec723449dae30054ccd1f6b091713a52ffcb681ff78a02c",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/capture20110815-2.binetflow"
+      },
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/README.md": {
+        "bytes": 4580,
+        "scope": "complete response",
+        "sha256": "ce95fb1e2127a3887acb2157ba74bef6ca82341089682739dda76cd0262f9458",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/README.md"
+      },
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus.conf": {
+        "bytes": 20556,
+        "scope": "complete response",
+        "sha256": "7d033ff19ccc8d8454cbbdee71b7e7dac4d751567ba03505273ad91f331a741a",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/argus.conf"
+      },
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/biargus_first4096.bin": {
+        "bytes": 4096,
+        "scope": "partial HTTP range",
+        "sha256": "17eca96c2d709182ab6d4567ee6b69b06aef7eccda9fcf9b6303f97ed75c7ddd",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/capture20110815-2.biargus.long.labeled"
+      },
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/connlog-first2048.log": {
+        "bytes": 2048,
+        "scope": "partial HTTP range",
+        "sha256": "0e4b35948390c98200c5bfe83ec816a26391322fa8faf793c94e87032b9ecfc5",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/bro/conn.log"
+      },
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/ra.conf": {
+        "bytes": 2089,
+        "scope": "complete response",
+        "sha256": "589970fce94b80d1558a978f93afda47925f875706de2452ffcf266b1309b211",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/detailed-bidirectional-flow-labels/ra.conf"
+      },
+      "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/ralabel-flowfilter.conf.generic": {
+        "bytes": 80889,
+        "scope": "complete response",
+        "sha256": "5cb56a3282244d80b305a541df3cfa20ee8f0f57f67d8a01affc9245be67302a",
+        "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Malware-Capture-Botnet-46/ralabel-flowfilter.conf.generic"
+      }
+    },
+    "training_performed": false
+  },
+  "source_provenance_scope": "Initial acquisition snapshot retained for history. reader_resolution and evidence_artifacts describe subsequent full binary acquisition/decoding.",
+  "stage": "PRE_ACQUISITION_ONLY",
+  "threshold_changes": 0,
+  "training_ready": false,
+  "validation": {
+    "existing_focused_tests": {
+      "command": "venv/bin/python -B -m unittest ml.preprocessing.test_deterministic_flows ml.preprocessing.test_validate_iot23 ml.preprocessing.test_iot23_annotations ml.preprocessing.test_validate_iot23_disk",
+      "count": 67,
+      "result": "PASS"
+    },
+    "git_diff_check": "PASS; rerun after final documentation update",
+    "inline_source_count_provenance_checks": {
+      "evidence_file": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/reader_validation_checks.json",
+      "failed": 0,
+      "passed": 78
+    },
+    "new_runtime_logic_added": false,
+    "new_unit_tests": "No production code added. Focused real-artifact reader checks and existing regression suites validate this documentation/evidence-only update.",
+    "preservation": {
+      "authorized_report_updates": [
+        "documentation/integration_model/ctu13_scenario5_assessment.json",
+        "documentation/integration_model/ctu13_scenario5_assessment.md"
+      ],
+      "baseline_files": 1058,
+      "frozen_subset_record_hashes": [
+        {
+          "matches_release": true,
+          "path": "data/external/iot23/subsets/iot23-capture3-strong-v1/records.jsonl.gz",
+          "sha256": "2afc7174be5d46e3e0a42383420a668b0ddb47c2c47c2625e9ca3278e12a7d8d"
+        },
+        {
+          "matches_release": true,
+          "path": "data/external/iot23/subsets/iot23-capture34-strong-v1/records.jsonl",
+          "sha256": "16afd2f8f7158a9f71ee7641fd96e0213c2a90e69c341159a7932e5ec0b3b678"
+        },
+        {
+          "matches_release": true,
+          "path": "data/external/iot23/subsets/iot23-capture9-strong-v1/records.jsonl.gz",
+          "sha256": "868200a39e30b05b1bd34d38d34438ad8bf37475c632f2031124f14c0461e01d"
+        }
+      ],
+      "holdout_sha256": "1ac84b096895beda25b6872f8a9747834e82e19e19e16216070c8fa1670ffbd7",
+      "model_hashes": {
+        "ml/models/iot23-native-rf-integration-v1/model.joblib": "085514c8555f27619bf4a6cb5f51523c654c4122f5a16a111e8075bb87bf39a3",
+        "ml/training/random_forest_model.pkl": "0d3712afb303fdb8ae8fe8f71d0244a955b4d325518861fccd82e20879072f16"
+      },
+      "scope": "All1056nonreport existingfiles unchanged usingSHA256 wherepinned andsize/mtimeotherwise; additionally fullfrozen recordhashes verified; previous report snapshots matchoriginalbaseline hashes.",
+      "unchanged_protected_files": 1056,
+      "unexpected_changes": []
+    },
+    "previous_stage": {
+      "report_snapshot": "data/external/ctu13/CTU-Malware-Capture-Botnet-46/metadata/argus_reader_validation_v1/previous_assessment.json",
+      "scope": "Prior task result, preserved; not counted again as current execution",
+      "tests_passed": 149
+    },
+    "regression_tests": {
+      "command": "venv/bin/python -B -m unittest ml.preprocessing.test_compare_iot23_validated_groups ml.inference.test_compatibility_audit ml.inference.test_semantic_disposition ml.pipeline.test_offline ml.integration.test_offline_soc",
+      "count": 82,
+      "elapsed_seconds": 89.4,
+      "result": "PASS"
+    },
+    "repeat_complete_annotation_census": "BYTE_IDENTICAL",
+    "total_tests_passed": 149
+  }
+}
