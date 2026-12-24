@@ -306,7 +306,6 @@ def ftp_main(argv=None):
 
 
 def web_main(argv=None):
-    import uuid
     parser=argparse.ArgumentParser(description='Start PeelSight; perform sign-in activity in Chrome. Ctrl+C stops the server.')
     parser.add_argument('--workspace',type=Path,default=ROOT/'.peelsight-runtime/workspace')
     parser.add_argument('--no-browser',action='store_true')
@@ -320,7 +319,6 @@ def web_main(argv=None):
         if port_open(8766):
             raise DemoError('PeelSight is already running on port 8766. Stop that process before starting a fresh session.')
         demo=TeacherDemo(args.workspace)
-        session=uuid.uuid4().hex
         demo.server=subprocess.Popen([sys.executable,'-B','-m','ml.peelsight.server',
             '--workspace',str(demo.workspace),'--port','8766'],
             cwd=ROOT,stdout=demo.log('server.log'),stderr=subprocess.STDOUT,start_new_session=True)
@@ -332,7 +330,7 @@ def web_main(argv=None):
             except IntakeError:
                 return False
         demo.wait_for(ready,demo.server,timeout=180)
-        address=URL+'/signin?session='+session
+        address=URL+'/signin'
         print('PeelSight ready. Sign in through Chrome. Ctrl+C stops the project.\n'+address,flush=True)
         if not args.no_browser:
             subprocess.run(['/usr/bin/open','-a','Google Chrome',address],check=True)

@@ -7,7 +7,8 @@
 venv/bin/python -B -m ml.peelsight.teacher_demo
 ```
 
-Wait for Chrome to open the normal PeelSight sign-in page. Startup validates saved
+Use an initialized demo workspace with valid local operator credentials.
+Wait for Chrome to open `http://127.0.0.1:8766/signin`. Startup validates saved
 evidence and reports first. Keep the terminal open; browser mode needs no terminal
 login prompts, FTP service, administrator authorization or BPF changes.
 
@@ -18,8 +19,11 @@ login prompts, FTP service, administrator authorization or BPF changes.
 3. Enter the existing correct operator password and select **Sign in**.
 
 Expect rejection of the incorrect passwords and an overview after successful
-sign-in. Neither outcome starts or selects a new NIDS run. The private journal
-records verifier outcomes without passwords, authorization headers or cookies.
+sign-in. Neither outcome starts or selects a new NIDS run. The launcher leaves
+private authentication journaling disabled. The server only enables that
+journal with an explicit `--web-auth-session`. A session-qualified sign-in
+link must match an active journal or the server returns HTTP 409.
+Normal authentication, throttling and platform logging remain in effect.
 Existing network runs may still be visible. Historical authentication runs
 require explicit selection and allow authorized reads and existing exports only.
 

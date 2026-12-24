@@ -1,19 +1,26 @@
-"""Interactive input and owned-process cleanup; no privileges or traffic."""
+"""Teacher launcher, loopback sign-in and owned-process cleanup."""
 
 from contextlib import redirect_stdout, redirect_stderr
 from ftplib import error_perm
 import io
+import json
+import re
 from pathlib import Path
 import signal
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 import warnings
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
+from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
 
+from ml.demo.server import DemoHTTPServer
+from ml.demo.service import DemoService
 from ml.peelsight import teacher_demo as demo
 
 
@@ -189,7 +196,7 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout.strip(), 'True')
 
-    def test_default_launcher_opens_fresh_web_signin_without_ftp_or_password_prompts(self):
+    def launch_address(self):
         instance=Mock()
         instance.workspace=Path('/tmp/isolated-teacher-web-test')
         process=Mock()
@@ -203,11 +210,60 @@ class CleanupTests(unittest.TestCase):
             self.assertEqual(demo.main([]),0)
         self.assertNotIn('--web-auth-session',start.call_args.args[0])
         address=open_browser.call_args.args[0][-1]
-        self.assertTrue(address.startswith('http://127.0.0.1:8766/signin?session='))
         instance.start.assert_not_called()
         instance.begin_capture.assert_not_called()
         instance.close.assert_called_once()
         ftp_prompts.assert_not_called()
+        return address
+
+    def test_default_launcher_opens_fresh_web_signin_without_ftp_or_password_prompts(self):
+        self.assertEqual(self.launch_address(), 'http://127.0.0.1:8766/signin')
+
+    def test_launcher_url_signs_in_without_journal_or_detection(self):
+        root = Path(self.temp.name)
+        service = DemoService(root)
+        self.addCleanup(service.close)
+        server = DemoHTTPServer(0, service)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        origin = f'http://127.0.0.1:{server.server_port}'
+        with patch.object(demo, 'URL', origin):
+            address = self.launch_address()
+
+        browser = build_opener(ProxyHandler({}), HTTPCookieProcessor())
+        with browser.open(address, timeout=10) as page:
+            html = page.read().decode()
+        token = re.search(r'name="peelsight-login" content="([^"]+)"', html)
+        self.assertIsNotNone(token)
+        with self.assertRaises(HTTPError) as stale:
+            browser.open(origin + '/signin?session=' + 'b' * 32, timeout=10)
+        self.assertEqual(stale.exception.code, 409)
+        stale.exception.close()
+
+        credentials = demo.load_credentials(server.auth.local_credentials)
+        def login(password):
+            body = json.dumps(dict(credentials, password=password)).encode()
+            return browser.open(Request(origin + '/api/auth/login', data=body, headers={
+                'Content-Type': 'application/json', 'X-PeelSight-Login': token[1],
+            }), timeout=10)
+
+        for _ in range(6):
+            with self.assertRaises(HTTPError) as failed:
+                login('incorrect-demo-input')
+            self.assertEqual(failed.exception.code, 401)
+            failed.exception.close()
+        with login(credentials['password']) as response:
+            self.assertEqual(json.load(response)['redirect'], '/#page=overview')
+        with browser.open(origin + '/api/bootstrap', timeout=10) as response:
+            state = json.load(response)
+        self.assertEqual(state['user']['username'], credentials['username'])
+        self.assertEqual(state['runs'], [])
+        self.assertIsNone(server.browser_auth.capture)
+        self.assertFalse((root / 'auth-captures').exists())
+        self.assertFalse(list(root.glob('*/job.json')))
 
 
 if __name__ == '__main__':
