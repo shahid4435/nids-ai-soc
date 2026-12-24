@@ -17,7 +17,7 @@ import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
-from .service import DemoService, Conflict
+from .service import DemoService, Conflict, public_run
 from ml.peelsight.access import Accounts, credentials_header, load_credentials
 from ml.peelsight.storage import StorageLimit
 from ml.peelsight.operator_log import event
@@ -265,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
             if method == 'GET' and url.path == '/api/bootstrap':
                 return self._send(200, dict(token=self.server.auth.csrf(self.principal),
                     user=dict(username=self.principal.username, role=self.principal.role),
-                    captures=self._call(service.catalog), runs=self._call(service.list_runs),
+                    captures=self._call(service.catalog), runs=public_run(self._call(service.list_runs)),
                     workspace_reference=hashlib.sha256(str(service.directory).encode()).hexdigest()))
             if url.path == '/api/runs' and method == 'POST':
                 data = self._json()
@@ -285,7 +285,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Invalid incident reference')
             if method == 'GET':
                 if action == 'status':
-                    return self._send(200, self._call(service.status, identity))
+                    return self._send(200, public_run(self._call(service.status, identity)))
                 if action == 'view':
                     return self._send(200, self._call(service.view, identity, incident_id=incident_id))
                 if action == 'report':
@@ -304,7 +304,7 @@ class Handler(BaseHTTPRequestHandler):
                 if action == 'report':
                     if data:
                         raise ValueError('Report generation takes no options')
-                    return self._send(200, self._call(service.report, identity, incident_id=incident_id))
+                    return self._send(200, public_run(self._call(service.report, identity, incident_id=incident_id)))
             raise KeyError('Unknown route')
         except (TimeoutError, ConnectionResetError, BrokenPipeError):
             self._send(408, dict(error='Request input timed out or disconnected; no partial input was accepted'))
