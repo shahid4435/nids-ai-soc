@@ -120,10 +120,11 @@ not part of the supported deployment. The GUI-user LaunchAgent starts the instal
 CLI, restarts unsuccessful exits and retains private stdout/stderr; it adds no
 authentication or evidence shortcut.
 
-Every asset/API request passes Host/Origin checks and HTTP Basic authentication.
+Host and origin checks apply before dispatch. The sign-in form, its assets and
+login endpoint precede authentication. Protected routes accept Basic credentials
+or a browser session validated against the current account.
 Passwords are PBKDF2-SHA256 hashes in a private account file; initial setup also
-creates a private local operator credential file. No OAuth, login database or
-cookie session service exists. Bootstrap returns an account/configuration-bound,
+creates a private local operator credential file. Browser sessions expire after 15 minutes. Bootstrap returns an account/configuration-bound,
 process-local CSRF token for mutations. Restart/credential changes require refresh.
 Admin sees all; analyst/viewer sees owned runs/sources; viewer cannot mutate.
 Unassigned legacy resources are admin-only. HTTP never trusts a reviewer or owner
@@ -131,6 +132,8 @@ because a client supplied its name. A review payload's reviewer must match the
 authenticated account; stale target/history fails rather than overwriting judgment.
 
 Public HTTP surface is deliberately small:
+
+- GET `/signin`, `/signin.js`, `/signin.css` and POST `/api/auth/login` support browser access.
 
 | Route | Behavior |
 | --- | --- |
@@ -223,3 +226,26 @@ forwarding carries browser traffic. The application still authenticates each use
 Host accounts/keys/firewall and GUI-session availability are operator prerequisites.
 Same-host encrypted transport was tested; second-machine reachability remains an
 explicit validation gap. RF remains unavailable regardless of source or transport.
+
+## Network evidence and platform history
+
+The offline pipeline preserves source identity, timestamps and packet references
+through FTP observations and rule alerts. Correlation groups related evidence
+into incidents. Analysts can review network incidents and generate reports.
+ATT&CK mappings remain candidates. Only supported network observations enter
+this path, including PCAP from completed bounded acquisition.
+
+`BrowserAuth.login` verifies accounts and may record outcomes in a private,
+bounded audit journal. Even with `--web-auth-session`, sealing the journal returns
+the user to the overview. It supplies no selectable capture, new run, alert,
+incident, ATT&CK candidate or report. Keep journals private because usernames,
+endpoint metadata and times can identify users.
+
+`DemoService` and the versioned store and incident adapters recover saved
+`auth:` runs as explicitly labeled historical platform audit. The dashboard
+excludes them from automatic selection. Authorized readers can open them
+explicitly and export existing JSON and Markdown reports. New reviews,
+recommendation publication and report generation are forbidden, including
+direct legacy review writes. Replay checks the known original serializer
+digest against provenance and rejects unknown digests. Preserve the files
+in place. A local integrity digest provides no external signature.

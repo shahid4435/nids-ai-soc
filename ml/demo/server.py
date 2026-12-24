@@ -33,9 +33,11 @@ class DemoHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, port, service, *, users_file=None, max_connections=16,
                  input_timeout=10, operation_timeout=15, rate_limit=300,
-                 max_response_bytes=32 * 1024**2):
+                 max_response_bytes=32 * 1024**2, web_auth_session=None):
         self.service = service
         self.auth = Accounts(service.directory, users_file)
+        from ml.peelsight.browser_auth import BrowserAuth
+        self.browser_auth = BrowserAuth(self.auth, service, web_auth_session)
         self.token = secrets.token_urlsafe(32)  # Compatibility for trusted local test clients.
         if users_file is None and self.auth.local_credentials.exists():
             principal = self.auth.authenticate(credentials_header(load_credentials(self.auth.local_credentials)))
@@ -66,6 +68,11 @@ class DemoHTTPServer(ThreadingHTTPServer):
             if consume:
                 queue.append(now)
             return False
+
+    def server_close(self):
+        super().server_close()
+        if hasattr(self,'browser_auth'):
+            self.browser_auth.close()
 
     def process_request(self, request, client_address):
         if not self.slots.acquire(blocking=False):
@@ -136,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
         self._finish_input()
         super().finish()
 
-    def _send(self, status, data, kind='application/json', *, filename=None):
+    def _send(self, status, data, kind='application/json', *, filename=None, challenge=True, cookie=None):
         self._finish_input()
         body = (json.dumps(data, allow_nan=False).encode() if kind == 'application/json'
                 and not isinstance(data, bytes) else data)
@@ -150,8 +157,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.send_header('Referrer-Policy', 'no-referrer')
-        if status == 401:
+        if status == 401 and challenge:
             self.send_header('WWW-Authenticate', 'Basic realm="PeelSight", charset="UTF-8"')
+        if cookie:
+            self.send_header('Set-Cookie', cookie)
         if status in (429, 503):
             self.send_header('Retry-After', '60' if status == 429 else '1')
         if filename:
@@ -209,7 +218,9 @@ class Handler(BaseHTTPRequestHandler):
             raise RateLimited('Too many failed authentication attempts; retry later')
         if len(self.headers.get_all('Authorization', [])) > 1:
             raise LoginRequired('Authentication required')
-        principal = self.server.auth.authenticate(self.headers.get('Authorization'))
+        header = self.headers.get('Authorization')
+        principal = (self.server.auth.authenticate(header) if header is not None
+                     else self.server.browser_auth.authenticate(self.headers.get('Cookie')))
         if principal is None:
             self.server.limited(key, 30)
             raise LoginRequired('Authentication required')
@@ -228,12 +239,25 @@ class Handler(BaseHTTPRequestHandler):
     def _dispatch(self, method):
         try:
             self._local()
+            url = urlsplit(self.path)
+            if method == 'GET' and url.path in ('/signin','/signin.js','/signin.css'):
+                requested = parse_qs(url.query).get('session',[None])[0]
+                capture = self.server.browser_auth.capture
+                if requested and (capture is None or requested != capture.directory.name):
+                    raise Conflict('This sign-in address belongs to an older session; use the current launcher window.')
+                name = {'/signin':'signin.html','/signin.js':'signin.js','/signin.css':'signin.css'}[url.path]
+                body = (STATIC / name).read_bytes()
+                kind = 'text/javascript' if name.endswith('.js') else 'text/css' if name.endswith('.css') else 'text/html'
+                if name.endswith('.html'):
+                    body = body.replace(b'LOGIN_CSRF', self.server.browser_auth.csrf.encode())
+                return self._send(200, body, kind)
+            if method == 'POST' and url.path == '/api/auth/login':
+                return self._browser_login()
             self._authenticate()
             if method == 'GET':
                 if self.headers.get('Content-Length') not in (None, '0'):
                     raise ValueError('GET request bodies are unsupported')
                 self._finish_input()
-            url = urlsplit(self.path)
             service = self.server.service
             if method == 'GET' and url.path in ASSETS:
                 name, kind = ASSETS[url.path]
@@ -310,6 +334,34 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self._dispatch('POST')
 
+    def _browser_login(self):
+        key=('login',self.client_address[0])
+        if self.server.limited(key,30,consume=False):
+            raise RateLimited('Too many failed authentication attempts; retry later')
+        if not secrets.compare_digest(self.headers.get('X-PeelSight-Login',''), self.server.browser_auth.csrf):
+            raise PermissionError('Reload the sign-in page before submitting')
+        if self.headers.get_content_type() != 'application/json':
+            raise ValueError('Expected application/json')
+        lengths=self.headers.get_all('Content-Length',[])
+        if len(lengths)!=1 or not lengths[0].isdigit() or not 0<int(lengths[0])<=8192:
+            raise ValueError('Invalid sign-in request length')
+        raw=self.rfile.read(int(lengths[0]))
+        self._finish_input()
+        if len(raw)!=int(lengths[0]):
+            raise ValueError('Incomplete sign-in request')
+        data=json.loads(raw)
+        if not isinstance(data,dict) or set(data)!={'username','password'}:
+            raise ValueError('Invalid sign-in request')
+        def permit(principal):
+            if self.server.limited(('user',principal.username),self.server.rate_limit):
+                raise RateLimited('Account request rate exceeded; retry later')
+        result=self.server.browser_auth.login(data['username'],data['password'],
+                    self.client_address,self.server.server_port,self.headers.get('Cookie'),permit=permit)
+        if result is None:
+            self.server.limited(key,30)
+            return self._send(401,dict(error='Sign-in failed. Check your username and password.'),challenge=False)
+        return self._send(200,dict(redirect=result['redirect']),cookie=result['cookie'])
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='peelsight', description='PeelSight — network detection and investigation in Local mode.')
@@ -317,6 +369,7 @@ def main(argv=None):
                         help='Evidence workspace (default: /tmp/peelsight-workspace)')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--users-file', type=Path, help='Private hashed account configuration; defaults to workspace-managed accounts')
+    parser.add_argument('--web-auth-session', help='Capture bounded server authentication events for this local session')
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error('Port must be between 1 and 65535')
@@ -326,7 +379,10 @@ def main(argv=None):
         parser.error(str(exc))
     try:
         try:
-            server = DemoHTTPServer(args.port, service, **({'users_file': args.users_file} if args.users_file else {}))
+            options = {'users_file': args.users_file} if args.users_file else {}
+            if args.web_auth_session:
+                options['web_auth_session'] = args.web_auth_session
+            server = DemoHTTPServer(args.port, service, **options)
             service.budget.check()
         except (OSError, ValueError) as exc:
             if 'server' in locals():
