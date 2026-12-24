@@ -59,3 +59,10 @@ def port_cases():
             Scenario("PS-002", "positive", positive, 1,
                      (evidence("PS-002", 1), evidence("PS-002", 2), evidence("PS-002", 3))))
 
+
+def require_synthetic(rows):
+    """Reject unlabelled capture or evidence namespaces in fixture batches."""
+    for row in rows:
+        if not row.capture_id.startswith("synthetic:capture:sha256:") or not all(
+                ref.startswith("synthetic:") for ref in row.evidence_refs):
+            raise ValueError("Expected synthetic capture and evidence references")

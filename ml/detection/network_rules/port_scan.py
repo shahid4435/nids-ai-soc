@@ -1,8 +1,8 @@
 """N03: first observed destination-port diversity crossing per packet group."""
 from collections import OrderedDict
-from ipaddress import ip_address
 
 from .contracts import Candidate, Endpoint, EvaluationResult, Threshold
+from .evidence import canonical_ip, packet_identity
 from .validation import prepare
 
 
@@ -37,32 +37,19 @@ def evaluate(observations, *, min_ports, window_ns):
     captures, excluded = batch
     findings = []
     evaluated = missing = 0
-    for capture_id, rows in captures.items():
+    for rows in captures.values():
         seen = {}
+        counted = set()
         windows = {}
         crossed = set()
         for row in rows:
-            # Prefer original packet identifiers over shared contextual references.
-            packets = tuple(r for r in row.evidence_refs if "#packet=" in r)
-            if any(r.split("#packet=", 1)[0] != capture_id for r in packets):
-                return EvaluationResult("invalid_input", limitations=("Packet capture mismatch",))
-            refs = packets or row.evidence_refs
-            src = str(ip_address(row.source.ip))
-            dst = str(ip_address(row.destination.ip))
-            key = (src, dst, row.protocol)
-            port = row.destination.port
-            facts = (key, row.source.port, port, row.timestamp_ns, row.tcp_flags)
-            duplicate = False
-            for ref in refs:
-                if ref in seen:
-                    if seen[ref] != facts:
-                        return EvaluationResult("invalid_input", limitations=("Conflicting packet evidence",))
-                    duplicate = True
-                seen[ref] = facts
-            if duplicate:
+            try:
+                ref, _ = packet_identity(row, seen)
+            except ValueError as exc:
+                return EvaluationResult("invalid_input", limitations=(str(exc),))
+            if ref is None or ref in counted:
                 excluded += 1
                 continue
-
             if row.protocol == "TCP":
                 if row.tcp_flags is None:
                     missing += 1
@@ -72,6 +59,9 @@ def evaluate(observations, *, min_ports, window_ns):
                 if (row.tcp_flags & 0x17) != 0x02:
                     excluded += 1
                     continue
+            counted.add(ref)
+            key = (str(canonical_ip(row.source.ip)), str(canonical_ip(row.destination.ip)), row.protocol)
+            port = row.destination.port
             evaluated += 1
             if key in crossed:
                 continue
@@ -90,9 +80,8 @@ def evaluate(observations, *, min_ports, window_ns):
 
     notes = ("TCP packets without flags were excluded.",) if missing else ()
     if excluded > missing:
-        notes += ("Duplicate, unsupported or nonqualifying observations were excluded.",)
+        notes += ("Excluded duplicates, unsupported traffic or packets lacking eligible evidence.",)
     if captures and not evaluated:
         return EvaluationResult("insufficient_evidence", excluded_count=excluded,
                                 limitations=notes + ("No qualifying packet evidence.",))
     return EvaluationResult("evaluated", tuple(findings), evaluated, excluded, notes)
-

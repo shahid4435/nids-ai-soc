@@ -1,44 +1,9 @@
 """N04: observed destination packet concentration, independent of initiation."""
 from collections import deque
-from ipaddress import ip_address
-import re
 
 from .contracts import Candidate, Endpoint, EvaluationResult, Threshold
+from .evidence import canonical_ip, packet_identity
 from .validation import prepare
-
-
-def _packet_ref(row):
-    """One observation can identify only one original capture ordinal."""
-    refs = set()
-    for ref in row.evidence_refs:
-        prefix, marker, ordinal = ref.partition("#packet=")
-        if marker:
-            if prefix != row.capture_id or not re.fullmatch("[1-9][0-9]*", ordinal):
-                raise ValueError("Invalid or foreign packet reference")
-            refs.add(ref)
-    if len(refs) > 1:
-        raise ValueError("Ambiguous packet identity")
-    return next(iter(refs), None)
-
-
-def _duplicate(seen, ref, row, key):
-    # Optional measurements can be absent on one representation. Remember any
-    # supplied values so later contradictions are still caught after crossing.
-    facts = (key, row.timestamp_ns, ip_address(row.source.ip), row.source.port,
-             row.destination.port)
-    flags, size = row.tcp_flags, row.packet_bytes
-    previous = seen.get(ref)
-    if previous is not None:
-        old, old_flags, old_size = previous
-        if flags is None:
-            flags = old_flags
-        if size is None:
-            size = old_size
-        if (facts != old or (old_flags is not None and old_flags != flags)
-                or (old_size is not None and old_size != size)):
-            raise ValueError("Contradictory packet evidence")
-    seen[ref] = facts, flags, size
-    return previous is not None
 
 
 def _finding(row, dst, active, threshold):
@@ -82,15 +47,15 @@ def evaluate(observations, *, min_packets, window_ns):
         windows = {}
         crossed = set()
         for row in rows:
-            dst = str(ip_address(row.destination.ip))
+            dst = str(canonical_ip(row.destination.ip))
             key = (dst, row.protocol)
             try:
-                ref = _packet_ref(row)
+                ref, duplicate = packet_identity(row, seen)
                 if ref is None:
                     missing += 1
                     excluded += 1
                     continue
-                if _duplicate(seen, ref, row, key):
+                if duplicate:
                     excluded += 1
                     continue
             except ValueError as exc:
@@ -120,4 +85,3 @@ def evaluate(observations, *, min_packets, window_ns):
         notes.append("Excluded duplicate or unsupported observations.")
     status = "insufficient_evidence" if missing and not evaluated else "evaluated"
     return EvaluationResult(status, tuple(findings), evaluated, excluded, tuple(notes))
-

@@ -1,21 +1,14 @@
 """First distinct destination-host crossing per observed source and protocol."""
 from collections import OrderedDict
-from ipaddress import ip_address, ip_network
+from ipaddress import ip_network
 
 from .contracts import Candidate, Endpoint, EvaluationResult, Threshold
-from .dos_like import _duplicate, _packet_ref
+from .evidence import canonical_ip, packet_identity
 from .validation import prepare
 
 
 _THIS_NETWORK = ip_network("0.0.0.0/8")
 _RESERVED = ip_network("240.0.0.0/4")  # Includes the limited broadcast address.
-
-
-def _address(value):
-    address = ip_address(value)
-    if address.version == 6 and address.ipv4_mapped is not None:
-        return address.ipv4_mapped
-    return address
 
 
 def _eligible(row, dst):
@@ -61,13 +54,11 @@ def evaluate(observations, *, min_hosts, window_ns):
         windows = {}
         crossed = set()
         for row in rows:
-            dst = _address(row.destination.ip)
+            dst = canonical_ip(row.destination.ip)
             # Validate every representation even after crossing. An alias with
             # missing flags must not hide a later, fully evidenced SYN.
             try:
-                ref = _packet_ref(row)
-                if ref is not None:
-                    _duplicate(seen, ref, row, (dst, row.protocol))
+                ref, _ = packet_identity(row, seen)
             except ValueError as exc:
                 return EvaluationResult("invalid_input", limitations=(str(exc),))
             if ref is None or ref in counted or not _eligible(row, dst):
@@ -75,7 +66,7 @@ def evaluate(observations, *, min_hosts, window_ns):
                 continue
             counted.add(ref)
             evaluated += 1
-            src = _address(row.source.ip)
+            src = canonical_ip(row.source.ip)
             key = (src, row.protocol)
             if key in crossed:
                 continue
@@ -99,4 +90,3 @@ def evaluate(observations, *, min_hosts, window_ns):
         return EvaluationResult("insufficient_evidence", excluded_count=excluded,
                                 limitations=("No eligible packets with capture-linked evidence.",))
     return EvaluationResult("evaluated", tuple(findings), evaluated, excluded, notes)
-
