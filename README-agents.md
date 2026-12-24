@@ -1,6 +1,6 @@
 # PeelSight | Codex workflow
 
-Six role guides support manual work in VS Code; there is no delegation, background automation or external project-management service. The Planner owns `ROADMAP.md`, `TASKS.md`, `PROJECT_STATE.md` and `CHANGELOG.md`.
+Six role guides support manual work and explicitly activated [supervised orchestration](coordination/README.md). The Planner owns `ROADMAP.md`, `TASKS.md`, `PROJECT_STATE.md` and `CHANGELOG.md`.
 
 ## Start an assignment
 
@@ -9,16 +9,9 @@ Six role guides support manual work in VS Code; there is no delegation, backgrou
 3. Inspect `git status --short --branch` and relevant diff. Preserve all existing work and identify sensitive path categories without exposing values.
 4. Reuse prior evidence only when the revision and dirty scope still match. Inspect only relevant entry points, callers, schemas and tests. Do not scan large datasets/models or execute tests unless requested by the task.
 
-## Immediate queue
+## Task selection
 
-| Task | Agent | Status | Handoff |
-|---|---|---|---|
-| A01 | Planner | DONE (historical report) | A01 report is historical context at `a7df036`, not current verification. |
-| A02 / A03 | Tester / Security Reviewer | DONE | Historical baseline and security review. |
-| N01a / N01 | Builder / Tester | DONE | Phase 1 accepted by Tester and Security Reviewer. |
-| N02 | Tester | READY | Unstarted. Verify PCAP evidence and run isolation with Security Reviewer signoff. |
-
-Full priorities and dependencies live in `TASKS.md`; phase objectives live in `ROADMAP.md`.
+Use TASKS.md and PROJECT_STATE.md for live status. The parent follows agents/orchestrator.md for coordinated work. Planner retains exclusive tracker ownership.
 
 ## Role prompts
 

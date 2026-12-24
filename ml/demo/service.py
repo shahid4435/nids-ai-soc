@@ -26,6 +26,38 @@ from ml.incidents.reporting import IncidentReporter
 from ml.integration.offline_soc import audit_chain as ftp_audit_chain
 
 
+def public_run(value):
+    """Project run data without local paths, including nested evidence and report audits."""
+    if isinstance(value, dict):
+        return {key: public_run(item) for key, item in value.items()
+                if key not in ('original_path', 'report_paths', 'stored_capture_path',
+                               'stored_capture_reference')}
+    if isinstance(value, (list, tuple)):
+        return [public_run(item) for item in value]
+    return value
+
+
+def _network_download(repo, model, format):
+    """Project a verified private snapshot without changing its source identity."""
+    notice = ('Path-redacted presentation. The report ID and digests refer to the '
+              'private source report and its artifacts, not this download.')
+    presentation = public_run(model)
+    presentation['download_notice'] = notice
+    payload = json.dumps(presentation, indent=2, allow_nan=False)
+    if format == 'json':
+        return payload + '\n'
+
+    # The reporter validates the full model. Keep its escaped narrative, then
+    # replace the private appendix in full. Fail closed if its layout changes.
+    markdown = IncidentReporter(repo).markdown(model)
+    body, marker, _ = markdown.partition('\n## Validated JSON appendix\n')
+    if not marker:
+        raise ValueError('Missing report appendix')
+    body = body.replace('validated JSON appendix', 'path-redacted JSON appendix')
+    fence = '`' * max(3, 1 + max((len(r) for r in re.findall(r'`+', payload)), default=0))
+    return f'{notice}\n\n{body}\n## Path-redacted JSON appendix\n\n{fence}json\n{payload}\n{fence}\n'
+
+
 def audit_chain(root, *args, **kwargs):
     from ml.peelsight.web_auth_evidence import is_web_store
     if is_web_store(Path(root) / 'evidence'):
@@ -461,9 +493,9 @@ class DemoService:
                         name: getattr(repo, 'load_' + name)(incident_id)
                         for name in ('observables', 'timeline', 'analysis', 'ai_analysis', 'attack_mappings')
                     }
-                return response
+                return public_run(response)
             if incident_id is None:
-                return response
+                return public_run(response)
             investigation = Investigator(repo).investigate(incident_id)
             report = IncidentReporter(repo).generate(incident_id)
             mappings = report['sections']['attack_mappings']['data']['mappings']
@@ -471,7 +503,7 @@ class DemoService:
             response.update(investigation=investigation, presentation=report,
                             review_target=repo.review_target(incident_id, mapping_id),
                             latest_review_id=report['sections']['analyst_reviews']['data']['latest_review_id'])
-            return response
+            return public_run(response)
 
     def review(self, run_id, *, decision, reviewer, rationale, expected_target_sha256,
                mapping_id, expected_latest_review_id, incident_id=None, principal=None):
@@ -552,5 +584,7 @@ class DemoService:
             if selected['report_id'] is None:
                 raise Conflict('Generate the current incident report first')
             model = repo.load_report(incident_id, selected['report_id'])
+            if not job['capture'].startswith('auth:'):
+                return _network_download(repo, model, format)
             return (json.dumps(model, indent=2, allow_nan=False) + '\n' if format == 'json'
                     else IncidentReporter(repo).markdown(model))

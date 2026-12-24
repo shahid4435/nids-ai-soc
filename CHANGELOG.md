@@ -53,3 +53,32 @@ This supersedes the earlier presentation, write and restart failures.
 - Browser authentication remained platform-only. Three historical mutations were rejected. All 23 files retained identical hashes and modification times. Restart succeeded and an unknown serializer digest was rejected. Authorized historical exports and legitimate network reviews and reports worked.
 - FTP produced 30 sessions, 30 attempts and one alert each for `FTP_LOGIN_SESSION_BURST_V1` and `FTP_PASS_FAILURE_BURST_V1`.
 - Documenter corrected architecture, access and demo guidance. Planner closed N01a and N01, opened Phase 2 with N02 READY for Tester (unstarted), and documented branch ownership and publication gates. A permanent original-source compatibility regression remains optional. Publication is pending.
+
+## 2026-12-25 — N02 pilot failed acceptance
+
+At `1595ac0` on `feature/core-stabilization` with pre-pilot dirty inventory digest prefix `5c64ee86`, independent native Tester `n02tester` and Security Reviewer `n02security` both returned FAIL. Planner reconciled their handoffs without rerunning product tests.
+
+- PASS for 151 unique Python tests with zero failures, errors or skips. Chrome `ml/demo/browser_sources_smoke.mjs` passed with three synthetic runs including stale responses, provenance and scoped reviews. Restart, tampering rejection, duplicate processing checks and platform login isolation passed in the exercised cases. The FTP control produced 30 sessions, 30 attempts and two expected alerts.
+- HIGH N02a. Float conversion at `ml/detection/inspect_ftp_pcap.py:152` feeds `ml/pipeline/offline.py:56,108` and `ml/detection/ftp_attempt_rule.py:170`. In a synthetic nanosecond capture with five 530 replies at 15-second intervals, delaying the fifth by 1 ns produced a false alert and incident. A 1000 ns delay correctly produced neither. The coordinator also replayed 25 packets from `ml.pipeline.test_offline.conversation([530]*5)` at 1 ns increments. Times collapsed to one value with zero attempts and alerts, versus five attempts and one alert at 1 µs increments.
+- HIGH N02b. On separate disposable copies of a valid PCAP, remove the last byte or append a stray byte. Standalone `offline.run` saved reloadable evidence for both malformed inputs (`ml/pipeline/offline.py:33–61,166–171`). The stricter `capture.inspect_pcap` rejected both.
+- LOW N02c. An authorized network run view disclosed the absolute `capture.original_path` recorded at `ml/pipeline/offline.py:149` through `ml/demo/service.py:446–450` and `ml/demo/server.py:290`. Minimize presentation while retaining original provenance.
+- N02 moved from READY to BLOCKED. See TASKS.md for corrective scopes. The coordinator stopped for owner review. No repair, publication or subsequent task started.
+
+## 2026-12-25 — N02a accepted
+
+At `1595ac0` plus working changes to FTP detection, offline evidence, schema and incident processing, Tester `atest` (99-boundary) and Security Reviewer `asec` (epoch-edges) independently recorded PASS. Architecture documentation passed review by `adocs`. Planner reconciled persisted verdicts without rerunning tests. See `ml/pipeline/test_exact_time.py` for timing, replay and legacy compatibility cases. Owner authorized N02b then N02c before fresh N02 acceptance. Publication remains pending.
+
+## 2026-12-25 — N02b accepted
+
+At `1595ac0` plus working changes (inventory `f9c188e2`), standalone validation in `ml/pipeline/offline.py` passed independent review. Tester `testb` reported 20 passes and no skips in `ml.pipeline.test_offline`. Removing or adding one byte caused rejection without output. Valid replay retained digests and provenance. Security Reviewer `secb` passed three targeted tests, verified four classic PCAP formats and confirmed rejection of 28 malformed or over-limit variants. Documenter `docb` updated architecture guidance. N02c precedes full N02 reassessment.
+
+## 2026-12-25 — N02c accepted
+
+At `1595ac0` plus working changes (inventory `da9033da`), initial Tester review passed but Security reproduced absolute capture paths in JSON and Markdown downloads. After one correction, all four `ml.demo.test_demo.HTTPTests` passed. Independent Tester `retestc` and Security Reviewer `resecc` confirmed path removal from network views and both downloads, source report identity, unchanged private evidence hashes and denial for another analyst. Documenter `docc` updated architecture guidance. Full N02 reassessment remains pending.
+
+
+## 2026-12-25 — N02 reassessment passed
+
+On `feature/core-stabilization` at `1595ac0` plus working changes (inventory `da9033da`), independent Tester `ntest` and Security Reviewer `nsec` passed 84 and 37 overlapping tests respectively. The FTP control produced 30 sessions, 30 attempts and both expected alerts. The 1 ns and 1 µs fixtures each produced five attempts and one alert. Inclusive timing boundaries, malformed input rejection, evidence references, provenance, recovery, run isolation and path privacy passed. Six failed platform logins and one success stayed audit-only.
+
+The parent recorded 369 scoped Python passes including loopback HTTP. One standalone FTP suite import failed initially. Running `PYTHONPATH=ml/detection:. ./venv/bin/python -B -m unittest ml.detection.test_ftp_attempt_rule` resolved the import and passed 12 tests, bringing the scoped total to 381 with no skips. Three Node authentication tests passed. Direct dashboard JavaScript checks across three synthetic runs and four views passed evidence hash, scoped report link and stale selection checks. A Chrome rerun was declined and remains UNVERIFIED. The earlier pilot browser result applies only to that pilot. Architecture guidance was updated. Publication verification remains separate.
