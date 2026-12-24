@@ -114,6 +114,9 @@ class WorkspaceBudget:
             if resource:
                 base = self.directory if resource == 'runs' else self.directory / 'captures'
                 count = sum(1 for path in base.glob('*') if re.fullmatch('[0-9a-f]{32}', path.name))
+                if resource == 'captures':
+                    count += sum(1 for path in (self.directory / 'auth-captures').glob('*')
+                                 if re.fullmatch('[0-9a-f]{32}', path.name))
                 if count >= self.limits['max_' + resource]:
                     raise StorageLimit(f'Workspace {resource} limit reached; existing records were preserved')
             if used + reserved + amount + 65536 > self.limits['max_bytes']:
