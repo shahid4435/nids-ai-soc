@@ -208,7 +208,7 @@ class TimelineTests(unittest.TestCase):
         self.assertNotIn("secret-fixture", encode(timeline).decode())
 
     def test_bounded_output_no_silent_truncation(self):
-        with patch("ml.incidents.timeline.MAX_ENTRIES", 1):
+        with patch("ml.incidents._ftp_timeline_v1.MAX_ENTRIES", 1):
             with self.assertRaisesRegex(ValueError, "no truncation"):
                 self.generate()
 
