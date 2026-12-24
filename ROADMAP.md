@@ -6,7 +6,7 @@ Milestones are not completion claims. Phase status reflects planning order; capa
 |---|---:|---|---|---|---|---|
 | 0 — Repository stabilization | P0 | Establish reproducible baseline, reconcile dirty work and known risks. | None | Planner, Tester, Security Reviewer | A02 baseline report and A03 review recorded at current revision. | DONE for baseline/review; product readiness is not implied |
 | 1 — Browser authentication separation | P0 | Keep account/access audit separate from network threat detection. | Phase 0 | Builder, Tester, Security Reviewer | N01a retires auth-to-NIDS creation while preserving auth controls/history; N01 proves zero auth-derived NIDS alerts/incidents and FTP positive control. | DONE — N01a and N01 accepted by Tester and Security Reviewer on 2026-12-24 |
-| 2 — Evidence integrity verification | P0 | Verify provenance, references, timestamps, malformed input and run isolation. | Phase 0 and N01a | Tester, Security Reviewer | N02 criteria pass on authorized/synthetic fixtures with reproducible evidence. | CURRENT — N02 READY for Tester, unstarted |
+| 2 — Evidence integrity verification | P0 | Verify provenance, references, timestamps, malformed input and run isolation. | Phase 0 and N01a | Tester, Security Reviewer | N02 criteria pass on authorized/synthetic fixtures with reproducible evidence. | ACCEPTED — N02 passed scoped reassessment |
 | 3 — Core network intrusion detection | P1 | Establish and improve network rule coverage, beginning with verified gaps. | Phase 2 | Planner, Builder, Tester, Security Reviewer | N03/N04 or scoped replacements define boundaries and demonstrate positives/benign controls; no unsupported coverage claims. | PLANNED; scope unverified |
 | 4 — Continuous live monitoring | P1 | Assess and, only when approved, develop continuous acquisition and operational controls. | Phases 1–3 | Planner, Builder, Tester, Security Reviewer | L01 assessment first; separate approved task must prove authorized lifecycle, stop behavior, loss reporting and evidence integrity. | PLANNED; currently documented unavailable |
 | 5 — SOC investigation and incident management | P1 | Verify incident lifecycle, evidence-linked analysis, review and reporting. | Phases 1–3 | Tester, Security Reviewer, Documenter | I01 and R01 verify evidence grounding, uncertainty, analyst control and end-to-end records. | PLANNED |
@@ -19,10 +19,10 @@ Milestones are not completion claims. Phase status reflects planning order; capa
 ## Immediate sequence
 
 Phase 0 baseline and review are complete. Phase 1 passed on `a7df036` plus
-reviewed uncommitted changes. Phase 2 opens with N02 assigned to Tester.
-A02, A03 and N01a are complete. Security review remains required for N02.
+reviewed uncommitted changes. Phase 2 passed independent N02 reassessment after N02a, N02b and N02c.
+N03 is the next Phase 3 candidate for scoping. No subsequent phase has started.
 See [current evidence](PROJECT_STATE.md) and [dependencies](TASKS.md).
 
 ## Current register counts
 
-15 tasks including N01a. P0 6, P1 8, P2 1. DONE 5, READY 1, BACKLOG 9, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
+18 tasks including corrective children. P0 8, P1 8, P2 2. DONE 9, READY 0, BACKLOG 9, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.

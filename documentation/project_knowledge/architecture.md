@@ -144,7 +144,14 @@ Public HTTP surface is deliberately small:
 | `GET /api/runs/<run>/status` | Authorized job progress/failure |
 | `POST /api/runs/<run>/review` | Exact fields, authenticated reviewer, current target/history |
 | `POST /api/runs/<run>/report` | Generate audited selected-incident report after review |
-| `GET /api/runs/<run>/report?format=json` or `markdown` | Authorized verified report attachment |
+| `GET /api/runs/<run>/report?format=json` or `markdown` | Authorized attachment from a verified report |
+
+Network run views and HTTP status responses omit local capture and report
+paths. Run access checks also apply to downloads. JSON and Markdown downloads
+for network incidents carry a path-redaction notice. Their report ID and
+digests identify the private source report and its artifacts. They cannot
+verify the downloaded bytes. The private workspace retains the original
+capture provenance and report snapshot for verification.
 
 No arbitrary path, workspace selection, raw PCAP download, upload, capture launch,
 OS command, response execution or external-provider configuration endpoint exists.
@@ -234,6 +241,27 @@ through FTP observations and rule alerts. Correlation groups related evidence
 into incidents. Analysts can review network incidents and generate reports.
 ATT&CK mappings remain candidates. Only supported network observations enter
 this path, including PCAP from completed bounded acquisition.
+
+Standalone replay validates the entire classic PCAP before saving evidence.
+It rejects incomplete headers, truncated packets, invalid timestamp fractions
+and stray trailing bytes. Replay preserves file order even when timestamps
+move backwards. Bounded acquisition rejects backwards timestamps.
+
+New FTP evidence records the PCAP's microsecond or nanosecond resolution.
+Packet records retain integer epoch nanoseconds and exact decimal seconds.
+Both burst rules include observations exactly 60 seconds apart and exclude
+those 1 ns farther apart. Packet ordinals preserve capture order, but tied
+command and reply times leave direction ordering ambiguous, so pairing
+excludes that session. Older bundles without `timestamp_resolution` replay
+through the original FTP adapters without inferring missing precision.
+
+From the repository root, check container validation, timing and replay with
+the prepared Python environment. Use verbose output to see which saved
+capture checks skip when local fixtures are absent.
+
+```sh
+./venv/bin/python -B -m unittest -v ml.pipeline.test_offline ml.pipeline.test_exact_time
+```
 
 `BrowserAuth.login` verifies accounts and may record outcomes in a private,
 bounded audit journal. Even with `--web-auth-session`, sealing the journal returns
