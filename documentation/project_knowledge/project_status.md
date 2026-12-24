@@ -1,6 +1,6 @@
 # Current project status and evidence limits
 
-**23 October 2026 · PeelSight 0.1.2 · controlled single-instance target.**
+**24 December 2026 · PeelSight 0.1.2 · controlled single-instance target.**
 **Conditionally validated; final rollout acceptance is not closed.** The implemented
 product is a bounded, authenticated rule/evidence-to-report SOC application. It is
 not a validated general-purpose real-network ML detector or continuously monitoring
@@ -32,7 +32,7 @@ Status meanings:
 | Response recommendations | Implemented / validated | Three conservative review-bound preservation/log/session-investigation proposals | Requires separate analyst approval, no automatic action/containment/execution |
 | Reporting | Implemented / validated | Verified stage inventory, latest review, cross-stage audit, JSON/Markdown artifacts/attachments | Source/review changes invalidate current report navigation; no automatic rewrite/migration, no PDF exporter |
 | Dashboard | Implemented / validated | Existing HTML/CSS/JS, scoped 0/many incident workflow, evidence drawer, status, responsive Light/Dark, persisted theme | Local active/Live disabled; no fabricated devices/activity/metrics or arbitrary ingestion/provider controls |
-| Authentication/authorization | Implemented / validated | Basic/PBKDF2, private accounts, admin/analyst/viewer ownership/roles, account CSRF, reviewer binding and protected assets/exports | Loopback/SSH transport and trusted host required; max 32 accounts, browser-managed Basic credentials; no enterprise identity or distinct host-account provisioning automation |
+| Authentication/authorization | Implemented / validated | Browser sessions and Basic/PBKDF2, private accounts, admin/analyst/viewer ownership/roles, account CSRF, reviewer binding and protected assets/exports | Loopback/SSH transport and trusted host required; max 32 accounts, browser-managed Basic credentials; no enterprise identity or distinct host-account provisioning automation |
 | HTTP/storage bounds | Implemented / validated | Finite connections/body/timeouts/rate/response and aggregate byte/count/reservation guards | Not OS disk quotas or measured sustained ten-user capacity; analysis serialized |
 | Persistence/recovery | Implemented / validated within existing format | Atomic fsync publication, process/maintenance locks, interrupted-state recording, committed corruption refusal | Multi-file review/report crash sequences not fully transactional; standalone mutating CLIs require server stopped |
 | Packaging | Implemented / validated | 0.1.2 wheel, explicit console commands, Scapy-only runtime/assets/knowledge, clean environment outside checkout | Many current source files untracked; ignored datasets/fixture not shipped; archive exact wheel for existing evidence |
@@ -45,6 +45,22 @@ Status meanings:
 | Operational ML inference | **Blocked: `pcap_unvalidated`** | Explicit unavailable status/events and strict fail-closed interfaces | No operational scoring/model loading; historical 78-feature semantics unresolved and native v1 inadequate |
 | V2 ML/data gate | Proposed/screened, **blocked** | Requirements, source screening, reserved unacquired H candidate and strict reusable validation tools | No accepted independent C&C development/validation/final groups, controls/contract/performance targets/gate pass/training authorization |
 | Deployment readiness | **Conditionally validated** | Clean install→supervision→encrypted browser→retained real capture→report→backup→restore→restart | Fresh FTP-incident repetition, second-machine access, reviewed source release and operating-envelope confirmation remain |
+
+## Phase 1 verification
+
+On 24 December 2026 Tester and Security Reviewer independently accepted N01a
+and N01 on `a7df036` plus reviewed uncommitted changes. The scoped regression
+passed 146 unique Python and 13 frontend tests (159 total, zero failures,
+errors or skips). Three rejected mutations left all 23 historical files unchanged
+by hash and modification time. Restart succeeded and an unknown serializer
+digest was rejected. Authorized historical exports and network reviews and
+reports worked. The FTP control produced 30 sessions, 30 attempts and one each
+of `FTP_LOGIN_SESSION_BURST_V1` and `FTP_PASS_FAILURE_BURST_V1`.
+
+Earlier Chrome automation passed on the unchanged dashboard and was omitted
+from the final run. These results cover the reviewed paths only. Cross-run
+isolation awaits N02. Port-scan and DoS coverage await N03 and N04.
+See the [acceptance log](../../CHANGELOG.md) for earlier failures and scope.
 
 ## Demonstrated versus pending
 
