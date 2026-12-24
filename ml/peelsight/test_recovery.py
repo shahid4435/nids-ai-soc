@@ -198,7 +198,7 @@ class RecoveryTests(unittest.TestCase):
             if Path(path).name == 'manifest.json':
                 raise OSError('Termination before completion commit')
             return real_write(path, data, **kwargs)
-        with patch('ml.pipeline.store.atomic_write', side_effect=write), self.assertRaises(OSError):
+        with patch('ml.pipeline._ftp_store_v1.atomic_write', side_effect=write), self.assertRaises(OSError):
             run(source, output)
         self.assertEqual((output/'capture.pcap').read_bytes(), source.read_bytes())
         with self.assertRaises(FileNotFoundError):

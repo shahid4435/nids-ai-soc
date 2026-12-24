@@ -9,6 +9,20 @@ historical ML research baseline remains separate from operational PCAP inference
 
 > **Current status:** The historical offline ML/retraining baseline is preserved. A separate offline FTP evidence-to-report SOC workflow is implemented and can be reproduced with the [integration workflow and audit](ml/integration/README.md). PCAP Random Forest inference remains explicitly `pcap_unvalidated`; Analysis uses the current deterministic provider; external provider configuration is not available in the UI. Live monitoring and response execution are not implemented.
 
+## Network detection and platform access
+
+Only supported network observations from PCAP feed the NIDS. The offline FTP
+control produced 30 sessions, 30 attempts and two expected rule alerts. Replaying
+it requires the separately supplied, hash-pinned capture described in the
+[setup guide](ml/demo/README.md). Git excludes raw captures. Port-scan and DoS
+coverage remain unverified. Bounded acquisition ends before offline analysis.
+
+Browser sign-ins control access. Neither success nor failure creates a detection
+run. Authorized users can inspect historical platform authentication records and
+export existing reports, but cannot revise them or generate new reports from them.
+See the [evidence boundary](documentation/project_knowledge/architecture.md#network-evidence-and-platform-history)
+and [Phase 1 verification](documentation/project_knowledge/project_status.md#phase-1-verification).
+
 ## Run PeelSight
 
 For a reproducible installation and private workspace setup, follow the
@@ -32,7 +46,7 @@ Packet Capture → Detection → Investigation → IOC Extraction → Timeline �
 
 The historical research measurements concentrate on **Detection** and the question of **when, how often, and with how many labelled samples to retrain**. The offline SOC workflow independently consumes verified FTP rule/evidence records; it does not claim PCAP/ML compatibility or change those research results.
 
-## Implemented and tested
+## Historical offline research
 
 - Cleaned CICIDS2017 flow CSVs; mapped `BENIGN` to 0 and attack labels to 1; trained a Random Forest binary detector.
 - Tested detection on introduced Friday DDoS and PortScan attack traffic while evaluating retention on old Tuesday/Wednesday/Thursday traffic.
