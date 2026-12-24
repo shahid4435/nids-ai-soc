@@ -39,6 +39,78 @@ class Pilot(unittest.TestCase):
         self.send('plan')
         self.send('builder')
 
+    def test_mode_is_a_read_only_recommendation(self):
+        for tags, expected in [
+            (('docs',), 'ECONOMY'), (('minor', 'config'), 'ECONOMY'),
+            (('scoped',), 'STANDARD'), (('minor', 'tester'), 'STANDARD'),
+            ((), 'STRICT'), (('unknown',), 'STRICT'),
+        ]:
+            with self.subTest(tags=tags):
+                self.assertEqual(self.call('mode', *tags)['execution_mode'], expected)
+        self.assertFalse((self.root/'.peelsight-coordination').exists())
+
+    def test_critical_scope_overrides_cheaper_tags(self):
+        for tag in ('auth', 'evidence', 'privacy', 'detection', 'shared-interface',
+                    'architecture', 'live-capture', 'sensitive', 'milestone', 'security', 'ml'):
+            with self.subTest(tag=tag):
+                self.assertEqual(self.call('mode', 'docs', tag, 'scoped')['execution_mode'], 'STRICT')
+
+    def test_legacy_profile_and_checkpoint_keep_independent_reviews(self):
+        with self.assertRaisesRegex(ValueError, 'review profile'):
+            self.call('start', 'a'*40, 'b'*64, 'economy', 'Z')
+        s = self.call('start', 'a'*40, 'b'*64, 'standard', 'Z')
+        self.assertEqual(s['execution_mode'], 'STRICT')
+        self.sid = s['session']
+        self.send('plan')
+        self.send('builder')
+        self.call('stop')
+        with control.ledger(self.root) as old:
+            old.pop('execution_mode')
+        self.call('mode', 'minor')
+        s = self.call('resume', self.sid, 'owner-confirmed')
+        self.sid = s['session']
+        self.assertEqual(s['pending'], ['tester', 'security'])
+        with self.assertRaisesRegex(ValueError, 'reuse'):
+            self.call('dispatch', self.sid, 'tester', 'w2')
+        self.assertEqual(self.send('tester')['pending'], ['security'])
+        with self.assertRaisesRegex(ValueError, 'stage'):
+            self.send('docs')
+        self.assertEqual(self.send('security')['pending'], ['docs'])
+
+    def test_writer_excludes_other_assignments_even_with_mixed_pending(self):
+        self.start('Z')
+        self.send('plan')
+        self.call('dispatch', self.sid, 'builder', 'writer', 'ml/demo/example.py')
+        with control.ledger(self.root) as state:
+            state['pending'].extend(['tester', 'docs'])
+        with self.assertRaisesRegex(ValueError, 'worker limit'):
+            self.call('dispatch', self.sid, 'tester', 'reader')
+        with self.assertRaisesRegex(ValueError, 'worker limit'):
+            self.call('dispatch', self.sid, 'docs', 'other', 'README.md')
+
+    def test_register_drift_rejects_pass_but_preserves_failure_reporting(self):
+        self.built()
+        self.call('dispatch', self.sid, 'tester', 'reader')
+        register = self.root/'TASKS.md'
+        register.write_text(register.read_text().replace('demo', 'changed scope'))
+        with self.assertRaisesRegex(ValueError, 'register changed'):
+            self.call('result', self.sid, 'tester', 'reader', 'PASS', 'stale')
+        with self.assertRaisesRegex(ValueError, 'register changed'):
+            self.call('dispatch', self.sid, 'security', 'other')
+        s = self.call('result', self.sid, 'tester', 'reader', 'UNVERIFIED', 'drift')
+        self.assertEqual(s['status'], 'stopped')
+        self.assertEqual(s['history'][-1][4], 'UNVERIFIED')
+
+    def test_planner_can_reconcile_register(self):
+        self.built()
+        for role in ('tester', 'security', 'ml', 'docs'):
+            self.send(role)
+        self.call('dispatch', self.sid, 'planner', 'final', 'TASKS.md')
+        register = self.root/'TASKS.md'
+        register.write_text(register.read_text().replace('READY', 'DONE'))
+        s = self.call('result', self.sid, 'planner', 'final', 'PASS', 'reconciled')
+        self.assertEqual(s['status'], 'complete')
+
     def test_02_limit(self):
         self.built()
         for r in ('tester','security'):
@@ -107,6 +179,19 @@ class Pilot(unittest.TestCase):
             self.send('builder')
         s = self.send('tester','FAIL','d')
         self.assertEqual((s['status'],s['attempts']),('stopped',3))
+
+    def test_interrupted_correction_counts_across_resume(self):
+        self.built()
+        self.send('tester', 'FAIL', 'gap')
+        self.call('confirm', self.sid, 'gap')
+        self.call('dispatch', self.sid, 'builder', 'repair', 'ml/demo/example.py')
+        self.call('stop')
+        s = self.call('resume', self.sid, 'owner-confirmed')
+        self.assertEqual((s['execution_mode'], s['attempts']), ('STRICT', 1))
+        self.sid = s['session']
+        s = self.send('builder')
+        self.assertEqual(s['attempts'], 2)
+        self.assertEqual(s['pending'], ['tester', 'security', 'ml'])
 
     def test_09_repeat(self):
         self.built()

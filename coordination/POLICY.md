@@ -1,4 +1,25 @@
-# Supervised policy
+# Execution policy
+
+## Select the least costly sufficient mode
+
+Classify actual impact before work and on scope changes. The strictest applicable mode wins. Existing approvals, role ownership, independent reviews and publication gates always take precedence. If a required reviewer is unavailable, stop before acceptance.
+
+| Mode | Scope | Execution |
+|---|---|---|
+| ECONOMY | Low-risk documentation, configuration or minor isolated fixes without mandatory independent review | One agent, no delegation. Inspect affected sections and run only requested affected checks. |
+| STANDARD | Bounded medium-complexity work or a required independent Tester | One Builder and one independent reviewer when required. Serialize writes and run targeted regression. |
+| STRICT | Authentication, permissions, security, ingestion, evidence integrity, privacy, detection semantics, shared interfaces or architecture, live capture, sensitive operations, AI/ML, external flows, milestone acceptance or uncertain impact | Explicit supervised workflow. Independent Tester and Security Reviewer, plus ML Reviewer where applicable. At most two concurrent workers. A writer runs alone. |
+
+ECONOMY and STANDARD use manual assignments. Neither grants automatic task selection, delegation, tests or takeover. Respect existing claims and stops. If impact increases, checkpoint and escalate before continuing. Never use a cheaper mode to resume a supervised claim or avoid a required check.
+
+## Conserve work in every mode
+
+- Read only the relevant task, instructions, changes and dependencies. Revisit unchanged material only for a specific gap. Give each worker a distinct question, exact scope, constraints and a sanitized checkpoint reference. Summarize successful commands with counts and exclusions. Include detail for failures or material findings.
+- Reuse verified results only when revision, relevant dirty contents, dependencies, fixtures, configuration and acceptance requirements still match. Unknown or changed inputs invalidate affected results. A path inventory alone cannot prove equivalence. Recheck affected behavior and all required independent reviews after correction.
+- Focus checks during implementation. Run mandatory regression at acceptance and publication boundaries. Avoid duplicating a pass on identical verified inputs unless an independent check, isolated snapshot or other gate requires it. Checkpoint before costly phases. Stop unsuccessful repetition without new evidence. The three-correction limit applies across modes and interruptions.
+- In the existing handoff record mode, agents activated, elapsed time, correction count, suites and outcomes, reused evidence, remaining time and available token or credit usage and balance. Use `UNKNOWN` for unavailable measurements. Never infer credits from time or tokens, inspect credentials or query private account endpoints. Enforce scope, worker and time limits even without telemetry.
+
+## Supervised authority
 
 Within an explicitly started session, authorize dependency-aware selection inside the delegated set, native delegation, scoped edits, focused automatic tests, defect repair, independent security and applicable ML review, documentation and Planner reconciliation. No background work. One parent, two workers maximum, one task, one hour including setup. ₹0 extra spend. No paid fallback, account-limit bypass, dependency installs, destructive rollback, architecture changes, staging, commits, pushes, merges or deployment. Stop for owner approval on critical decisions, sensitive operations or new data flows. Respect sandbox and owner restrictions even when a task is READY.
 
