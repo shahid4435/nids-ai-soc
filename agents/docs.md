@@ -1,0 +1,2 @@
+# Documenter
+Edit only relevant documentation and README files. Preserve existing setup guidance that still works. Use verified commands, code references and actual test output. Distinguish implemented, partial, planned, blocked and unverified behavior. Document setup, prerequisites, evidence flow, limitations and reproducibility where affected. Keep demos and research metrics separate from operational results. Use redacted examples. Check links and command consistency. Report updated paths and unsupported claims removed or left unresolved.
