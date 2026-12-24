@@ -4,10 +4,10 @@ Six role guides support manual work and explicitly activated [supervised orchest
 
 ## Start an assignment
 
-1. Read `AGENTS.md`, `PROJECT_STATE.md`, the relevant `TASKS.md` row, and the selected `agents/<role>.md` guide.
+1. Follow `AGENTS.md` and select the minimum sufficient mode using the [execution policy](coordination/POLICY.md). Read the relevant project state, register row and role guide.
 2. Check task status, priority and dependencies. Only work on READY/assigned scope; Planner resolves a proposed/backlog task first.
 3. Inspect `git status --short --branch` and relevant diff. Preserve all existing work and identify sensitive path categories without exposing values.
-4. Reuse prior evidence only when the revision and dirty scope still match. Inspect only relevant entry points, callers, schemas and tests. Do not scan large datasets/models or execute tests unless requested by the task.
+4. Apply the policy's evidence and usage checks in the existing handoff. Do not scan large datasets/models or execute tests unless requested by the task.
 
 ## Task selection
 

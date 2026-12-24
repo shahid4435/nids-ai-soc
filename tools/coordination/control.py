@@ -18,9 +18,28 @@ READERS = {'tester', 'security', 'ml'}
 WORKERS = READERS | {'plan', 'builder', 'docs', 'planner'}
 
 
+def execution_mode(*scope):
+    """Recommend a minimum for declared work. Never authorize a dispatch."""
+    tags = set(scope)
+    low_risk = {'docs', 'config', 'minor'}
+    if tags and tags <= low_risk:
+        return 'ECONOMY'
+    if tags and tags <= low_risk | {'scoped', 'tester'}:
+        return 'STANDARD'
+    # Any critical, unclassified or missing input fails closed.
+    return 'STRICT'
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def check_register(root, state, role):
+    # Final Planner reconciliation intentionally changes the register.
+    if role != 'planner':
+        require(hashlib.sha256((root/'TASKS.md').read_bytes()).hexdigest()
+                == state['register'], 'register changed')
 
 
 def select(text, allowed):
@@ -121,6 +140,8 @@ def reviewer_result(s, verdict, evidence):
 
 
 def run(root, command, *args):
+    if command == 'mode':
+        return {'execution_mode': execution_mode(*args)}
     with ledger(root) as s:
         now = time.time()
         if command == 'stop':
@@ -141,8 +162,9 @@ def run(root, command, *args):
             return s
         if command == 'start':
             require(not s or s['status'] in ('complete','adjudicated'), 'checkout claimed')
-            base, dirty_digest, mode, *allowed = args
-            require(mode in ('ml','standard'), 'review mode')
+            base, dirty_digest, profile, *allowed = args
+            # "standard" is the original supervised review profile, never a shortcut.
+            require(profile in ('ml','standard'), 'review profile')
             require(re.fullmatch('[0-9a-f]{40,64}', base)
                     and re.fullmatch('[0-9a-f]{64}', dirty_digest), 'baseline')
             text = (root/'TASKS.md').read_text()
@@ -150,7 +172,8 @@ def run(root, command, *args):
             require(owner in ('Builder','Tester','ML Reviewer','Security Reviewer'), 'manual planning required')
             previous = s.get('history', [])
             s.clear()
-            s.update(ml=mode == 'ml' or owner == 'ML Reviewer', task=task, owner=owner, base=base, dirty=dirty_digest,
+            s.update(execution_mode='STRICT', ml=profile == 'ml' or owner == 'ML Reviewer',
+                     task=task, owner=owner, base=base, dirty=dirty_digest,
                      session=uuid.uuid4().hex, deadline=now+3600, status='running',
                      active={}, history=previous, attempts=0, failures=[], reason='',
                      pending=['plan'], next_action='plan', unfinished={},
@@ -194,7 +217,9 @@ def run(root, command, *args):
         if command == 'dispatch':
             role, worker, *paths = args
             require(role in WORKERS and role in s['pending'] and role not in s['active'], 'stage')
-            require(len(s['active']) < 2 and (not s['active'] or role in READERS), 'worker limit')
+            if s['active']:
+                require(len(s['active']) < 2 and role in READERS
+                        and s['active'].keys() <= READERS, 'worker limit')
             require(re.fullmatch(r'[A-Za-z0-9_-]+',worker)
                     and all(x['worker'] != worker for x in s['active'].values())
                     and worker not in s.get('used', [])
@@ -202,9 +227,7 @@ def run(root, command, *args):
             require(bool(paths) == (role in ('builder','planner','docs')), 'write scope')
             for path in paths:
                 check_path(root, role, path)
-            if role != 'planner':
-                require(hashlib.sha256((root/'TASKS.md').read_bytes()).hexdigest()
-                        == s['register'], 'register changed')
+            check_register(root, s, role)
             if role == 'builder' and s['failures']:
                 require(s['attempts'] < 3, 'retry limit')
                 s['attempts'] += 1
@@ -215,6 +238,8 @@ def run(root, command, *args):
             require(role in WORKERS and role in s['active'] and s['active'][role]['worker'] == worker, 'not assigned')
             require(verdict in ('PASS','FAIL','BLOCKED','UNVERIFIED')
                     and re.fullmatch(r'[A-Za-z0-9_.-]{1,96}', evidence), 'invalid handoff')
+            if verdict == 'PASS':
+                check_register(root, s, role)
             assignment = s['active'].pop(role)
             s['history'].append([session,s['task'],worker,role,verdict,evidence,assignment['paths']])
             if role in READERS and (verdict != 'PASS' or s.get('review_issues')):

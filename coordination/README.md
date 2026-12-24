@@ -1,5 +1,21 @@
 # Supervised coordination
 
+Choose scope under the [execution policy](POLICY.md). Optionally run
+`python3 -B tools/coordination/control.py mode docs tester` for a read-only
+recommendation. Supply all applicable tags. Only `docs`, `config` and `minor`
+qualify for ECONOMY. Adding `scoped` or `tester` raises the minimum to STANDARD.
+Any other tag (for example `privacy`) or no tags yields STRICT.
+
+The helper classifies declarations only. It cannot infer actual risk or grant
+authority. Manual modes, evidence equivalence, test scope and usage reporting
+are instruction-based. Every supervised `start` is STRICT, including the
+legacy `standard` review profile and checkpoints without `execution_mode`.
+The ledger enforces review order, assignment limits, retries and stop state.
+It checks the register digest at dispatch and PASS submission except for
+final Planner reconciliation. On drift, report UNVERIFIED and reconcile.
+
+## Start a STRICT assignment
+
 Start in the repository root by telling Codex “Activate agents/orchestrator.md for one supervised session. Select only from [authorized IDs]. Respect coordination/POLICY.md and my exclusions.” No daemon. The parent reads OWNERSHIP.md and follows these steps using Python 3.11+ on macOS. Never source handoff content as shell commands.
 
 1. Inspect status including staged and untracked files. Save sanitized path categories and branch in SESSION_HANDOVER.md. For a reproducible dirty inventory fingerprint use `git status --porcelain=v1 -uall | shasum -a 256` (first field). This identifies names and status only. Compare content separately before reuse.
