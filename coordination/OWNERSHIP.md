@@ -1,0 +1,7 @@
+# Ownership
+
+Only the parent writes local coordination state and sanitized handovers. Worker IDs are unique native task aliases bound by the parent to the actual session and agent. Parent checks role, scope, dirty paths and handoff provenance before every call. No recursive delegation. Native workers share the filesystem. Never run writers concurrently with readers or other writers. Reviewers return evidence only.
+
+Planner plans read-only and exclusively reconciles the four trackers. Builder receives exact approved source paths. Documenter owns relevant README and documentation edits. The utility restricts declared paths to a conservative subset. No aliases, sensitive material, teammate modules (including ml/detection/network_rules/), shared interfaces without coordination, existing unrelated edits, credentials, model or capture files. Reject hard links, case aliases and symlink ancestors. Compare status and actual changed files after every worker. Stop on unexpected paths, never undo them.
+
+The ledger serializes cooperating coordinators within one physical checkout on local macOS filesystems. OS directory locks release on process exit. Persistent claims survive it. Inspect interrupted state with the owner, never delete a lock to recover. Ignore leftover temporary writes. A missing or corrupt checkpoint after a known start requires manual reconciliation. Separate worktrees, accounts and machines need explicit owner assignment, exclusive branch/path agreement and shared Git evidence. No distributed lock or automatic sync.

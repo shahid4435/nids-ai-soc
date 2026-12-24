@@ -1,0 +1,9 @@
+# Supervised policy
+
+Within an explicitly started session, authorize dependency-aware selection inside the delegated set, native delegation, scoped edits, focused automatic tests, defect repair, independent security and applicable ML review, documentation and Planner reconciliation. No background work. One parent, two workers maximum, one task, one hour including setup. ₹0 extra spend. No paid fallback, account-limit bypass, dependency installs, destructive rollback, architecture changes, staging, commits, pushes, merges or deployment. Stop for owner approval on critical decisions, sensitive operations or new data flows. Respect sandbox and owner restrictions even when a task is READY.
+
+## Failure routing
+
+Freeze the checkout before checks. Reproduce failures safely and use a stable sanitized cause ID across attempts, independent of timestamps and worker IDs. For a scoped READY Builder task only, collect outstanding checks and confirm a reproducible in-scope defect before correction. Count every corrective dispatch, including interrupted ones. Re-run all independent checks on the new revision. Escalate repeated failure without progress immediately or after three corrections. A failed audit stops for Planner to scope an eligible child. Never start it implicitly. Unresolved failures stay blocked for owner adjudication, with no automatic unlock.
+
+Stop immediately for missing permissions, dependencies, time, conflicting work, unexpected edits, sensitive information, architecture decisions, exhausted usage or cancellation. Preserve all modifications. No stale claim expiry or automatic takeover. After interruption verify old workers have stopped, reconcile baseline and partial output, and obtain explicit owner confirmation before resuming. Reuse a pass only if its inputs still match. If previous evidence became stale, halt for replanning. A new supervised session has a fresh time budget, never a fresh retry allowance for unfinished work.
