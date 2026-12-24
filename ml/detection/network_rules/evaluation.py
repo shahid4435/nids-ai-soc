@@ -2,6 +2,7 @@
 import json
 
 from . import connection_rate, dos_like, host_sweep, port_scan
+from .evidence import canonical_ip
 from .tests.evaluation_cases import batches
 from .tests.fixtures import require_synthetic
 
@@ -46,8 +47,11 @@ def summarize(records):
 
 
 def group(rule, row):
-    source = None if rule == "N04" else row.source.ip
-    destination = row.destination.ip if rule in ("N03", "N04") else None
+    source = None if rule == "N04" else str(canonical_ip(row.source.ip))
+    destination = (
+        str(canonical_ip(row.destination.ip))
+        if rule in ("N03", "N04") else None
+    )
     return row.capture_id, row.protocol, source, destination
 
 

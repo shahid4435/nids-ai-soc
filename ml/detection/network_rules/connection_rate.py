@@ -46,11 +46,22 @@ def evaluate(observations, *, min_connections, window_ns):
     evaluated = repeated = 0
     for capture_id, rows in captures.items():
         seen = {}
+        packet_owners = {}
         windows = {}
         crossed = set()
         for row in rows:
             if not all(valid_link(capture_id, ref) for ref in row.evidence_refs):
                 return EvaluationResult("invalid_input", limitations=("Invalid capture link.",))
+            # Original packet evidence belongs to one connection ID
+            # per capture. Opaque context references may be shared.
+            for ref in row.evidence_refs:
+                if "#packet=" in ref:
+                    owner = packet_owners.setdefault(ref, row.connection_id)
+                    if owner != row.connection_id:
+                        return EvaluationResult(
+                            "invalid_input",
+                            limitations=("Conflicting packet ownership across connection starts.",),
+                        )
             src = canonical_ip(row.source.ip)
             facts = (src, row.source.port, canonical_ip(row.destination.ip),
                      row.destination.port, row.timestamp_ns)

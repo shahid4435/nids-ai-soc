@@ -140,3 +140,49 @@ class ConnectionRateTests(unittest.TestCase):
         self.assertEqual(rows, saved)
         self.assertFalse(run(rows[:2]).candidates)
         self.assertFalse(run(rows[2:]).candidates)
+
+    def test_packet_ownership_conflict(self):
+        a, b, c = starts([0, 1, 2])
+        b = replace(b, evidence_refs=a.evidence_refs)
+        result = run([a, b, c])
+        self.assertEqual(
+            (result.status, result.candidates),
+            ("invalid_input", ())
+        )
+
+    def test_composite_packet_ownership_conflict(self):
+        a, b, c = starts([0, 1, 2])
+        a = replace(a, evidence_refs=(
+            evidence("A", 1), evidence("A", 4)
+        ))
+        b = replace(b, evidence_refs=(
+            evidence("A", 2), evidence("A", 4)
+        ))
+        result = run([a, b, c])
+        self.assertEqual(
+            (result.status, result.candidates),
+            ("invalid_input", ())
+        )
+
+    def test_packet_conflict_after_crossing(self):
+        rows = starts([0, 1, 2, 4000])
+        rows[3] = replace(
+            rows[3], evidence_refs=rows[0].evidence_refs
+        )
+        result = run(rows)
+        self.assertEqual(
+            (result.status, result.candidates),
+            ("invalid_input", ())
+        )
+
+    def test_packet_conflict_through_alias(self):
+        a, b, c = starts([0, 1, 2])
+        alias = replace(
+            a, observation_id="z",
+            evidence_refs=b.evidence_refs
+        )
+        result = run([a, b, c, alias])
+        self.assertEqual(
+            (result.status, result.candidates),
+            ("invalid_input", ())
+        )

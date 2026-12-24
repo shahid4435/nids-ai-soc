@@ -81,3 +81,88 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(stats["coverage"], 0.8)
             self.assertEqual({v[0] for v in stats["excluded"].values()},
                              {"unsupported", "insufficient_evidence"})
+
+    def test_mapped_ip_candidate_matching(self):
+        import json
+        for rule, (_, _, minimum) in ev.SETTINGS.items():
+            with self.subTest(rule=rule):
+                unit = next(
+                    u for batch in batches(rule, "held")
+                    for u in batch
+                    if u.name == rule + "/burst"
+                )
+                baseline = ev.score_batch(
+                    rule, (unit,), minimum, ev.SECOND
+                )
+                self.assertTrue(baseline[0]["candidate"])
+
+                for fields in (
+                    ("source",),
+                    ("destination",),
+                    ("source", "destination"),
+                ):
+                    rows = []
+                    for row in unit.rows:
+                        changes = {}
+                        for field in fields:
+                            endpoint = getattr(row, field)
+                            changes[field] = replace(
+                                endpoint,
+                                ip="::ffff:" + endpoint.ip
+                            )
+                        rows.append(replace(row, **changes))
+
+                    mapped = replace(unit, rows=tuple(rows))
+                    result = ev.score_batch(
+                        rule, (mapped,), minimum, ev.SECOND
+                    )
+                    self.assertEqual(result, baseline)
+                    json.dumps(result)
+
+    def test_mixed_ip_representations(self):
+        unit = next(
+            u for batch in batches("N03", "held")
+            for u in batch if u.name == "N03/burst"
+        )
+        first = unit.rows[0]
+        mapped = replace(
+            first,
+            source=replace(
+                first.source,
+                ip="::ffff:" + first.source.ip
+            ),
+            destination=replace(
+                first.destination,
+                ip="::ffff:" + first.destination.ip
+            )
+        )
+        mixed = replace(
+            unit, rows=(mapped,) + tuple(unit.rows[1:])
+        )
+        self.assertEqual(
+            ev.score_batch("N03", (mixed,), 4, ev.SECOND),
+            ev.score_batch("N03", (unit,), 4, ev.SECOND)
+        )
+
+    def test_equivalent_labeled_groups_rejected(self):
+        unit = next(
+            u for batch in batches("N03", "held")
+            for u in batch if u.name == "N03/burst"
+        )
+        rows = tuple(
+            replace(
+                row,
+                source=replace(
+                    row.source,
+                    ip="::ffff:" + row.source.ip
+                )
+            )
+            for row in unit.rows
+        )
+        alias = replace(unit, rows=rows)
+        with self.assertRaisesRegex(
+            ValueError, "Expected one unique labeled group"
+        ):
+            ev.score_batch(
+                "N03", (unit, alias), 4, ev.SECOND
+            )

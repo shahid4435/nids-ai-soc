@@ -160,3 +160,42 @@ streams, resource ceilings, other machines and end-to-end latency remain
 unverified. RB-023 remains partial: mislabeled integer units require upstream
 verification. T10 connection sensitivity was corrected in prose only. The
 saved measurement shows two false positives at both minima 3 and 4.
+
+## Post-review correction benchmark
+
+Following the connection evidence ownership and evaluation IP normalization
+corrections, the full synthetic benchmark was repeated.
+
+- Environment: Windows 11, Python 3.14.4.
+- CPU: Intel Core i5-12450HX, 12 logical CPUs.
+- Installed RAM: 16 GiB.
+- Input sizes: 100, 1000, 10000 and 100000 observations.
+- Sorted and shuffled input for all four rules.
+- Seed: 1101.
+- Three timed repetitions per configuration.
+- All 32 configurations passed correctness checks.
+- 96 timed repetitions completed with zero benchmark failures.
+- All 96 unit tests passed.
+- Saved synthetic evaluation summary reproduced exactly.
+
+### Results at 100000 observations
+
+| Rule | Sorted median (ms) | Shuffled median (ms) | Sorted obs/s | Shuffled obs/s |
+|---|---:|---:|---:|---:|
+| N03 | 953.374 | 1114.112 | 104891 | 89758 |
+| N04 | 734.790 | 1259.755 | 136093 | 79381 |
+| HOST_SWEEP | 966.660 | 1098.304 | 103449 | 91049 |
+| CONNECTION_RATE | 587.604 | 818.747 | 170183 | 122138 |
+
+Connection-rate throughput was approximately 1.9% lower for sorted
+input and 14.6% lower for shuffled input than the previous recorded run.
+Timing variation was also observed in unchanged detection rules.
+These measurements do not isolate the cost of the ownership correction.
+
+At 100000 observations, connection-rate incremental traced memory
+peaks were 19227880 bytes sorted and 19963688 bytes shuffled.
+
+The original benchmark artifacts remain unchanged for historical
+comparison. These results measure synthetic batch evaluation, not
+live network throughput or production capacity. Representative
+capture validation and operational calibration remain pending.

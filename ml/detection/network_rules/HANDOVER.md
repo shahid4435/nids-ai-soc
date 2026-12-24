@@ -153,7 +153,10 @@ Candidates are review suggestions only. Never create alerts or incidents here.
   NEEDS_REVIEW and severity None until an approved mapping exists.
 - Repeated packet aliases count once. Known packet facts must agree. Connection
   IDs never refresh and cannot change endpoints or original times. Check
-  contradictions even after crossing. Shared contextual references are valid.
+  contradictions even after crossing. Each original packet reference may
+  support only one connection ID per capture within an evaluation call.
+  Conflicting ownership rejects the batch, including composite evidence
+  and aliases. Shared opaque contextual references remain valid.
   Opaque IDs require upstream verification. Keep first-crossing findings
   independent across rules. Later peaks are suppressed within a call, but
   replay across calls can yield repeats. See [policy](POLICY.md) for the

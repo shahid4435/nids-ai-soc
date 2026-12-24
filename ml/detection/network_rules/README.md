@@ -34,6 +34,17 @@ C:\Python314\python.exe -B -m ml.detection.network_rules.benchmark --sizes 100 1
 The last two commands emit JSON to stdout. They do not replace saved results.
 The benchmark command is a small smoke check.
 
+## Review corrections
+
+Connection-rate evaluation rejects conflicting original packet ownership
+across connection IDs within a capture. Synthetic evaluation uses the
+same canonical IP normalization as the detection rules.
+
+Seven regression test methods cover these corrections. All 96 unit tests
+passed, the saved synthetic evaluation summary reproduced exactly, and
+all 32 full benchmark configurations passed their correctness checks.
+Production calibration and real-capture validation remain pending.
+
 ## Review evidence
 
 - [Policy and robustness](POLICY.md): configuration, exclusions, duplication,

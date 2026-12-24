@@ -49,6 +49,10 @@ withheld from threshold choice, not independent of the author or generators.
 
 Match by rule, capture and protocol plus both IPs for N03, destination IP for
 N04, and source IP for the other two. Multiple findings for a unit count once.
+Group matching uses the same canonical IP normalization as the detection
+rules, including IPv4-mapped IPv6 addresses. Equivalent address forms
+represent one group, and duplicate equivalent labeled groups are rejected.
+Canonical group addresses remain JSON-compatible strings.
 Unexpected keys, assigned severity or evidence outside the group fail the run.
 Mixed groups require complete coverage or the evaluation stops. Exclusion
 probes run separately. Only evaluated units enter the matrix: a candidate is

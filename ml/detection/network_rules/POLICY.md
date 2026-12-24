@@ -37,6 +37,12 @@ and expired cases in each rule. See each rule's configuration test as well.
    starts instead require a capture-scoped connection ID and confirmed initiator.
    Changed endpoints or original time invalidate a repeated ID. Repeats cannot
    refresh a start. Composite references and shared context are allowed.
+   Within a capture, each original packet reference may belong to only
+   one connection ID among eligible connection starts. Conflicting
+   ownership rejects the batch as invalid_input, including conflicts
+   found in aliases or after a threshold crossing. Multiple packet
+   references for the same connection ID remain valid. Shared opaque
+   context is permitted. Ownership resets between captures and calls.
    Explicit capture and packet links must agree. Opaque references require
    provider verification. No external evidence lookup occurs.
 3. Candidate. Retain one crossing per rule, capture and group per invocation.
