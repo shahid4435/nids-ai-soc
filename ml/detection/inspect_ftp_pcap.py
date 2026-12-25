@@ -12,16 +12,10 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timezone
-from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
 import re
-
-if __package__:
-    from .pcap_time import packet_seconds, utc
-else:
-    from pcap_time import packet_seconds, utc
 
 
 def reassemble(segments):
@@ -116,13 +110,12 @@ def inspect_records(records, *, packet_references=None):
             ambiguous += int(excluded)
             counts.update(count_lines(chunks, direction == "client"))
         client, client_port, server, server_port = session["key"]
-        span = session["last"] - session["first"]
         rows.append({
             "session": number, "client_ip": client, "client_port": client_port,
             "server_ip": server, "server_port": server_port,
-            "first_seen_utc": utc(session["first"]),
-            "last_seen_utc": utc(session["last"]),
-            "duration_seconds": format(span, "f") if isinstance(span, Decimal) else round(span, 6),
+            "first_seen_utc": datetime.fromtimestamp(session["first"], timezone.utc).isoformat(),
+            "last_seen_utc": datetime.fromtimestamp(session["last"], timezone.utc).isoformat(),
+            "duration_seconds": round(session["last"] - session["first"], 6),
             "USER_commands": counts["USER"], "PASS_commands": counts["PASS"],
             "reply_331_password_required": counts["331"],
             "reply_530_not_logged_in": counts["530"],
@@ -144,7 +137,6 @@ def read_capture(path, stats):
     except ImportError:
         raise SystemExit("Scapy is missing in this environment. Activate the same venv used by CICFlowMeter.")
     with PcapReader(str(path)) as packets:
-        stats["timestamp_fraction_digits"] = 9 if packets.nano else 6
         for packet in packets:
             stats["packets_read"] += 1
             if TCP not in packet:
@@ -157,7 +149,7 @@ def read_capture(path, stats):
                 continue
             stats["ftp_control_packets"] += 1
             yield (str(ip.src), str(ip.dst), int(tcp.sport), int(tcp.dport),
-                   int(tcp.seq), int(tcp.flags), packet_seconds(packet, packets.nano), bytes(tcp.payload))
+                   int(tcp.seq), int(tcp.flags), float(packet.time), bytes(tcp.payload))
 
 
 def main():

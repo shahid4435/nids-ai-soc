@@ -23,47 +23,7 @@ from ml.incidents.repository import IncidentRepository, now
 from ml.incidents.investigation import Investigator
 from ml.incidents.ai_analysis import MockProvider
 from ml.incidents.reporting import IncidentReporter
-from ml.integration.offline_soc import audit_chain as ftp_audit_chain
-
-
-def public_run(value):
-    """Project run data without local paths, including nested evidence and report audits."""
-    if isinstance(value, dict):
-        return {key: public_run(item) for key, item in value.items()
-                if key not in ('original_path', 'report_paths', 'stored_capture_path',
-                               'stored_capture_reference')}
-    if isinstance(value, (list, tuple)):
-        return [public_run(item) for item in value]
-    return value
-
-
-def _network_download(repo, model, format):
-    """Project a verified private snapshot without changing its source identity."""
-    notice = ('Path-redacted presentation. The report ID and digests refer to the '
-              'private source report and its artifacts, not this download.')
-    presentation = public_run(model)
-    presentation['download_notice'] = notice
-    payload = json.dumps(presentation, indent=2, allow_nan=False)
-    if format == 'json':
-        return payload + '\n'
-
-    # The reporter validates the full model. Keep its escaped narrative, then
-    # replace the private appendix in full. Fail closed if its layout changes.
-    markdown = IncidentReporter(repo).markdown(model)
-    body, marker, _ = markdown.partition('\n## Validated JSON appendix\n')
-    if not marker:
-        raise ValueError('Missing report appendix')
-    body = body.replace('validated JSON appendix', 'path-redacted JSON appendix')
-    fence = '`' * max(3, 1 + max((len(r) for r in re.findall(r'`+', payload)), default=0))
-    return f'{notice}\n\n{body}\n## Path-redacted JSON appendix\n\n{fence}json\n{payload}\n{fence}\n'
-
-
-def audit_chain(root, *args, **kwargs):
-    from ml.peelsight.web_auth_evidence import is_web_store
-    if is_web_store(Path(root) / 'evidence'):
-        from ml.peelsight.web_auth_adapters import audit_chain as web_audit_chain
-        return web_audit_chain(root, *args, **kwargs)
-    return ftp_audit_chain(root, *args, **kwargs)
+from ml.integration.offline_soc import audit_chain
 
 SCHEMA = 'nids-demo-workspace-v1'
 FIXTURE = ROOT / 'data/pcap/bruteforce.pcap'
@@ -147,7 +107,7 @@ class DemoService:
                 raise ValueError(f'Workspace recovery refused run {directory.name}: incomplete or corrupt records; '
                                  'all artifacts preserved for inspection') from exc
         for job in jobs:
-            if job['status'] == 'running' and not job['capture'].startswith('auth:'):
+            if job['status'] == 'running':
                 job.update(status='interrupted', error='Server stopped before completion. Start a new analysis; artifacts were preserved.')
                 self._write(job)
                 event('run_recovered_interrupted', status='interrupted', run_id=job['run_id'])
@@ -190,7 +150,7 @@ class DemoService:
         if (job['status'] not in ('running', 'ready', 'failed', 'interrupted')
                 or job['ai_mode'] not in ('mock', 'unavailable')
                 or not isinstance(job['capture'], str)
-                or (job['capture'] != 'ftp-validation' and re.fullmatch(r'(?:capture|auth):[0-9a-f]{32}', job['capture']) is None)
+                or (job['capture'] != 'ftp-validation' and re.fullmatch(r'capture:[0-9a-f]{32}', job['capture']) is None)
                 or not isinstance(job['stages'], list) or job['stages'] != list(STAGES[:len(job['stages'])])
                 or not isinstance(job['incident_ids'], list)
                 or any(not isinstance(i, str) or re.fullmatch(r'incident:[0-9a-f]{64}', i) is None for i in job['incident_ids'])
@@ -211,10 +171,7 @@ class DemoService:
 
     def _write(self, job):
         self._ensure_writer()
-        root = self._path(job['run_id'])
-        if (root / 'job.json').exists():
-            IncidentRepository(root / 'incidents').require_writable()
-        atomic_write(root / 'job.json',
+        atomic_write(self._path(job['run_id']) / 'job.json',
                      (json.dumps(job, indent=2, allow_nan=False) + '\n').encode())
 
     def catalog(self, *, principal=None):
@@ -247,14 +204,6 @@ class DemoService:
         return captures
 
     def _source(self, capture_id, *, principal=None):
-        if re.fullmatch(r'auth:[0-9a-f]{32}', capture_id):
-            from ml.peelsight.web_auth_evidence import validate_source
-            directory = self.directory / 'auth-captures' / capture_id.split(':')[1]
-            if principal is not None and not principal.owns(source_owner(directory)):
-                raise KeyError('Unknown authentication source')
-            manifest = validate_source(directory)
-            return directory / 'authentication.jsonl', dict(
-                manifest=manifest, manifest_sha256=file_sha256(directory / 'manifest.json'))
         if capture_id == 'ftp-validation':
             if not FIXTURE.is_file() or file_sha256(FIXTURE) != FIXTURE_SHA256:
                 raise ValueError('The available capture is missing or its digest has changed')
@@ -292,10 +241,6 @@ class DemoService:
                 raise KeyError('Unknown analysis')
             if write:
                 principal.require_write()
-        if write:
-            if job['capture'].startswith('auth:'):
-                raise PermissionError('Historical Platform Authentication Audit is read-only')
-            IncidentRepository(self._path(run_id) / 'incidents').require_writable()
         return job
 
     def status(self, run_id, *, principal=None):
@@ -305,8 +250,6 @@ class DemoService:
     def start(self, capture_id='ftp-validation', ai_mode='mock', *, principal=None):
         if principal is not None:
             principal.require_write()
-        if isinstance(capture_id, str) and capture_id.startswith('auth:'):
-            raise ValueError('Platform authentication records cannot start NIDS analysis')
         if ai_mode not in ('mock', 'unavailable'):
             raise ValueError('Choose a supported capture and AI presentation mode')
         _, provenance = self._source(capture_id, principal=principal)
@@ -346,22 +289,9 @@ class DemoService:
             self._write(job)
 
     def _process(self, run_id):
-        try:
-            self._process_network(run_id)
-        finally:
-            with self.lock:
-                try:
-                    reservation = self._reservations.pop(run_id, None)
-                    if reservation is not None:
-                        reservation.close()
-                finally:
-                    if self.active == run_id:
-                        self.active = None
-
-    def _process_network(self, run_id):
         root = self._path(run_id)
-        started = self._authorize_run(run_id, None, write=True)
         try:
+            started = self.status(run_id)
             source, provenance = self._source(started['capture'])
             if provenance != started.get('source_provenance'):
                 raise ValueError('Acquisition source changed after analysis was requested')
@@ -412,6 +342,14 @@ class DemoService:
                 job = self._read(run_id)
                 job.update(status='failed', error=f'{type(exc).__name__}: {exc}')
                 self._write(job)
+        finally:
+            with self.lock:
+                try:
+                    reservation = self._reservations.pop(run_id, None)
+                    if reservation is not None:
+                        reservation.close()
+                finally:
+                    self.active = None
 
     def _context(self, run_id, incident_id=None):
         job = self._read(run_id)
@@ -436,14 +374,12 @@ class DemoService:
         longer present: its byte-identical receipt and raw PCAP copy are retained.
         These are local integrity checks, not protection from rewriting all files.
         """
-        if job['capture'].startswith('auth:') != (bundle.get('source_kind') == 'web_auth'):
-            raise ValueError('Run source kind does not match retained evidence')
         provenance = job.get('source_provenance')
         if job['capture'] == 'ftp-validation':
             if provenance is not None or bundle['capture']['sha256'] != FIXTURE_SHA256:
                 raise ValueError('Fixture evidence/provenance mismatch')
             return
-        if not isinstance(job['capture'], str) or re.fullmatch(r'(?:capture|auth):[0-9a-f]{32}', job['capture']) is None:
+        if not isinstance(job['capture'], str) or re.fullmatch(r'capture:[0-9a-f]{32}', job['capture']) is None:
             raise ValueError('Invalid acquired source reference')
         if not isinstance(provenance, dict):
             raise ValueError('Acquired evidence requires retained source provenance')
@@ -480,22 +416,8 @@ class DemoService:
                             selected_incident_id=incident_id, capture_evidence=bundle,
                             source_provenance=copy.deepcopy(job.get('source_provenance')),
                             investigation=None, presentation=None, review_target=None, latest_review_id=None)
-            if job['capture'].startswith('auth:'):
-                response['label'] = 'Historical Platform Authentication Audit'
-                if incident_id is not None:
-                    response['investigation'] = Investigator(repo).investigate(incident_id)
-                    response['reviews'] = repo.load_reviews(incident_id)
-                    response['responses'] = [
-                        repo.load_response_recommendations(incident_id, review['review_id'])
-                        for review in response['reviews']
-                    ]
-                    response['sidecars'] = {
-                        name: getattr(repo, 'load_' + name)(incident_id)
-                        for name in ('observables', 'timeline', 'analysis', 'ai_analysis', 'attack_mappings')
-                    }
-                return public_run(response)
             if incident_id is None:
-                return public_run(response)
+                return response
             investigation = Investigator(repo).investigate(incident_id)
             report = IncidentReporter(repo).generate(incident_id)
             mappings = report['sections']['attack_mappings']['data']['mappings']
@@ -503,7 +425,7 @@ class DemoService:
             response.update(investigation=investigation, presentation=report,
                             review_target=repo.review_target(incident_id, mapping_id),
                             latest_review_id=report['sections']['analyst_reviews']['data']['latest_review_id'])
-            return public_run(response)
+            return response
 
     def review(self, run_id, *, decision, reviewer, rationale, expected_target_sha256,
                mapping_id, expected_latest_review_id, incident_id=None, principal=None):
@@ -584,7 +506,5 @@ class DemoService:
             if selected['report_id'] is None:
                 raise Conflict('Generate the current incident report first')
             model = repo.load_report(incident_id, selected['report_id'])
-            if not job['capture'].startswith('auth:'):
-                return _network_download(repo, model, format)
             return (json.dumps(model, indent=2, allow_nan=False) + '\n' if format == 'json'
                     else IncidentReporter(repo).markdown(model))

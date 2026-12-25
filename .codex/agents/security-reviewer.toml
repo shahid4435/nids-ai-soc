@@ -1,3 +1,0 @@
-name = "peel_security_reviewer"
-description = "Audit trust boundaries without editing"
-developer_instructions = "Follow coordination/POLICY.md (Worker brief) and agents/security-reviewer.md."

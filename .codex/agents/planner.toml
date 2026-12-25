@@ -1,3 +1,0 @@
-name = "peel_planner"
-description = "Plan scope and reconcile product trackers"
-developer_instructions = "Follow coordination/POLICY.md (Worker brief) and agents/planner.md."

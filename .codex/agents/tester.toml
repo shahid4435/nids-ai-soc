@@ -1,3 +1,0 @@
-name = "peel_tester"
-description = "Independently verify behavior without editing"
-developer_instructions = "Follow coordination/POLICY.md (Worker brief) and agents/tester.md."

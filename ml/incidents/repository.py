@@ -45,11 +45,6 @@ class IncidentRepository:
     def __init__(self, directory):
         self.directory = Path(directory)
 
-    def require_writable(self):
-        from ml.peelsight.web_auth_evidence import is_web_repository
-        if is_web_repository(self):
-            raise PermissionError('Historical Platform Authentication Audit is read-only')
-
     def evidence_directory(self, snapshot):
         """Resolve a PeelSight run's retained store without rewriting provenance.
 
@@ -67,9 +62,6 @@ class IncidentRepository:
         evidence_directory = Path(evidence_directory).resolve()
         if repository.directory.resolve() == evidence_directory:
             raise ValueError("Incident repository must be separate from raw evidence store")
-        from ml.peelsight.web_auth_evidence import is_web_store
-        if is_web_store(evidence_directory):
-            raise ValueError('Platform authentication evidence cannot create NIDS incidents')
         bundle = DirectoryStore(evidence_directory).load()
         incidents = correlate(bundle)
         created_at = now()
@@ -85,7 +77,6 @@ class IncidentRepository:
         return repository
 
     def _write(self, snapshot):
-        self.require_writable()
         wrapper = dict(sha256=digest(snapshot), snapshot=snapshot)
         destination = self.directory / f"revision-{snapshot['revision']:08d}.json"
         # Publish a fully written file without overwriting an existing revision.
@@ -152,7 +143,6 @@ class IncidentRepository:
         return snapshot["incidents"]
 
     def save_observables(self, incident_id):
-        self.require_writable()
         """Publish a derived sidecar; never change incidents or source evidence."""
         from .observables import ObservableExtractor
         collection = ObservableExtractor(self).extract(incident_id)
@@ -180,7 +170,6 @@ class IncidentRepository:
         return wrapper["collection"]
 
     def save_timeline(self, incident_id):
-        self.require_writable()
         """Publish a verified derived timeline without editing source records."""
         from .timeline import TimelineGenerator
         timeline = TimelineGenerator(self).generate(incident_id)
@@ -207,7 +196,6 @@ class IncidentRepository:
         return wrapper["timeline"]
 
     def save_analysis(self, incident_id):
-        self.require_writable()
         """Persist a timestamped deterministic analysis without changing evidence."""
         from .analysis import AnalysisEngine
         engine = AnalysisEngine(self)
@@ -244,7 +232,6 @@ class IncidentRepository:
         return analysis
 
     def save_attack_mappings(self, incident_id):
-        self.require_writable()
         """Publish an evidence-bound ATT&CK candidate sidecar without overwrite."""
         from .attack_mapping import AttackMapper
         mapper = AttackMapper(self)
@@ -279,7 +266,6 @@ class IncidentRepository:
         return AnalystWorkflow(self).target(incident_id, mapping_id)
 
     def submit_review(self, incident_id, **decision):
-        self.require_writable()
         from .analyst_review import AnalystWorkflow
         return AnalystWorkflow(self).submit(incident_id, **decision)
 
@@ -288,7 +274,6 @@ class IncidentRepository:
         return AnalystWorkflow(self).history(incident_id)
 
     def save_response_recommendations(self, incident_id, review_id):
-        self.require_writable()
         from .response_recommendations import ResponseRecommendations
         return ResponseRecommendations(self).save(incident_id, review_id)
 
@@ -297,7 +282,6 @@ class IncidentRepository:
         return ResponseRecommendations(self).load(incident_id, review_id)
 
     def save_ai_analysis(self, incident_id, provider=None, **metadata):
-        self.require_writable()
         from .ai_artifact import AIArtifact
         return AIArtifact(self).save(incident_id, provider, **metadata)
 
@@ -306,7 +290,6 @@ class IncidentRepository:
         return AIArtifact(self).load(incident_id)
 
     def save_report(self, incident_id):
-        self.require_writable()
         from .reporting import IncidentReporter
         return IncidentReporter(self).save(incident_id)
 
@@ -315,7 +298,6 @@ class IncidentRepository:
         return IncidentReporter(self).load(incident_id, report_id)
 
     def set_status(self, incident_id, status):
-        self.require_writable()
         snapshot, _ = self.load()
         revised = copy.deepcopy(snapshot)
         incident = next((i for i in revised["incidents"] if i["incident_id"] == incident_id), None)

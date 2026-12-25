@@ -1,8 +1,34 @@
-"""Source-specific dispatch; original FTP v1 implementation retained byte-for-byte."""
+"""Evidence-time partial ordering, never a causal reconstruction or clock guarantee."""
 
-from ml.detection.pcap_time import canonical as _utc, epoch_ns
-from . import _ftp_timeline_v1 as _legacy
-globals().update({name: value for name, value in vars(_legacy).items() if not name.startswith("__") and name != "_utc"})
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ml.pipeline.schema import digest
+from ml.pipeline.store import file_sha256
+from .correlation import _sessions
+from .investigation import Investigator
+from .observables import ObservableExtractor
+from .repository import MUTABLE
+
+SCHEMA = "nids-timeline-v1"
+GENERATOR = "capture-evidence-partial-order-v1"
+MAX_ENTRIES = 256  # Pairwise ordering is deliberately bounded; never silently truncate.
+ORDERING_POLICY = (
+    "Display by earliest known range endpoint (upper endpoint for start bounds), unknown last, then stable ID. "
+    "Display indexes are not temporal assertions. Strict upper(A) < lower(B) gives before on the recorded "
+    "capture axis only. Equal points, touching/overlapping ranges and unknown times are indeterminate. "
+    "Unverified capture-clock error is not quantified; no real-world action order or causation is asserted."
+)
+
+
+def _utc(value):
+    if value is None:
+        return None
+    result = datetime.fromisoformat(value)
+    if result.tzinfo is None:
+        raise ValueError("Timeline source timestamps require timezone information")
+    return result.astimezone(timezone.utc).isoformat()
+
 
 def time_range(state, earliest=None, latest=None, *, basis, anchor=None):
     """Explicit open-ended bounds; exact means recorded timestamp, not wall-clock truth."""
@@ -16,12 +42,12 @@ def time_range(state, earliest=None, latest=None, *, basis, anchor=None):
     }
     if not valid.get(state, False):
         raise ValueError("Invalid timeline timing state/bounds")
-    if earliest and latest and epoch_ns(earliest) > epoch_ns(latest):
+    if earliest and latest and datetime.fromisoformat(earliest) > datetime.fromisoformat(latest):
         raise ValueError("Reversed timeline interval")
     return dict(state=state, earliest=earliest, latest=latest,
                 timestamp=earliest if state == "exact_timestamp" else None,
                 display_anchor=anchor or earliest or latest, basis=basis,
-                precision="source_record_only; source resolution preserved; accuracy not certified",
+                precision="source_record_only; inherited float precision; accuracy/resolution not certified",
                 absolute_clock_accuracy="unverified", numeric_error_bound_seconds=None)
 
 
@@ -30,22 +56,23 @@ def temporal_relation(left, right):
     if left["state"] == "unknown" or right["state"] == "unknown":
         return "indeterminate_unknown_time"
     if left["latest"] and right["earliest"]:
-        if epoch_ns(left["latest"]) < epoch_ns(right["earliest"]):
+        if datetime.fromisoformat(left["latest"]) < datetime.fromisoformat(right["earliest"]):
             return "left_before_recorded_range"
     if right["latest"] and left["earliest"]:
-        if epoch_ns(right["latest"]) < epoch_ns(left["earliest"]):
+        if datetime.fromisoformat(right["latest"]) < datetime.fromisoformat(left["earliest"]):
             return "right_before_recorded_range"
-    if left["state"] == right["state"] == "exact_timestamp" and epoch_ns(left["timestamp"]) == epoch_ns(right["timestamp"]):
+    if left["state"] == right["state"] == "exact_timestamp" and left["timestamp"] == right["timestamp"]:
         return "indeterminate_equal_recorded_time"
     return "indeterminate_overlapping_or_touching_ranges"
 
 
 def order_entries(entries):
-    if len(entries) > _legacy.MAX_ENTRIES:
-        raise ValueError(f"Timeline exceeds {_legacy.MAX_ENTRIES} entries; bounded query required (no truncation)")
+    if len(entries) > MAX_ENTRIES:
+        raise ValueError(f"Timeline exceeds {MAX_ENTRIES} entries; bounded query required (no truncation)")
+    maximum = datetime.max.replace(tzinfo=timezone.utc)
     entries = sorted(entries, key=lambda e: (
         e["timing"]["display_anchor"] is None,
-        epoch_ns(e["timing"]["display_anchor"]) if e["timing"]["display_anchor"] else 0,
+        datetime.fromisoformat(e["timing"]["display_anchor"]) if e["timing"]["display_anchor"] else maximum,
         e["timeline_event_id"]))
     for index, entry in enumerate(entries):
         entry["display_index"] = index
@@ -55,18 +82,12 @@ def order_entries(entries):
     return entries, relationships
 
 
-class TimelineGenerator(_legacy.TimelineGenerator):
-    def __new__(cls, repository):
-        from ml.peelsight.web_auth_evidence import is_web_repository
-        if cls is TimelineGenerator and is_web_repository(repository):
-            from ml.peelsight import web_auth_adapters
-            return web_auth_adapters.TimelineGenerator(repository)
-        return super().__new__(cls)
+class TimelineGenerator:
+    def __init__(self, repository):
+        self.investigator = Investigator(repository)
 
     def generate(self, incident_id):
         investigation = self.investigator.investigate(incident_id)
-        if "timestamp_resolution" not in investigation["capture"]:
-            return super().generate(incident_id)
         if investigation["integrity"]["verified"] is not True:
             raise ValueError("Timeline requires verified incident evidence")
         incident = investigation["incident"]
@@ -122,10 +143,10 @@ class TimelineGenerator(_legacy.TimelineGenerator):
             sessions = _sessions(event, by_id)
             intervals = [(by_id[s]["details"].get("first_seen_utc"), by_id[s]["details"].get("last_seen_utc")) for s in sessions]
             valid = [(_utc(start), _utc(end)) for start, end in intervals if start and end]
-            if any(epoch_ns(a) > epoch_ns(b) for a, b in valid):
+            if any(datetime.fromisoformat(a) > datetime.fromisoformat(b) for a, b in valid):
                 raise ValueError("Reversed source session interval")
-            first = min((a for a, _ in valid), key=epoch_ns) if valid else None
-            last = max((b for _, b in valid), key=epoch_ns) if valid else None
+            first = min((a for a, _ in valid), key=datetime.fromisoformat) if valid else None
+            last = max((b for _, b in valid), key=datetime.fromisoformat) if valid else None
             if event["event_type"] == "ftp_session":
                 if first and last:
                     add(event, "session_start_bound", time_range("session_start_bound", latest=first,
@@ -170,3 +191,15 @@ class TimelineGenerator(_legacy.TimelineGenerator):
                                  "Session boundaries are open-ended bounds; coverage intervals do not prove continuous activity.",
                                  "Indeterminate ordering does not prove simultaneous/concurrent actions; display tie-breaks are presentation only.",
                                  "No causal reconstruction, malicious-intent conclusion, enrichment, AI or ATT&CK analysis."])
+
+
+def render_text(timeline):
+    lines = [f"Timeline {timeline['timeline_id']}", timeline["ordering_policy"], ""]
+    for entry in timeline["entries"]:
+        timing = entry["timing"]
+        label = (timing["timestamp"] if timing["state"] == "exact_timestamp" else
+                 f"[{timing['earliest'] or '-unknown'}, {timing['latest'] or '+unknown'}]")
+        lines.append(f"{entry['display_index']}: {timing['state']} {label} — {entry['description']}")
+        lines.append(f"  source={entry['source_event_ids'][0]} entry={entry['timeline_event_id']}")
+    lines.append(f"ML: {timeline['ml']['status']}")
+    return "\n".join(lines)

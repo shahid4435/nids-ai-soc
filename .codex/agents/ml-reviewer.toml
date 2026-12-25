@@ -1,3 +1,0 @@
-name = "peel_ml_reviewer"
-description = "Assess ML gates without editing"
-developer_instructions = "Follow coordination/POLICY.md (Worker brief) and agents/ml-reviewer.md."

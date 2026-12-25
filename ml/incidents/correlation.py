@@ -1,30 +1,53 @@
-"""Source-specific dispatch; original FTP v1 implementation retained byte-for-byte."""
+"""Alert-seeded connected components over shared, explicitly linked sessions."""
 
-from ml.detection.pcap_time import epoch_ns
-from . import _ftp_correlation_v1 as _legacy
-globals().update({name: value for name, value in vars(_legacy).items() if not name.startswith("__")})
+from datetime import datetime
+from pathlib import Path
 
-def correlate(bundle):
-    if bundle.get("pipeline_version") == "web-auth-evidence-v1":
-        from ml.peelsight.web_auth_evidence import correlate_web
-        return correlate_web(bundle)
-    if "timestamp_resolution" not in bundle["capture"]:
-        return _legacy.correlate(bundle)
-    return _correlate_exact(bundle)
+from ml.pipeline.schema import digest, encode, validate
+from ml.pipeline.store import file_sha256
+
+SCHEMA = "nids-incident-v1"
+POLICY = "same-capture-endpoints-shared-session-v1"
+LIMITATIONS = [
+    "FTP rule alerts require analyst review; grouping does not establish malicious intent or causation.",
+    "Only alert-linked sessions and their observations are included; unrelated or later suppressed activity is not automatically added.",
+    "No cross-capture correlation, temporal-only merging, IOC extraction or attack attribution.",
+    "Capture clocks and original timezone remain unverified; PCAP ML stays pcap_unvalidated.",
+]
+
+
+def _endpoint_key(alert):
+    if not alert.get("source") or not alert.get("destination"):
+        raise ValueError("Alert endpoints are required for this correlation policy")
+    return (alert["capture_id"], alert["source"]["ip"], alert["destination"]["ip"],
+            alert["destination"]["port"], alert["protocol"])
+
 
 def _sessions(event, by_id):
-    if event.get("event_type") == "web_auth_session":
-        return {event["event_id"]}
-    if event.get("protocol") == "HTTP":
-        result = set()
-        for ref in event["evidence_refs"]:
-            if ref in by_id:
-                result.update(_sessions(by_id[ref], by_id))
-        return result
-    return _legacy._sessions(event, by_id)
+    """Follow explicit evidence only; reject cyclic or unsupported event graphs."""
+    found, visiting = set(), set()
+
+    def visit(row):
+        identity = row["event_id"]
+        if identity in visiting:
+            raise ValueError("Cyclic event evidence cannot be correlated")
+        visiting.add(identity)
+        if row["event_type"] == "ftp_session":
+            found.add(identity)
+        else:
+            refs = set(row["evidence_refs"])
+            if row["session_ref"]:
+                refs.add(row["session_ref"])
+            for ref in sorted(refs):
+                if ref in by_id:
+                    visit(by_id[ref])
+        visiting.remove(identity)
+
+    visit(event)
+    return found
 
 
-def _correlate_exact(bundle):
+def correlate(bundle):
     """Pure, order-independent grouping of one validated capture bundle.
 
     No alert means no incident. No temporal/endpoint-only heuristic is used.
@@ -34,7 +57,7 @@ def _correlate_exact(bundle):
     by_id = {e["event_id"]: e for e in bundle["events"]}
     alerts = sorted((e for e in by_id.values() if e["category"] == "rule_alert"),
                     key=lambda e: e["event_id"])
-    support = {a["event_id"]: _legacy._sessions(a, by_id) for a in alerts}
+    support = {a["event_id"]: _sessions(a, by_id) for a in alerts}
     for alert in alerts:
         if not support[alert["event_id"]]:
             raise ValueError("Alert has no supported session evidence")
@@ -89,8 +112,8 @@ def _correlate_exact(bundle):
         incidents.append(dict(
             schema_version=SCHEMA, incident_id="incident:" + digest(identity),
             status="OPEN", created_at=None, updated_at=None, lifecycle_history=[],
-            observed_start=min(times, key=epoch_ns),
-            observed_end=max(times, key=epoch_ns),
+            observed_start=min(times, key=datetime.fromisoformat),
+            observed_end=max(times, key=datetime.fromisoformat),
             capture_refs=[bundle["capture"]["capture_id"]], related_event_ids=sorted(members),
             alert_ids=sorted(component), related_session_ids=sorted(sessions),
             evidence_refs=references, involved_endpoints=[endpoints[k] for k in sorted(endpoints)],

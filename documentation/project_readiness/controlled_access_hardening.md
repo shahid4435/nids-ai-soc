@@ -7,9 +7,7 @@ baseline. This document records the implemented controls and their scope.
 
 ## Accounts and transport
 
-Protected pages, assets and APIs require Basic authentication or a valid browser
-session. The sign-in page, scripts, stylesheet and login endpoint are accessible
-before authentication. Passwords
+Every page, asset and API request requires **HTTP Basic authentication**. Passwords
 are individually salted PBKDF2-HMAC-SHA256 hashes (600,000 iterations). A private
 account file supports up to 32 accounts, intended for approximately 10 users.
 Each account gets a distinct mutation/CSRF token, bound to its current credential
@@ -23,11 +21,7 @@ HTTP itself. Use a dedicated host/service account, and an encrypted SSH tunnel f
 remote users, or an explicitly configured TLS/authenticated gateway. No public
 listener, forwarded-identity trust or TLS gateway is installed here. Do not relax
 Host/Origin checks or publish plaintext Basic authentication on a LAN/Internet.
-Basic clients can use the native prompt. The separate `/signin` form uses a
-login CSRF token, origin checks and shared throttling. Session cookies use
-HttpOnly and SameSite=Strict with a 900-second lifetime. The server limits
-sessions to 64 and rechecks the account fingerprint and enabled state.
-Browser outcomes remain platform audit data even in teacher mode.
+The browser's native sign-in prompt is used; there is no new login frontend.
 Ordinary HTTP users must not receive the service account's shell/filesystem access
 or generated operator credential file. SSH access should be forwarding-only with
 separate OS identities, or use an approved gateway; sharing the service OS account
