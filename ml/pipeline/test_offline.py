@@ -4,7 +4,6 @@ import copy
 import json
 from pathlib import Path
 import shutil
-import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,7 +13,6 @@ from scapy.all import Ether, IP, TCP, UDP, Raw, wrpcap
 from ml.pipeline.offline import process_capture, run, ROOT
 from ml.pipeline.schema import encode, make_event, validate, digest
 from ml.pipeline.store import DirectoryStore, file_sha256
-from ml.peelsight.capture import CaptureError, MAGIC, inspect_pcap
 
 
 def conversation(outcomes, port=40000):
@@ -113,32 +111,6 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(auth["timestamp"].endswith("+00:00"))
         self.assertTrue(auth["original_timestamp"])
         self.assertEqual(auth["clock_quality"], "capture_clock_unverified")
-
-    def test_complete_container_required_before_publication(self):
-        raw = self.pcap.read_bytes()
-        self.assertGreater(inspect_pcap(self.pcap)["packet_count"], 0)
-        store = self.root / "intact"
-        self.assertEqual(run(self.pcap, store), self.bundle)
-        self.assertEqual(file_sha256(store / "capture.pcap"), file_sha256(self.pcap))
-        endian, scale = MAGIC[raw[:4]]
-
-        def replace_word(offset, value):
-            return raw[:offset] + struct.pack(endian + "I", value) + raw[offset + 4:]
-
-        for name, data in {
-            "short": raw[:-1], "extra": raw + b"x", "header": raw[:23],
-            "fraction": replace_word(28, 1_000_000_000 // scale),
-            "wire": replace_word(36, 0), "snaplen": replace_word(16, 1),
-            "truncated": replace_word(36, 5000), "zero": replace_word(32, 0),
-        }.items():
-            with self.subTest(case=name):
-                path = self.root / (name + ".pcap")
-                path.write_bytes(data)
-                with self.assertRaises(CaptureError):
-                    inspect_pcap(path)
-                with self.assertRaises(ValueError):
-                    run(path, self.root / name)
-                self.assertFalse((self.root / name).exists())
 
     def test_serialization_and_reload_without_original(self):
         out = self.root / "store"

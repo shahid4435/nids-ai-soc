@@ -168,7 +168,7 @@ class AttackMappingTests(unittest.TestCase):
         knowledge=load_knowledge()
         knowledge['techniques'][0]['minimum_paired_rejections']=1
         path.write_bytes(encode(knowledge))
-        with patch('ml.incidents._ftp_attack_mapping_v1.KNOWLEDGE_PATH',path), self.assertRaisesRegex(ValueError,'knowledge digest'):
+        with patch('ml.incidents.attack_mapping.KNOWLEDGE_PATH',path), self.assertRaisesRegex(ValueError,'knowledge digest'):
             self.generate()
 
     def test_persisted_tampering_even_with_rehashed_wrapper(self):

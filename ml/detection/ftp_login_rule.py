@@ -12,15 +12,10 @@ exact failed-authentication event detector. A rule hit needs analyst review.
 import argparse
 from collections import defaultdict, deque
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import hashlib
 import json
 from pathlib import Path
-
-if __package__:
-    from .pcap_time import epoch_ns, iso_ns, NS, canonical, fraction_digits
-else:
-    from pcap_time import epoch_ns, iso_ns, NS, canonical, fraction_digits
 
 THRESHOLD = 5
 WINDOW_SECONDS = 60
@@ -36,7 +31,10 @@ ALERT_FIELDS = (
 
 
 def parse_time(value):
-    return canonical(value)
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("Input timestamps must include a timezone")
+    return parsed.astimezone(timezone.utc)
 
 
 def load_sessions(path):
@@ -49,7 +47,7 @@ def load_sessions(path):
         seen.add(row["session"])
         row["start"] = parse_time(row["first_seen_utc"])
         row["end"] = parse_time(row["last_seen_utc"])
-        if epoch_ns(row["end"]) < epoch_ns(row["start"]):
+        if row["end"] < row["start"]:
             raise ValueError("Session end precedes start")
         for field in COUNT_FIELDS:
             row[field] = int(row[field])
@@ -71,36 +69,35 @@ def evaluate(rows):
         pairs[(row["client_ip"], row["server_ip"], row["server_port"])].append(row)
     summaries, alerts = [], []
     for (client, server, port), sessions in sorted(pairs.items()):
-        eligible = sorted((r for r in sessions if qualifies(r)), key=lambda r: epoch_ns(r["end"]))
+        eligible = sorted((r for r in sessions if qualifies(r)), key=lambda r: r["end"])
         window = deque()
         peak = 0
         first_alert = None
         for row in eligible:
-            while window and epoch_ns(row["end"]) - epoch_ns(window[0]["end"]) > WINDOW_SECONDS * NS:
+            while window and row["end"] - window[0]["end"] > timedelta(seconds=WINDOW_SECONDS):
                 window.popleft()
             window.append(row)
             peak = max(peak, len(window))
             # One alert per endpoint pair per offline run; save first crossing.
             if len(window) >= THRESHOLD and first_alert is None:
-                end_time = canonical(row["end"])
                 first_alert = {
                     "alert_source": "RULE", "rule_id": "FTP_LOGIN_SESSION_BURST_V1",
                     "status": "NEEDS_REVIEW", "client_ip": client, "server_ip": server,
                     "server_port": port,
-                    "window_start_utc": iso_ns(epoch_ns(row["end"]) - WINDOW_SECONDS * NS, fraction_digits(end_time)),
-                    "alert_time_utc": end_time,
+                    "window_start_utc": (row["end"] - timedelta(seconds=WINDOW_SECONDS)).isoformat(),
+                    "alert_time_utc": row["end"].isoformat(),
                     "qualifying_sessions_at_alert": len(window),
                     "evidence_session_ids": ";".join(str(r["session"]) for r in window),
                     "time_basis": "session_end_proxy",
                 }
-        start = min((r["start"] for r in sessions), key=epoch_ns)
-        end = max((r["end"] for r in sessions), key=epoch_ns)
+        start = min(r["start"] for r in sessions)
+        end = max(r["end"] for r in sessions)
         summaries.append({
             "client_ip": client, "server_ip": server, "server_port": port,
             "sessions": len(sessions), "qualifying_sessions": len(eligible),
             "excluded_or_nonqualifying_sessions": len(sessions) - len(eligible),
-            "first_session_start_utc": canonical(start), "last_session_end_utc": canonical(end),
-            "capture_span_seconds": (epoch_ns(end) - epoch_ns(start)) / NS,
+            "first_session_start_utc": start.isoformat(), "last_session_end_utc": end.isoformat(),
+            "capture_span_seconds": round((end - start).total_seconds(), 6),
             "peak_sessions_in_60_seconds": peak, "rule_alert": first_alert is not None,
         })
         if first_alert is not None:

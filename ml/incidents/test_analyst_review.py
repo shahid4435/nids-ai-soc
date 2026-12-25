@@ -131,9 +131,9 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(len(list((self.root/'incidents').glob('analyst-review-v1-*.json'))),3)
 
     def test_clock_rollback_rejected(self):
-        with patch('ml.incidents._analyst_review_v1.now',return_value='2026-10-16T10:00:00+00:00'):
+        with patch('ml.incidents.analyst_review.now',return_value='2026-10-16T10:00:00+00:00'):
             self.review()
-        with patch('ml.incidents._analyst_review_v1.now',return_value='2026-10-16T09:59:59+00:00'),self.assertRaisesRegex(ValueError,'clock moved backwards'):
+        with patch('ml.incidents.analyst_review.now',return_value='2026-10-16T09:59:59+00:00'),self.assertRaisesRegex(ValueError,'clock moved backwards'):
             self.review('rejected')
 
     def test_chain_gap_and_tamper_rejected(self):
@@ -180,7 +180,7 @@ class ReviewTests(unittest.TestCase):
         self.review()
         path=self.root/'knowledge.json'
         path.write_bytes(KNOWLEDGE_PATH.read_bytes()+b' ')
-        with patch('ml.incidents._ftp_attack_mapping_v1.KNOWLEDGE_PATH',path),self.assertRaises(ValueError):
+        with patch('ml.incidents.attack_mapping.KNOWLEDGE_PATH',path),self.assertRaises(ValueError):
             self.repo.load_reviews(self.incident)
 
     def test_capture_and_records_tampering_block_workflow(self):
