@@ -263,6 +263,75 @@ capture checks skip when local fixtures are absent.
 ./venv/bin/python -B -m unittest -v ml.pipeline.test_offline ml.pipeline.test_exact_time
 ```
 
+### Standalone port-scan verification (N03)
+
+[N03](../../ml/detection/network_rules/port_scan.py) counts distinct destination
+ports in an inclusive time window for each capture, source IP, destination IP
+and protocol. Eligible packets are UDP or TCP SYN with ACK, RST and FIN clear.
+The first crossing yields a review candidate. Operational alerting remains pending.
+
+The held synthetic evaluation at four ports in one second scored 75% precision
+and recall on eight labeled units. Three positives and three negatives were
+correct. Authorized activity triggered a candidate and an interrupted scan
+was missed. Two units lacked eligible evidence. These results establish
+neither production thresholds nor real-world accuracy.
+
+The rule checks reference syntax and consistency within a batch. The provider
+must isolate each authorized workspace and run, resolve every packet ordinal
+against the retained capture and reject missing or contradictory evidence.
+Integer epoch nanoseconds must match both the packet and the capture resolution.
+
+### Retained PCAP observations (NET-01)
+
+Use the [adapter](../../ml/pipeline/network_observations.py) from a source
+checkout. The current [wheel configuration](../../pyproject.toml) omits
+`ml.detection.network_rules`. Include that package before installed use.
+The caller must authorize the run and hold the workspace lock while loading
+its N02 bundle and reading the retained evidence.
+
+```python
+from ml.pipeline.network_observations import load_observations
+
+batch = load_observations(workspace, run_id, bundle=bundle)
+if batch.observations:
+    batch.verify(batch.observations[:1], workspace=workspace, run_id=run_id)
+    ref, = batch.observations[0].evidence_refs
+    packet = batch.resolve(ref, workspace=workspace, run_id=run_id)
+```
+
+The adapter checks the manifest, canonical records and raw capture under
+`<workspace>/<run_id>/evidence/`. It decodes the complete classic PCAP once.
+Limits are 16 MiB per capture, 100,000 packets and 4 MiB of FTP payload.
+Invalid framing, missing files, conflicting FTP packet facts or inconsistent
+timestamps reject the whole batch. Legacy time fields are checked against
+the retained bytes without rewriting the store. Login records are ineligible.
+
+`batch.observations` contains immutable [network-observation-v1](../../ml/detection/network_rules/contracts.py)
+packets in file order. Each preserves integer epoch nanoseconds, source
+resolution (1 or 1000 ns), captured frame length, observed ports and packet
+direction. IPv4-mapped IPv6 addresses normalize to IPv4. TCP retains all
+nine flag bits. UDP has no TCP flags.
+
+- Ethernet and Linux cooked v1/v2 support up to two VLAN tags. NULL and LOOP
+  are also supported. Only direct outer IPv4 or IPv6 TCP and UDP qualify.
+  `batch.exclusions` counts unsupported, fragmented, malformed and incomplete
+  records. There is no checksum verification, reassembly, tunnel traversal
+  or IPv6 extension parsing.
+- References use `capture:sha256:<digest>#packet=<ordinal>`. One-based
+  ordinals include gaps. Only eligible packets resolve. Observation IDs
+  bind the ordinal to the workspace device and inode and the run ID.
+  Replay is deterministic within this scope. Reload after changes or
+  relocation. Verification rejects duplicate, foreign and altered rows.
+- Synthetic tests pass these packets directly to port-scan, DoS-like and
+  host-sweep rules. Connection rate requires confirmed starts. A SYN alone
+  cannot establish initiation. Future streaming adapters can reuse the packet
+  semantics. NET-01 runs no live stream or operational rules and writes no alerts.
+
+Run the focused synthetic checks from the checkout root with
+`./venv/bin/python -B -m unittest ml.pipeline.test_network_observations`.
+
+### Platform authentication history
+
 `BrowserAuth.login` verifies accounts and may record outcomes in a private,
 bounded audit journal. Even with `--web-auth-session`, sealing the journal returns
 the user to the overview. It supplies no selectable capture, new run, alert,

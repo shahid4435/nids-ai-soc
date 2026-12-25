@@ -1,6 +1,6 @@
 # PeelSight current state
 
-## Phase 2 — Evidence integrity verification
+## Phase 3 — Core network intrusion detection
 
 Phase 1 closed on 2026-12-24. N01a and N01 are DONE. Independent Tester and
 Security Reviewer verdicts apply to the reviewed working tree on
@@ -8,7 +8,7 @@ Security Reviewer verdicts apply to the reviewed working tree on
 compatibility modules, dashboard assets and tests. Planner used supplied results.
 Phase 2 passed independent reassessment on 2026-12-25. N02 and all three corrections are DONE. Publication remains separate.
 
-18 tasks including corrective children. P0 8, P1 8, P2 2. DONE 9, READY 0, BACKLOG 9, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
+24 tasks including corrective children. P0 8, P1 14, P2 2. DONE 11, READY 0, BACKLOG 13, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
 
 ## Capability snapshot
 
@@ -18,7 +18,9 @@ Phase 2 passed independent reassessment on 2026-12-25. N02 and all three correct
 | Browser auth/access protection | PASS for tested paths | Browser, access and teacher suites passed independently. |
 | PCAP FTP detection | PASS on separately supplied FTP control | 30 sessions, 30 attempts, FTP_LOGIN_SESSION_BURST_V1 and FTP_PASS_FAILURE_BURST_V1. |
 | Evidence pipeline / isolation | PASS on tested fixtures | Exact timing, malformed PCAP rejection, provenance, privacy and isolation passed. Dashboard JavaScript exercised directly. Chrome rerun unverified. |
-| Port-scan / DoS | Unverified | A02 did not establish coverage; N03/N04 after N02. |
+| Port-scan | Standalone PASS | N03 synthetic evaluation only. Operational alerting pending. |
+| DoS-like detection | Unverified | N04 remains a separate coverage audit. |
+| Network integration | NET-01 PASS in source checkout | Retained IPv4 and IPv6 TCP/UDP packet observations only. NET-02 through NET-06 remain backlog. |
 | Live capture | Partial | Bounded acquisition exists; no capture run. Continuous monitoring unavailable per project docs. |
 | Investigation/reporting | Partial, reported suites pass | A02 reports incident/integration/dashboard suites pass; no product-wide readiness claim. |
 | AI/ML | Guarded/research-only | A02 reports safeguards passed; operational PCAP ML remains unvalidated. Training and dataset audits outside Phase 1. |
@@ -53,5 +55,7 @@ The following describes the pre-repair design. Phase 1 supersedes the defect and
 | 2026-12-25 | N02b | `1595ac0` plus dirty tree `f9c188e2` | Tester and Security Reviewer PASS for standalone PCAP validation. See CHANGELOG.md. |
 | 2026-12-25 | N02c | `1595ac0` plus dirty tree `da9033da` | Tester and Security Reviewer PASS for path privacy including both downloads. See CHANGELOG.md. |
 | 2026-12-25 | N02 reassessment | `1595ac0` plus inventory `da9033da` | Tester and Security Reviewer PASS. 381 scoped Python passes and three Node authentication passes. See CHANGELOG.md for scope and limitations. |
+| 2026-12-25 | N03 | `5f1106b` plus inventory `18f11219` | Independent Tester and Security Reviewer PASS for standalone port scans. See CHANGELOG.md for synthetic errors and upstream checks. |
+| 2026-12-25 | NET-01 | `5f1106b` plus inventory `3f212dc3` | Independent Tester and Security Reviewer PASS. All 606 FTP control references resolved. See CHANGELOG.md for scope and limits. |
 
 Optional improvement outside the register — retain a permanent regression that creates synthetic history with the original serializer source and verifies read-only recovery with the current code.
