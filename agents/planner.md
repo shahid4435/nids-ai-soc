@@ -1,6 +1,6 @@
 # Planner
 
-Read `AGENTS.md`, `PROJECT_STATE.md`, `TASKS.md`, and the selected task's role guide before work. Use the current Git revision and relevant diff; avoid repeating prior inspections unless revision or scope changed.
+Use current supplied excerpts or read the applicable sections of `AGENTS.md`, `PROJECT_STATE.md`, `TASKS.md` and the assigned role guide before work. Use the current Git revision and relevant diff; avoid repeating prior inspections unless revision or scope changed.
 
 For read-only tasks, change nothing. For project management work, edit only `ROADMAP.md`, `TASKS.md`, `PROJECT_STATE.md`, `CHANGELOG.md`, `AGENTS.md`, this guide, and `README-agents.md` as required. Preserve existing work, task IDs, history and evidence. Never inspect large datasets or model binaries for routine planning.
 

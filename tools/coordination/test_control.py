@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -341,6 +342,161 @@ class Pilot(unittest.TestCase):
         s = self.start('X')
         with patch('control.time.time',return_value=s['deadline']):
             self.assertEqual(self.call('dispatch',self.sid,'plan','w')['reason'],'deadline')
+
+
+    def opt_in(self, risk='minor', path='ml/demo/example.py', owner='Builder'):
+        register = self.root/'TASKS.md'
+        register.write_text(f'| Z | demo | P1 | {owner} | — | READY | check '
+                            f'[individual:{risk}:{path}] | x | x |\n')
+
+    def one(self, *tags):
+        state = self.call('individual', 'a'*40, 'b'*64, 'Z', *tags)
+        self.sid = state['session']
+        return state
+
+    def test_compact_history_round_trip(self):
+        self.start('Z')
+        with control.ledger(self.root) as state:
+            state['history'] = [['old', 'T', 'w', 'tester', 'FAIL', 'private', []]] * 1000
+            state['offset'] = 1000
+        before = self.call('status')
+        small = control.cli(self.root, 'status')
+        full = control.cli(self.root, 'status', '--full')
+        self.assertLess(len(small), 600)
+        self.assertNotIn('private', small)
+        self.assertEqual(json.loads(small)['pending'], ['plan'])
+        self.assertEqual(json.loads(full), before)
+        self.assertEqual(self.call('status'), before)
+
+    def test_compact_review_and_recovery(self):
+        self.built()
+        self.send('tester')
+        self.call('dispatch', self.sid, 'security', 'reader')
+        self.call('stop')
+        info = json.loads(control.cli(self.root, 'status'))
+        self.assertEqual(info['reviews'], {'tester': 'PASS'})
+        self.assertEqual(info['unfinished'], ['security'])
+        self.assertEqual(info['reason'], 'cancelled')
+
+    def test_individual_economy(self):
+        self.opt_in('docs', 'README.md', 'Documenter')
+        self.assertEqual(self.one('docs')['execution_mode'], 'ECONOMY')
+        self.assertEqual(self.send('docs')['status'], 'complete')
+
+    def test_inspection_has_no_writer(self):
+        self.opt_in('inspect', '-', 'Tester')
+        self.assertEqual(self.one('inspect')['pending'], ['tester'])
+        with self.assertRaises(ValueError):
+            self.send('builder')
+        self.assertEqual(self.send('tester')['status'], 'complete')
+
+    def test_individual_standard(self):
+        self.opt_in('scoped')
+        self.assertEqual(self.one('minor')['execution_mode'], 'STANDARD')
+        self.assertEqual(self.send('builder')['status'], 'complete')
+
+    def test_individual_cannot_remove_required_tester(self):
+        self.opt_in('tester')
+        self.assertEqual(self.one('docs')['execution_mode'], 'STANDARD')
+        self.assertEqual(self.send('builder')['pending'], ['tester'])
+        with self.assertRaises(ValueError):
+            self.call('dispatch', self.sid, 'tester', 'w1')
+        self.assertEqual(self.send('tester')['status'], 'complete')
+
+    def test_only_explicit_low_risk_with_known_tags(self):
+        with self.assertRaises(ValueError):
+            self.one('minor')
+        with self.assertRaises(ValueError):
+            self.call('individual', 'a'*40, 'b'*64, 'Y', 'minor')
+        self.opt_in()
+        for tag in ('security', 'unknown', 'STRICT', 'ECONOMY', 'ml', 'auth', 'detection'):
+            with self.assertRaises(ValueError):
+                self.one('minor', tag)
+        self.opt_in('minor', 'ml/detection/network_rules/example.py')
+        with self.assertRaises(ValueError):
+            self.one('minor')
+
+    def test_individual_scope_expansion_and_escalation(self):
+        self.opt_in()
+        self.one('minor')
+        with self.assertRaises(ValueError):
+            self.call('dispatch', self.sid, 'builder', 'extra', 'ml/demo/other.py')
+        self.assertEqual(self.call('escalate', self.sid)['reason'], 'owner-review')
+        with self.assertRaises(ValueError):
+            self.call('resume', self.sid, 'owner-confirmed')
+
+    def test_escalated_writer_requires_owner_reconciliation(self):
+        self.opt_in()
+        self.one('minor')
+        self.call('dispatch', self.sid, 'builder', 'partial', 'ml/demo/example.py')
+        self.call('escalate', self.sid)
+        with self.assertRaises(ValueError):
+            self.call('adjudicate', self.sid, 'owner-confirmed')
+        with self.assertRaises(ValueError):
+            self.call('account', self.sid, 'builder', 'partial', 'PASS', 'ok', 'owner-confirmed')
+        self.call('account', self.sid, 'builder', 'partial', 'UNVERIFIED', 'expanded', 'owner-confirmed')
+        self.assertEqual(self.call('adjudicate', self.sid, 'owner-confirmed')['status'], 'adjudicated')
+
+    def test_individual_stop_and_resume(self):
+        self.opt_in()
+        self.one('tester')
+        self.send('builder')
+        self.call('dispatch', self.sid, 'tester', 'interrupted')
+        self.call('stop')
+        with self.assertRaises(ValueError):
+            self.one('minor')
+        state = self.call('resume', self.sid, 'owner-confirmed')
+        self.sid = state['session']
+        self.assertEqual(state['pending'], ['tester'])
+        with self.assertRaises(ValueError):
+            self.call('dispatch', self.sid, 'tester', 'interrupted')
+        self.assertEqual(self.send('tester')['status'], 'complete')
+
+    def inputs(self):
+        return dict(dict.fromkeys(control.INPUTS, 'a'*64), passed=3, skipped=0)
+
+    def test_reuse_requires_same_inputs_role_and_gate(self):
+        self.built()
+        self.call('dispatch', self.sid, 'tester', 'review')
+        inputs = self.inputs()
+        self.call('result', self.sid, 'tester', 'review', 'PASS', 'unit', json.dumps(inputs))
+
+        def match(role, details):
+            return self.call('match', self.sid, role, 'unit', json.dumps(details))['equivalent']
+
+        self.assertTrue(match('tester', inputs))
+        self.assertFalse(match('security', inputs))
+        self.assertFalse(match('builder', inputs))
+        for key in control.INPUTS:
+            self.assertFalse(match('tester', {**inputs, key: 'b'*64}), key)
+        self.assertEqual(self.call('status')['pending'], ['security', 'ml'])
+        self.send('security', 'FAIL', 'defect')
+        self.assertFalse(match('tester', inputs))
+
+    def test_builder_checks_cannot_supply_review(self):
+        self.opt_in('tester')
+        self.one('minor')
+        self.call('dispatch', self.sid, 'builder', 'impl', 'ml/demo/example.py')
+        data = json.dumps(self.inputs())
+        self.call('result', self.sid, 'builder', 'impl', 'PASS', 'suite', data)
+        self.assertTrue(self.call('match', self.sid, 'builder', 'suite', data)['equivalent'])
+        self.assertFalse(self.call('match', self.sid, 'tester', 'suite', data)['equivalent'])
+        self.assertEqual(self.call('status')['pending'], ['tester'])
+        with self.assertRaises(ValueError):
+            self.call('match', self.sid, 'builder', 'suite', '{"skipped":1,' + data[1:])
+
+    def test_incomplete_or_skipped_evidence_rejected(self):
+        self.built()
+        self.call('dispatch', self.sid, 'tester', 'review')
+        values = self.inputs()
+        for bad in ({}, dict(values, skipped=1), dict(values, passed=True),
+                    dict(values, command='raw log'), dict(values, tests=None),
+                    dict(values, passed=0)):
+            with self.assertRaises(ValueError):
+                self.call('result', self.sid, 'tester', 'review', 'PASS', 'unit', json.dumps(bad))
+        self.call('result', self.sid, 'tester', 'review', 'PASS', 'unit')
+        self.assertFalse(self.call('match', self.sid, 'tester', 'unit',
+                                   json.dumps(values))['equivalent'])
 
 
 if __name__ == '__main__':

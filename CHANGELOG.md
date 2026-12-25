@@ -82,3 +82,54 @@ At `1595ac0` plus working changes (inventory `da9033da`), initial Tester review 
 On `feature/core-stabilization` at `1595ac0` plus working changes (inventory `da9033da`), independent Tester `ntest` and Security Reviewer `nsec` passed 84 and 37 overlapping tests respectively. The FTP control produced 30 sessions, 30 attempts and both expected alerts. The 1 ns and 1 µs fixtures each produced five attempts and one alert. Inclusive timing boundaries, malformed input rejection, evidence references, provenance, recovery, run isolation and path privacy passed. Six failed platform logins and one success stayed audit-only.
 
 The parent recorded 369 scoped Python passes including loopback HTTP. One standalone FTP suite import failed initially. Running `PYTHONPATH=ml/detection:. ./venv/bin/python -B -m unittest ml.detection.test_ftp_attempt_rule` resolved the import and passed 12 tests, bringing the scoped total to 381 with no skips. Three Node authentication tests passed. Direct dashboard JavaScript checks across three synthetic runs and four views passed evidence hash, scoped report link and stale selection checks. A Chrome rerun was declined and remains UNVERIFIED. The earlier pilot browser result applies only to that pilot. Architecture guidance was updated. Publication verification remains separate.
+
+## 2026-12-25 — N03 standalone review authorized
+
+N02 is complete. At `5f1106b` the prior N03 report lacks a local input checkpoint. Recheck with `./venv/bin/python -B -m unittest ml.detection.network_rules.tests.test_port_scan` and focused synthetic boundary and evaluation checks. Security review must identify where retained packet existence and timestamp alignment require upstream validation. Operational PCAP integration remains pending.
+
+## 2026-12-25 — N03 standalone acceptance and integration plan
+
+On `5f1106b` with inventory `18f11219` and unchanged rules tree `8e45a999`,
+Tester `test03` passed all 14 dedicated tests and 54 synthetic boundary cases.
+TCP SYN and UDP each used thresholds 3, 4 and 5, distinct port counts one below,
+at and one above each threshold, and spans of 999, 1000 and 1001 ns in a 1000 ns
+window. All 24 expected crossings and 30 negatives matched.
+
+All six N03 `evaluation.measure` configurations reproduced the saved summaries.
+The held four-port, one-second setting gave three true positives, three true
+negatives, one false positive (authorized activity) and one false negative
+(interrupted scan). Precision and recall were each 75% on eight evaluated
+synthetic units. Missing ordinals and ICMP excluded two further units.
+
+Security Reviewer `sec03` passed 29 synthetic probes. The standalone rule can
+accept ordinal 999 in a two-packet example, 1999 ns at 1000 ns resolution or
+extra opaque context. The provider must verify every reference, packet fact
+and exact timestamp against retained evidence in the authorized run.
+Documenter `doc03` recorded the boundary in the architecture guide.
+Registered NET-01 through NET-06. Only the shared adapter is ready to implement.
+Operational alerting, production thresholds and real-world accuracy remain unverified.
+
+## 2026-12-25 — NET-01 retained PCAP adapter accepted
+
+At `5f1106b` plus inventory `3f212dc3`, independent reviewers checked the same
+`ml/pipeline/` files. SHA-256 prefixes were `2d79d684` for `network_observations.py`,
+`378e3b0a` for `test_network_observations.py` and `13ca90f3` for `offline.py`.
+
+```sh
+./venv/bin/python -B -m unittest ml.pipeline.test_network_observations ml.pipeline.test_offline ml.pipeline.test_exact_time ml.peelsight.test_capture
+```
+
+Tester `nettest` passed 68 unique tests with zero failures or skips in these
+four modules. An extra module in the initial command, `ml.incidents.test_exact_time`,
+does not exist and caused one loader error outside this scope. The FTP control
+retained 30 sessions, 30 attempts and both expected alerts. All 606 references
+matched timestamps and flags. Twelve synthetic IPv6 TCP/UDP crossings matched
+the packet rules. Connection rate reported insufficient evidence for TCP and
+unsupported input for UDP. No connection starts were inferred.
+
+Security Reviewer `netsec` passed 57 synthetic probes covering provenance,
+isolation, authentication exclusion, malformed evidence and resource limits.
+Documenter `netdoc` recorded the authorized caller and workspace lock requirements
+in [architecture](documentation/project_knowledge/architecture.md). Acceptance
+covers a source checkout. The wheel omits `ml.detection.network_rules`.
+Operational integration and publication remain separate.

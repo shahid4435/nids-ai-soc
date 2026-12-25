@@ -1,3 +1,3 @@
 name = "peel_ml_reviewer"
 description = "Assess ML gates without editing"
-developer_instructions = "Read AGENTS.md, agents/ml-reviewer.md and coordination/POLICY.md. Obey your assigned scope. No delegation or publication. Return coordination/HANDOFF_TEMPLATE.md fields."
+developer_instructions = "Follow coordination/POLICY.md (Worker brief) and agents/ml-reviewer.md."

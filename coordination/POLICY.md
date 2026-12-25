@@ -6,11 +6,24 @@ Classify actual impact before work and on scope changes. The strictest applicabl
 
 | Mode | Scope | Execution |
 |---|---|---|
-| ECONOMY | Low-risk documentation, configuration or minor isolated fixes without mandatory independent review | One agent, no delegation. Inspect affected sections and run only requested affected checks. |
+| ECONOMY | Low-risk read-only inspection, documentation, configuration or minor isolated fixes without mandatory independent review | One agent, no delegation. Inspect affected sections and run only requested affected checks. |
 | STANDARD | Bounded medium-complexity work or a required independent Tester | One Builder and one independent reviewer when required. Serialize writes and run targeted regression. |
-| STRICT | Authentication, permissions, security, ingestion, evidence integrity, privacy, detection semantics, shared interfaces or architecture, live capture, sensitive operations, AI/ML, external flows, milestone acceptance or uncertain impact | Explicit supervised workflow. Independent Tester and Security Reviewer, plus ML Reviewer where applicable. At most two concurrent workers. A writer runs alone. |
+| STRICT | Orchestration controls, authentication, permissions, security, ingestion, evidence integrity, privacy, detection semantics, shared interfaces or architecture, live capture, sensitive operations, AI/ML, external flows, milestone acceptance or uncertain impact | Explicit supervised workflow. Independent Tester and Security Reviewer, plus ML Reviewer where applicable. At most two concurrent workers. A writer runs alone. |
 
-ECONOMY and STANDARD use manual assignments. Neither grants automatic task selection, delegation, tests or takeover. Respect existing claims and stops. If impact increases, checkpoint and escalate before continuing. Never use a cheaper mode to resume a supervised claim or avoid a required check.
+ECONOMY and STANDARD use explicit assignments. For registered execution use the individual route in README.md. Keep STRICT for any conflicting or unclear requirement. Neither grants automatic task selection, delegation, tests or takeover. Respect existing claims and stops. If impact increases, checkpoint and escalate before continuing. Never use a cheaper mode to resume a supervised claim or avoid a required check.
+
+## Worker brief
+
+AGENTS.md governs every role. Use supplied current instructions and excerpts once.
+Read missing applicable instructions, your role guide and relevant register and
+state sections before acting. Resolve uncertainty from the source. Stop on drift.
+No nested delegation, publication or work outside assigned scope.
+
+Supply task ID and objective, role, paths and dependencies, acceptance criteria,
+restrictions and limits, applicable verified evidence, frozen snapshot and
+expected output per HANDOFF_TEMPLATE.md. Include the checkpoint ID and attempt
+in the snapshot. Inspect additional files only to resolve a relevant question.
+The parent retains shared metadata and records only changes in subsequent handoffs.
 
 ## Conserve work in every mode
 

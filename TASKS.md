@@ -1,7 +1,7 @@
 # PeelSight task register
 
 
-18 tasks including corrective children. P0 8, P1 8, P2 2. DONE 9, READY 0, BACKLOG 9, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
+24 tasks including corrective children. P0 8, P1 14, P2 2. DONE 11, READY 0, BACKLOG 13, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
 Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `REVIEW`, `BLOCKED`, `DONE`. Every entry records task execution separately from architectural acceptance. DONE requires the stated evidence; a completed baseline can record a failing product result. Verification is revision-specific and may be reopened.
 
 | ID | Description | Priority | Agent | Depends on | Status | Acceptance criteria | Verification evidence | Blockers |
@@ -15,8 +15,14 @@ Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `REVIEW`, `BLOCKED`, `DONE`. Every 
 | N02a | Preserve PCAP timestamp precision through FTP detection | P0 | Builder | A02, A03, N01a | DONE | Preserve nanosecond ordering, exact elapsed time, references and replay. Five distinct attempts 1 ns apart must remain detectable. No attempt burst beyond the 60 s inclusive limit. | HIGH reproduced at 1595ac0. Superseded by Tester and Security Reviewer PASS on 1595ac0 plus exact-time changes. | None. |
 | N02b | Reject incomplete PCAPs in standalone offline processing | P0 | Builder | A02, A03, N01a | DONE | Reject truncated records and stray bytes before publishing usable evidence. Valid control still replays with intact digests and provenance. | HIGH reproduced at 1595ac0. Superseded by Tester and Security Reviewer PASS on 1595ac0 plus offline validation changes. See CHANGELOG.md. | None. |
 | N02c | Minimize local path exposure in authorized run responses | P2 | Builder | N02b | DONE | Suppress absolute capture paths in network run responses while preserving original on-disk provenance, digest verification and access controls. | Tester and Security Reviewer PASS after download correction at 1595ac0 plus working changes. See CHANGELOG.md. | None. |
-| N03 | Port-scan detection coverage | P1 | Tester | N02 | BACKLOG | Verify documented rule boundaries with labeled local positives and benign lookalikes; record expected/actual counts and limitations. | Pending. | Operational coverage not established; scope after N02. |
+| N03 | Standalone port-scan detection coverage | P1 | Tester | N02 | DONE | Verify documented rule boundaries with labeled synthetic positives and benign lookalikes. Record expected and actual counts, exclusions and limitations. Require independent Tester and Security review of evidence and validation boundaries. | Tester and Security Reviewer PASS at `5f1106b`. See CHANGELOG.md for synthetic results and provider requirements. | Operational PCAP integration remains pending. |
 | N04 | DoS detection coverage | P1 | Tester | N02 | BACKLOG | Verify documented thresholds below/at/above and benign bursts; record misses and false positives. | Pending. | Operational coverage not established; scope after N02. |
+| NET-01 | Shared retained PCAP observation adapter | P1 | Builder | N02, N03 | DONE | Produce deterministic, bounded network-observation-v1 packets with exact clocks, original ordinals, verified references and workspace/run isolation. See checks below. | Tester and Security Reviewer PASS on the source checkout at `5f1106b` plus reviewed changes. See CHANGELOG.md. | Operational rule execution and wheel packaging remain pending. |
+| NET-02 | Versioned detection configuration and rule execution | P1 | Builder | NET-01, N04 | BACKLOG | Validate explicit settings and record rule and configuration versions. Replay eligible batches deterministically. Reject invalid settings and require confirmed starts for connection rate. | Pending. | Separate authorization and rule coverage review required. |
+| NET-03 | Candidate validation, evidence binding and alert conversion | P1 | Builder | NET-02 | BACKLOG | Resolve all evidence within the authorized run, reject inconsistencies and produce deduplicated reviewable alerts with reproducible provenance. | Pending. | Requires verified rule output. |
+| NET-04 | Incident correlation and evidence-linked investigation | P1 | Builder | NET-03 | BACKLOG | Trace grouped alerts through incidents to original observations. Preserve uncertainty and flag missing evidence. Keep decisions with analysts. | Pending. | Requires validated alerts. |
+| NET-05 | Dashboard, analyst review, reporting and offline acceptance | P1 | Builder | NET-04, U01, U02, I01 | BACKLOG | Replay an isolated offline run through authorized review and export. Verify citations, run selection, restart and login exclusion. | Pending. | R01 remains the separate integrated readiness check. |
+| NET-06 | Continuous streaming detection integration | P1 | Builder | NET-05, L01 | BACKLOG | Verify bounded processing, lifecycle, loss reporting, evidence continuity and replay parity with mock streams first. | Pending. | Requires live capture assessment and separate approval before acquisition. |
 | U01 | Dashboard run/incident selection integrity | P1 | Tester | N02 | BACKLOG | Switch runs, refresh and clear selection; no stale or cross-run evidence. | Pending. | N02 accepted. Await separate scope. |
 | U02 | Clean startup and readiness | P1 | Tester | A02 | BACKLOG | From supported clean environment, verify documented launch, readiness before browser open, clear failure and clean shutdown. | Pending. | Environment/fixture availability unknown. |
 | L01 | Live capture capability assessment | P1 | Planner | N02 | BACKLOG | Document bounded acquisition vs continuous monitoring; assess auth, privilege, stop and loss behavior with mock input first. | Pending. | No real capture absent explicit scope and authorization. |
@@ -36,3 +42,16 @@ Only after authorization, use disposable synthetic fixtures and require independ
 - N02a covers `ml/detection/inspect_ftp_pcap.py`, `ml/pipeline/offline.py` and `ml/detection/ftp_attempt_rule.py`. Replay nanosecond PCAP regressions in `ml/pipeline/test_exact_time.py` using the pilot cases in CHANGELOG.md. Exercise the fifth 530 reply at 60 s − 1 ns, exactly 60 s, 60 s + 1 ns and 60 s + 1000 ns. Expect one attempt burst for each of the first two and none for the last two. Verify packet and event times through reload. Run `./venv/bin/python -B -m unittest ml.pipeline.test_offline ml.pipeline.test_exact_time`.
 - N02b covers `ml/pipeline/offline.py` and `ml/pipeline/test_offline.py`. Compare standalone admission with `ml/peelsight/capture.py` on intact, minus-one-byte and plus-one-byte copies. Test rejection and absence of reloadable output for both malformed cases. Run `./venv/bin/python -B -m unittest ml.pipeline.test_offline`.
 - N02c covers `ml/demo/service.py`, `ml/demo/server.py` and `ml/demo/test_demo.py`. Compare an authorized HTTP run view against the persisted capture in a distinctive temporary directory. Assert no absolute capture path in the response or JSON and Markdown downloads, unchanged stored evidence and denial for another owner. Run `./venv/bin/python -B -m unittest ml.demo.test_demo.HTTPTests` on loopback.
+
+## Network integration checks
+
+Require independent Tester and Security Reviewer acceptance for each NET task.
+NET-01 covered `ml/pipeline/network_observations.py`,
+`ml/pipeline/test_network_observations.py` and `ml/pipeline/offline.py`.
+Keep `ml/detection/network_rules/` read-only. Run
+`./venv/bin/python -B -m unittest ml.pipeline.test_network_observations ml.pipeline.test_offline ml.pipeline.test_exact_time ml.peelsight.test_capture`.
+Exercise synthetic IPv4/IPv6 TCP and UDP, flags, microsecond and nanosecond boundaries,
+ordinal gaps, duplicate and contradictory evidence, invalid references, malformed,
+fragmented and unsupported input, isolated replay, historical stores and login exclusion.
+Resolve packet-rule candidate references and verify packet-only input cannot confirm
+connections. Preserve the FTP control of 30 sessions, 30 attempts and both expected alerts.

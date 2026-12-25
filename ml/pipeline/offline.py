@@ -29,29 +29,40 @@ ML_STATUS = dict(status="pcap_unvalidated", available=False, inference_attempted
                  model_reference="historical-rf-standalone-v1", prediction=None, attack_score=None)
 
 
+def _pcap_header(stream):
+    header = stream.read(24)
+    if len(header) != 24 or header[:4] not in MAGIC:
+        raise ValueError("Incomplete or unsupported classic PCAP header")
+    endian, scale = MAGIC[header[:4]]
+    major, minor, snaplen, link = struct.unpack(endian + "HH8xII", header[4:])
+    if (major, minor) != (2, 4) or not 0 < snaplen <= MAX_CAPTURE_BYTES or link not in LINK_TYPES:
+        raise ValueError("Unsupported PCAP version, snap length or link type")
+    return endian, scale, snaplen, link
+
+
+def _pcap_records(stream, endian, scale, snaplen):
+    """Consume fully before publishing results. Keep original offline clock order."""
+    count = 0
+    while record := stream.read(16):
+        if len(record) != 16:
+            raise ValueError("Incomplete PCAP packet header")
+        seconds, fraction, captured, wire = struct.unpack(endian + "IIII", record)
+        if fraction >= 1_000_000_000 // scale or not 0 < captured <= snaplen or captured != wire:
+            raise ValueError("Invalid or truncated PCAP packet length or timestamp")
+        payload = stream.read(captured)
+        if len(payload) != captured:
+            raise ValueError("Incomplete PCAP packet payload")
+        count += 1
+        if count > MAX_PACKETS:
+            raise ValueError("Capture exceeds 100,000 packet limit")
+        yield seconds * pcap_time.NS + fraction * scale, payload
+
+
 def _validate_container(path):
     """Scapy tolerates short reads. Check framing first, retaining offline clock order."""
     with path.open("rb") as stream:
-        header = stream.read(24)
-        if len(header) != 24 or header[:4] not in MAGIC:
-            raise ValueError("Incomplete or unsupported classic PCAP header")
-        endian, scale = MAGIC[header[:4]]
-        major, minor, snaplen, link = struct.unpack(endian + "HH8xII", header[4:])
-        if (major, minor) != (2, 4) or not 0 < snaplen <= MAX_CAPTURE_BYTES or link not in LINK_TYPES:
-            raise ValueError("Unsupported PCAP version, snap length or link type")
-        count = 0
-        while record := stream.read(16):
-            if len(record) != 16:
-                raise ValueError("Incomplete PCAP packet header")
-            _, fraction, captured, wire = struct.unpack(endian + "IIII", record)
-            if fraction >= 1_000_000_000 // scale or not 0 < captured <= snaplen or captured != wire:
-                raise ValueError("Invalid or truncated PCAP packet length or timestamp")
-            if len(stream.read(captured)) != captured:
-                raise ValueError("Incomplete PCAP packet payload")
-            count += 1
-            if count > MAX_PACKETS:
-                raise ValueError("Capture exceeds 100,000 packet limit")
-        return count
+        endian, scale, snaplen, _ = _pcap_header(stream)
+        return sum(1 for _ in _pcap_records(stream, endian, scale, snaplen))
 
 
 def process_capture(pcap):
