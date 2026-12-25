@@ -11,15 +11,12 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from decimal import Decimal
 
 if __package__:
-    from .inspect_ftp_pcap import read_capture
+    from .inspect_ftp_pcap import read_capture, utc
 else:
-    from inspect_ftp_pcap import read_capture
-
-
-def utc(value):
-    return datetime.fromtimestamp(value, timezone.utc).isoformat()
+    from inspect_ftp_pcap import read_capture, utc
 
 
 def lines(segments, anchor):
@@ -113,7 +110,7 @@ def pair_session(session, number):
             events.append(dict(event_id=f'{number}:{len(events) + 1}', session=number,
                                client_ip=client, client_port=port, server_ip=server,
                                server_port=service, command_time_utc=utc(command_time),
-                               reply_time_utc=utc(timestamp), reply_timestamp=timestamp,
+                               reply_time_utc=utc(timestamp), reply_timestamp=format(timestamp, 'f') if isinstance(timestamp, Decimal) else timestamp,
                                reply_code=code,
                                outcome='failure' if code == 530 else 'success' if code == 230 else 'other'))
     if pending is not None or multiline is not None:
@@ -162,12 +159,15 @@ def evaluate(events, *, window_seconds=60):
     windows = defaultdict(deque)
     alerted = set()
     alerts = []
-    for event in sorted(events, key=lambda e: e['reply_timestamp']):
+    def seconds(event):
+        return Decimal(str(event['reply_timestamp']))
+
+    for event in sorted(events, key=seconds):
         if event['outcome'] != 'failure':
             continue
         key = (event['client_ip'], event['server_ip'], event['server_port'])
         window = windows[key]
-        while window and event['reply_timestamp'] - window[0]['reply_timestamp'] > window_seconds:
+        while window and seconds(event) - seconds(window[0]) > window_seconds:
             window.popleft()
         window.append(event)
         if len(window) >= 5 and key not in alerted:

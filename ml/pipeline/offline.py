@@ -6,15 +6,18 @@ Run: python -m ml.pipeline.offline --pcap data/pcap/bruteforce.pcap
 
 import argparse
 from collections import Counter
-from datetime import datetime, timezone
+from decimal import Decimal
 from importlib.metadata import version
 import json
 from pathlib import Path
 import platform
+import struct
 
+from ml.detection import pcap_time
 from ml.detection import ftp_attempt_rule as attempts
 from ml.detection import ftp_login_rule as session_rule
 from ml.detection import inspect_ftp_pcap as inspector
+from ml.peelsight.capture import LINK_TYPES, MAGIC
 from .schema import SCHEMA, PIPELINE, make_event, validate
 from .store import DirectoryStore, file_sha256
 
@@ -26,8 +29,40 @@ ML_STATUS = dict(status="pcap_unvalidated", available=False, inference_attempted
                  model_reference="historical-rf-standalone-v1", prediction=None, attack_score=None)
 
 
-def utc(timestamp):
-    return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
+def _pcap_header(stream):
+    header = stream.read(24)
+    if len(header) != 24 or header[:4] not in MAGIC:
+        raise ValueError("Incomplete or unsupported classic PCAP header")
+    endian, scale = MAGIC[header[:4]]
+    major, minor, snaplen, link = struct.unpack(endian + "HH8xII", header[4:])
+    if (major, minor) != (2, 4) or not 0 < snaplen <= MAX_CAPTURE_BYTES or link not in LINK_TYPES:
+        raise ValueError("Unsupported PCAP version, snap length or link type")
+    return endian, scale, snaplen, link
+
+
+def _pcap_records(stream, endian, scale, snaplen):
+    """Consume fully before publishing results. Keep original offline clock order."""
+    count = 0
+    while record := stream.read(16):
+        if len(record) != 16:
+            raise ValueError("Incomplete PCAP packet header")
+        seconds, fraction, captured, wire = struct.unpack(endian + "IIII", record)
+        if fraction >= 1_000_000_000 // scale or not 0 < captured <= snaplen or captured != wire:
+            raise ValueError("Invalid or truncated PCAP packet length or timestamp")
+        payload = stream.read(captured)
+        if len(payload) != captured:
+            raise ValueError("Incomplete PCAP packet payload")
+        count += 1
+        if count > MAX_PACKETS:
+            raise ValueError("Capture exceeds 100,000 packet limit")
+        yield seconds * pcap_time.NS + fraction * scale, payload
+
+
+def _validate_container(path):
+    """Scapy tolerates short reads. Check framing first, retaining offline clock order."""
+    with path.open("rb") as stream:
+        endian, scale, snaplen, _ = _pcap_header(stream)
+        return sum(1 for _ in _pcap_records(stream, endian, scale, snaplen))
 
 
 def process_capture(pcap):
@@ -40,6 +75,7 @@ def process_capture(pcap):
     if pcap.stat().st_size > MAX_CAPTURE_BYTES:
         raise ValueError("Capture exceeds 16 MiB offline pipeline limit")
     original_digest = file_sha256(pcap)
+    expected_packets = _validate_container(pcap)
     capture_id = "capture:sha256:" + original_digest
     stats, records, packets = Counter(), [], []
     payload_bytes = 0
@@ -53,13 +89,17 @@ def process_capture(pcap):
         src, dst, sport, dport, seq, flags, timestamp, payload = record
         packets.append(dict(packet_index=stats["packets_read"],
                             packet_ref=f"{capture_id}#packet={stats['packets_read']}",
-                            timestamp=utc(timestamp), timestamp_epoch_seconds=repr(timestamp),
+                            timestamp=pcap_time.utc(timestamp), timestamp_epoch_seconds=format(timestamp, "f"),
+                            timestamp_epoch_ns=int(timestamp * pcap_time.NS),
                             source=dict(ip=src, port=sport), destination=dict(ip=dst, port=dport),
                             protocol="TCP", sequence=seq, flags=flags, payload_bytes=len(payload)))
     if stats["packets_read"] > MAX_PACKETS:
         raise ValueError("Capture exceeds 100,000 packet limit")
+    if stats["packets_read"] != expected_packets:
+        raise ValueError("Decoded packet count disagrees with PCAP container")
     if file_sha256(pcap) != original_digest:
         raise ValueError("Capture changed during processing")
+    digits = stats.pop("timestamp_fraction_digits")
     packet_refs = [p["packet_ref"] for p in packets]
     packet_by_ref = {p["packet_ref"]: p for p in packets}
     sessions = inspector.inspect_records(records, packet_references=packet_refs)
@@ -71,17 +111,17 @@ def process_capture(pcap):
         row = session_by_number[observed["session"]]
         endpoints = ("client_ip", "client_port", "server_ip", "server_port")
         if (any(observed[key] != row[key] for key in endpoints)
-                or not (session_rule.parse_time(row["first_seen_utc"])
-                        <= session_rule.parse_time(observed["command_time_utc"])
-                        <= session_rule.parse_time(observed["reply_time_utc"])
-                        <= session_rule.parse_time(row["last_seen_utc"]))):
+                or not (pcap_time.epoch_ns(row["first_seen_utc"])
+                        <= pcap_time.epoch_ns(observed["command_time_utc"])
+                        <= pcap_time.epoch_ns(observed["reply_time_utc"])
+                        <= pcap_time.epoch_ns(row["last_seen_utc"]))):
             raise ValueError("Session parsers disagree on endpoints/timing; evidence links refused")
     source_files = [Path(__file__), Path(inspector.__file__), Path(attempts.__file__),
-                    Path(session_rule.__file__), Path(__file__).with_name("schema.py"),
+                    Path(session_rule.__file__), Path(pcap_time.__file__), Path(__file__).with_name("schema.py"),
                     Path(__file__).with_name("store.py")]
     provenance = dict(pipeline_version=PIPELINE, python=platform.python_version(), scapy=version("scapy"),
                       source_sha256={str(p.relative_to(ROOT)): file_sha256(p) for p in source_files},
-                      timing_source="PCAP epoch timestamps via existing float-based parser; source timezone not recorded")
+                      timing_source="Exact PCAP epoch timestamps; source timezone not recorded")
     events = []
 
     def event(**kwargs):
@@ -95,8 +135,8 @@ def process_capture(pcap):
         session_ids[row["session"]] = event(
             event_type="ftp_session", category="observed_fact", detection_source="observed_fact",
             detection_name="FTP_SESSION_OBSERVATIONS", timestamp=row["last_seen_utc"],
-            original_timestamp=repr(max(float(packet_by_ref[ref]["timestamp_epoch_seconds"])
-                                        for ref in row["packet_references"])),
+            original_timestamp=max((packet_by_ref[ref]["timestamp_epoch_seconds"]
+                                    for ref in row["packet_references"]), key=Decimal),
             timing_basis="session_last_observed_packet", source=dict(ip=row["client_ip"], port=row["client_port"]),
             destination=dict(ip=row["server_ip"], port=row["server_port"]), protocol="FTP/TCP",
             evidence_refs=row["packet_references"], details=details)
@@ -105,7 +145,7 @@ def process_capture(pcap):
         attempt_ids[observed["event_id"]] = event(
             event_type="ftp_authentication_attempt", category="observed_fact", detection_source="observed_fact",
             detection_name="FTP_PASS_REPLY_PAIR", timestamp=observed["reply_time_utc"],
-            original_timestamp=repr(observed["reply_timestamp"]), timing_basis="reply_line_completion_capture_time",
+            original_timestamp=observed["reply_timestamp"], timing_basis="reply_line_completion_capture_time",
             source=dict(ip=observed["client_ip"], port=observed["client_port"]),
             destination=dict(ip=observed["server_ip"], port=observed["server_port"]), protocol="FTP/TCP",
             session_ref=sid, evidence_refs=[sid],
@@ -148,6 +188,7 @@ def process_capture(pcap):
                   capture=dict(capture_id=capture_id, sha256=original_digest,
                                original_path=str(pcap), size_bytes=pcap.stat().st_size,
                                stored_reference="capture.pcap", source_timezone=None,
+                               timestamp_resolution="nanoseconds" if digits == 9 else "microseconds",
                                timing_source="PCAP epoch; original timezone unavailable",
                                packet_statistics=dict(stats)),
                   packets=packets, events=events, ml=dict(ML_STATUS),
@@ -156,7 +197,7 @@ def process_capture(pcap):
                                rule_alerts=sum(e["category"] == "rule_alert" for e in events)),
                   limitations=["Plaintext FTP/TCP port 21 only; no IP-fragment reassembly or TCP wrap support.",
                                "Whole-session exclusions on ambiguous/incomplete pairing; absence of alerts is not benign classification.",
-                               "Capture clock unverified; float timestamps inherit existing parser precision.",
+                               "Capture clock unverified; timestamps retain source resolution.",
                                "One alert per rule/endpoint pair/capture; slow failures can evade 60-second rules.",
                                "No credentials in JSON; raw capture retains original sensitive payloads.",
                                "No incidents, IOCs, hypotheses, model predictions or causal conclusions generated."])

@@ -1,0 +1,4 @@
+# Tester / independent review
+Read-only for tracked files. Inspect the relevant diff, including staged and untracked task files, and compare with acceptance criteria. For baseline tasks inspect current behavior. Use temporary output locations. Run focused tests independently, then full safe regression for baseline or integration. Never repair code.
+For detection changes compare known expected outcomes against actual alerts on authorized positive, benign, malformed and truncated fixtures. Check duplicates, repeated imports, run isolation, login exclusion and evidence resolution where applicable. For UI changes verify displayed records against the selected run. Distinguish fixture results from operational performance.
+Report a verdict per criterion, reproducible command, expected vs actual and path/line or test ID. Identify baseline failures separately. Missing coverage stays UNVERIFIED. Route defects to Builder.

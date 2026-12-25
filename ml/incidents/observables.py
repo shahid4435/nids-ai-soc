@@ -1,65 +1,21 @@
-"""Allowlisted contextual values from freshly verified incident observations only."""
+"""Source-specific dispatch; original FTP v1 implementation retained byte-for-byte."""
 
-from datetime import datetime, timezone
-import ipaddress
-from pathlib import Path
-import re
+from ml.detection.pcap_time import canonical as _utc, epoch_ns
+from . import _ftp_observables_v1 as _legacy
+globals().update({name: value for name, value in vars(_legacy).items() if not name.startswith("__") and name != "_utc"})
 
-from ml.pipeline.schema import digest, encode
-from ml.pipeline.store import file_sha256
-from .investigation import Investigator
-from .repository import MUTABLE
-
-SCHEMA = "nids-observables-v1"
-EXTRACTOR = "incident-observed-fields-v1"
-
-
-def normalize(kind, value):
-    """Normalize a typed field, without DNS, reputation, inference or text scraping."""
-    if kind == "ip_address":
-        if not isinstance(value, str) or "%" in value:
-            raise ValueError("Expected an unscoped IP address")
-        return ipaddress.ip_address(value.strip()).compressed.lower()
-    if kind in ("port", "ftp_reply_code"):
-        if isinstance(value, bool) or not isinstance(value, (int, str)):
-            raise ValueError("Expected an integer network field")
-        if isinstance(value, str) and (not value.strip().isascii() or not value.strip().isdecimal()):
-            raise ValueError("Expected decimal digits")
-        number = int(value)
-        lower, upper = (0, 65535) if kind == "port" else (100, 599)
-        if not lower <= number <= upper:
-            raise ValueError("Network field is outside its valid range")
-        return number
-    if kind == "protocol":
-        if not isinstance(value, str) or value.strip().upper() not in ("FTP/TCP", "TCP", "UDP", "FTP"):
-            raise ValueError("Unsupported structured protocol label")
-        return value.strip().upper()
-    if kind == "ftp_authentication_outcome":
-        if value not in ("failure", "success", "other"):
-            raise ValueError("Unsupported recorded authentication outcome")
-        return value
-    if kind == "session_identifier":
-        if not isinstance(value, str) or re.fullmatch(r"event:[0-9a-f]{64}", value) is None:
-            raise ValueError("Expected an observed session event ID")
-        return value
-    raise ValueError("Unsupported observable type")
-
-
-def _utc(value):
-    result = datetime.fromisoformat(value)
-    if result.tzinfo is None:
-        raise ValueError("Observation time requires a timezone")
-    return result.astimezone(timezone.utc).isoformat()
-
-
-class ObservableExtractor:
-    """Public extraction accepts a repository, never a user-supplied 'verified' flag."""
-
-    def __init__(self, repository):
-        self.investigator = Investigator(repository)
+class ObservableExtractor(_legacy.ObservableExtractor):
+    def __new__(cls, repository):
+        from ml.peelsight.web_auth_evidence import is_web_repository
+        if cls is ObservableExtractor and is_web_repository(repository):
+            from ml.peelsight import web_auth_adapters
+            return web_auth_adapters.ObservableExtractor(repository)
+        return super().__new__(cls)
 
     def extract(self, incident_id):
         result = self.investigator.investigate(incident_id)
+        if "timestamp_resolution" not in result["capture"]:
+            return super().extract(incident_id)
         if result["integrity"]["verified"] is not True:
             raise ValueError("Observable extraction requires verified incident evidence")
         incident = result["incident"]
@@ -146,8 +102,8 @@ class ObservableExtractor:
             for field in ("source_event_ids", "source_session_ids", "source_evidence_refs", "protocols", "endpoint_roles"):
                 candidate[field] = sorted(candidate[field])
             candidate["occurrences"].sort(key=lambda item: encode(item))
-            candidate["first_observed"] = min(o["first_observed"] for o in candidate["occurrences"])
-            candidate["last_observed"] = max(o["last_observed"] for o in candidate["occurrences"])
+            candidate["first_observed"] = min((o["first_observed"] for o in candidate["occurrences"]), key=epoch_ns)
+            candidate["last_observed"] = max((o["last_observed"] for o in candidate["occurrences"]), key=epoch_ns)
             candidate["timestamp_basis"] = sorted({o["timestamp_basis"] for o in candidate["occurrences"]})
             candidate["original_capture_reference"] = dict(capture_id=capture_id, sha256=result["capture"]["sha256"],
                                                            original_path=result["capture"]["original_path"], stored_reference="capture.pcap")

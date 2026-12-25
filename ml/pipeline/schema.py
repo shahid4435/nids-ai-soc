@@ -4,6 +4,8 @@ from datetime import datetime
 import hashlib
 import json
 
+from ml.detection.pcap_time import epoch_ns, iso_ns, NS
+
 SCHEMA = "nids-evidence-v1"
 PIPELINE = "offline-ftp-evidence-v1"
 
@@ -45,8 +47,24 @@ def validate(bundle):
     capture_id = "capture:sha256:" + capture["sha256"]
     if capture["capture_id"] != capture_id:
         raise ValueError("Capture identity mismatch")
+    digits = None
+    if "timestamp_resolution" in capture:
+        digits = {"microseconds": 6, "nanoseconds": 9}.get(capture["timestamp_resolution"])
+        if not digits:
+            raise ValueError("Unknown PCAP timestamp resolution")
     events = bundle["events"]
     for packet in bundle["packets"]:
+        if digits:
+            stamp = packet.get("timestamp_epoch_ns")
+            if type(stamp) is not int or not 0 <= stamp < (1 << 32) * NS:
+                raise ValueError("Invalid PCAP epoch")
+            seconds, fraction = divmod(stamp, NS)
+            if ((digits == 6 and fraction % 1000)
+                    or packet.get("timestamp_epoch_seconds") != f"{seconds}." + f"{fraction:09d}"[:digits]
+                    or packet.get("timestamp") != iso_ns(stamp, digits)):
+                raise ValueError("Inconsistent packet timestamps")
+        elif "timestamp_epoch_ns" in packet:
+            raise ValueError("Missing timestamp resolution")
         index = packet["packet_index"]
         if (not isinstance(index, int) or isinstance(index, bool) or index < 1
                 or index > capture["packet_statistics"].get("packets_read", 0)):
@@ -68,8 +86,11 @@ def validate(bundle):
             raise ValueError("Event identity mismatch")
         if event["schema_version"] != SCHEMA or event["capture_id"] != capture_id:
             raise ValueError("Event schema/capture mismatch")
-        if event["timestamp"] is not None and datetime.fromisoformat(event["timestamp"]).tzinfo is None:
-            raise ValueError("Event timestamps require timezone information")
+        if event["timestamp"] is not None:
+            if digits:
+                epoch_ns(event["timestamp"])
+            elif datetime.fromisoformat(event["timestamp"]).tzinfo is None:
+                raise ValueError("Event timestamps require timezone information")
         if any(ref not in refs for ref in event["evidence_refs"]):
             raise ValueError("Dangling evidence reference")
         if event["session_ref"] is not None:

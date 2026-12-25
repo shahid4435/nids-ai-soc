@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const pages={overview:'Overview',detections:'Alerts',summary:'Investigation',evidence:'Evidence',timeline:'Timeline',analysis:'Analysis',attack:'ATT&CK',review:'Decision & actions',report:'Reports',system:'System & sources'};
 const incidentPages=['summary','evidence','timeline','analysis','attack','review'];
 const stageNames={capture:'Capture & sessions',incidents:'Alerts & correlation',observables:'Contextual observables',timeline:'Evidence timeline',analysis:'Evidence analysis',ai:'Guarded analysis adapter',attack:'ATT&CK candidates'};
-const state={token:null,user:null,runs:[],captures:[],selected:null,selectedIncident:null,view:null,refs:new Map(),busy:false,poll:null,requestSerial:0,page:'overview',loading:false,connected:false,checked:null,trail:[],pendingReview:null,drafts:new Map(),selectedAlert:null};
+const state={token:null,user:null,runs:[],captures:[],selected:null,selectedIncident:null,view:null,refs:new Map(),busy:false,poll:null,requestSerial:0,routeSerial:0,requestedRun:null,page:'overview',loading:false,connected:false,checked:null,trail:[],pendingReview:null,drafts:new Map(),selectedAlert:null};
 const iconPaths={overview:'M3 3h6v6H3z M13 3h6v6h-6z M3 13h6v6H3z M13 13h6v6h-6z',alert:'M11 3 21 19H1L11 3z M11 9v4 M11 16v.1',layers:'m11 2 10 5-10 5L1 7 11 2z M2 12l9 5 9-5 M2 17l9 5 9-5',report:'M5 2h9l5 5v14H5V2z M14 2v6h5 M9 12h6 M9 16h6',system:'M3 4h16v12H3z M8 20h6 M11 16v4 M7 8h8 M7 12h4',info:'M11 20a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M11 10v6 M11 6v.1',clock:'M11 20a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M11 5v6l4 2',link:'m8 14 6-6 M6 10l-2 2a4 4 0 0 0 6 6l2-2 M10 6l2-2a4 4 0 0 1 6 6l-2 2'};
 function icon(name){const node=document.createElementNS('http://www.w3.org/2000/svg','svg');node.setAttribute('viewBox','0 0 22 24');node.setAttribute('class','icon');node.setAttribute('aria-hidden','true');const path=document.createElementNS(node.namespaceURI,'path');path.setAttribute('d',iconPaths[name]??iconPaths.layers);node.append(path);return node;}
 function claimLabel(kind){return {observed_fact:'Observed fact',finding:'Supported finding',hypothesis:'Hypothesis · not established',unknown:'Unknown · insufficient evidence'}[kind]??human(kind);}
@@ -25,7 +25,7 @@ const endpoint=value=>value?`${value.ip}:${value.port??'—'}`:'Not recorded';
 const ref=id=>el('button',{class:'id-button',title:id,'data-ref':id},short(id));
 const jsonDetails=(title,data)=>el('details',{class:'citations'},el('summary',{},title),el('pre',{class:'report-body'},JSON.stringify(data,null,2)));
 const panel=(title,...children)=>el('div',{class:'panel'},el('div',{class:'panel-top'},el('h2',{},title)),...children);
-const heading=(title,subtitle)=>[el('div',{class:'eyebrow'},'INCIDENT INVESTIGATION'),el('div',{class:'page-heading'},el('div',{},el('h1',{},title),el('p',{class:'subtitle'},subtitle)))];
+const heading=(title,subtitle)=>[el('div',{class:'eyebrow'},title===auditLabel?'READ-ONLY ARCHIVE':'INCIDENT INVESTIGATION'),el('div',{class:'page-heading'},el('div',{},el('h1',{},title),el('p',{class:'subtitle'},subtitle)))];
 function table(headers,rows) {
   return el('div',{class:'table-wrap'},el('table',{},el('thead',{},el('tr',{},headers.map(x=>el('th',{scope:'col'},x)))),el('tbody',{},rows.map(row=>el('tr',{},row.map(x=>el('td',{},x)))))));
 }
@@ -41,7 +41,7 @@ function claims(rows,empty='No claims in this category.') {
 function indexReferences() {
   const {investigation:i,presentation:p}=state.view; state.refs.clear();
   const bundle=captureEvidence();
-  if(bundle){state.refs.set(bundle.capture.capture_id,bundle.capture);for(const row of bundle.events??[])state.refs.set(row.event_id,row);for(const row of bundle.packets??[])state.refs.set(row.packet_ref,row);}
+  if(bundle){state.refs.set(bundle.capture.capture_id,bundle.capture);for(const row of bundle.events??[])state.refs.set(row.event_id,row);for(const row of bundle.packets??[])state.refs.set(row.packet_ref,row);for(const row of bundle.records??[])state.refs.set(row.source_ref,row);}
   for(const incident of incidentList())state.refs.set(incident.incident_id,incident);
   if(!i||!p)return;
   state.refs.set(i.incident.incident_id,i.incident);state.refs.set(i.capture.capture_id,i.capture);
@@ -55,15 +55,22 @@ function indexReferences() {
   for (const row of p.sections.analyst_reviews.data.history) state.refs.set(row.review_id,row);
 }
 
+const auditLabel='Historical Platform Authentication Audit';
+function historical(job){return job?.capture?.startsWith('auth:')===true;}
+function initialRun(runs,requested){
+  return requested?runs.find(row=>row.run_id===requested):runs.find(row=>!historical(row));
+}
 function currentJob(){return state.runs.find(j=>j.run_id===state.selected)??null;}
 function hasIncident(){return Boolean(state.view?.investigation&&state.view?.presentation);}
 function incidentList(){return state.view?.incidents??(state.view?.investigation?[state.view.investigation.incident]:[]);}
 function captureEvidence(){return state.view?.capture_evidence??null;}
+function webEvidence(){return captureEvidence()?.source_kind==='web_auth';}
+function isSession(row){return ['ftp_session','web_auth_session'].includes(row.event_type);}
 function retainedCapture(){return captureEvidence()?.capture??state.view?.investigation?.capture??null;}
 function sourceFor(job=currentJob()){return state.captures.find(c=>c.id===job?.capture)??null;}
 function chosenSource(){return state.captures.find(c=>c.id===$('capture').value)??null;}
 function acquisitionProvenance(){return state.view?.source_provenance??currentJob()?.source_provenance??sourceFor()?.provenance??null;}
-function sourceName(job){return sourceFor(job)?.name??job?.capture??'Saved capture';}
+function sourceName(job){if(historical(job))return auditLabel;return sourceFor(job)?.name??job?.capture??'Saved capture';}
 function draftKey(id=state.selected,incident=state.selectedIncident){return JSON.stringify([id,incident]);}
 function runPath(id,action='',incident=state.selectedIncident,extra={}){const query=new URLSearchParams(extra);if(incident)query.set('incident_id',incident);return `runs/${id}${action?'/'+action:''}${query.size?'?'+query:''}`;}
 function data(key){return state.view?.presentation?.sections[key]?.data??null;}
@@ -77,19 +84,22 @@ function showPage(name){
   for(const key of Object.keys(pages))$('page-'+key).hidden=key!==name;
   $('investigation-shell').hidden=!incidentPages.includes(name)||!hasIncident();
   document.querySelectorAll('[data-page]').forEach(button=>{if(button.id==='mode-local')return;const active=button.dataset.page===name||(button.closest('.sidebar')&&button.dataset.page==='summary'&&incidentPages.includes(name));button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
-  $('breadcrumb').textContent=incidentPages.includes(name)?'Investigations / '+pages[name]:pages[name];document.title=pages[name]+' · PeelSight';
-  const query=new URLSearchParams({page:name});if(state.selected)query.set('run',state.selected);if(state.selectedIncident)query.set('incident',state.selectedIncident);history.replaceState(null,'','#'+query);
+  $('breadcrumb').textContent=historical(currentJob())?auditLabel:incidentPages.includes(name)?'Investigations / '+pages[name]:pages[name];document.title=pages[name]+' · PeelSight';
+  const query=new URLSearchParams({page:name});if(state.selected??state.requestedRun)query.set('run',state.selected??state.requestedRun);if(state.selectedIncident)query.set('incident',state.selectedIncident);history.replaceState(null,'','#'+query);
   $('sidebar').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');
 }
 function message(text,kind='error'){$(kind).textContent=text;$(kind).hidden=!text;}
-function busy(value){state.busy=value;const available=chosenSource()?.available;$('run').disabled=state.user?.role==='viewer'||value||!state.token||!state.connected||!available||state.runs.some(r=>r.status==='running');for(const id of ['submit-review','generate-report','confirm-review'])if($(id))$(id).disabled=state.user?.role==='viewer'||value||!state.connected||$(id).dataset.unavailable==='true';for(const selector of document.querySelectorAll('[data-incident-selector]'))selector.disabled=value||state.loading;}
+function busy(value){state.busy=value;const available=chosenSource()?.available;$('run').disabled=state.user?.role==='viewer'||value||!state.token||!state.connected||!available||state.runs.some(r=>!historical(r)&&r.status==='running');for(const id of ['submit-review','generate-report','confirm-review'])if($(id))$(id).disabled=state.user?.role==='viewer'||value||!state.connected||$(id).dataset.unavailable==='true';for(const selector of document.querySelectorAll('[data-incident-selector]'))selector.disabled=value||state.loading;}
 function connection(connected){state.connected=connected;$('connection-state').hidden=connected;busy(state.busy);if(connected){state.checked=new Date().toISOString();$('checked-at').textContent='SERVICE CHECKED '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}}
 async function api(path,body){
   let response;try{response=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-PeelSight-Token':state.token},body:JSON.stringify(body)});}catch(error){connection(false);throw new Error('The local service could not be reached. Reconnect before making changes.');}
   connection(true);const result=await response.json();if(!response.ok){const error=new Error(result.error??`Request failed (${response.status})`);error.status=response.status;throw error;}return result;
 }
 function nextAction(){
-  const job=currentJob();if(!job)return {title:'Your first investigation starts here.',description:'Analyze an available capture to see supported activity, evidence and what remains unknown.',label:'Choose capture',action:()=>{$('capture').focus();}};
+  const job=currentJob();
+  if(historical(job))return {title:auditLabel,description:'Read-only platform history. Excluded from network alerts and incident totals.',label:'View audit records',action:()=>navigate('evidence')};
+  if(!job&&state.runs.length&&!initialRun(state.runs))return {title:'No network analyses yet.',description:'Historical platform audits are available below. Choose a network capture to begin.',label:'Choose capture',action:()=>$('capture').focus()};
+  if(!job)return {title:'Your first investigation starts here.',description:'Analyze an available capture to see supported activity, evidence and what remains unknown.',label:'Choose capture',action:()=>{$('capture').focus();}};
   if(job.status==='running')return {title:'Building the evidence trail.',description:'Processing the capture and verifying the evidence. Completed stages are recorded below.',label:'View progress',action:()=>{$('processing').open=true;$('processing').scrollIntoView({block:'center'});}};
   if(job.status!=='ready')return {title:job.status==='interrupted'?'Analysis interrupted.':'Analysis could not complete.',description:job.error??'Artifacts were preserved. Start a new analysis to continue.',label:'Inspect source status',action:()=>navigate('system')};
   if(state.loading)return {title:'Verifying saved evidence.',description:'Checking the source records and integrity before opening this investigation.',label:'View system',action:()=>navigate('system')};
@@ -110,30 +120,41 @@ function renderOverview(){
     el('div',{class:'onboarding'},el('span',{class:'step-number'},'03'),el('p',{},el('strong',{},'Make an informed decision'),'Separate observed facts from hypotheses before recording judgment.'))
   ]:[])),el('div',{class:'attention-footer'},el('span',{},job?'Selected analysis · '+short(job.run_id):'Local evidence. Explicit decisions.'),el('button',{class:'primary',onclick:next.action},next.label,' →')));
   const values=[['Rule alerts',i?.alerts.length??bundle?.summary.rule_alerts??'—',i?'Selected incident · rule evidence':'Selected capture · supported rules','alert'],[i?'Supporting sessions':'Observed sessions',i?.sessions.length??bundle?.summary.sessions??'—',i?'Related to this incident only':'Supported FTP sessions in this capture','layers'],['Evidence consistency',view?'Verified':state.loading?'Checking':'Not checked',view?'Verified against retained capture':'Awaiting verified evidence','link']];
+  if(historical(job))values.length=0;
   $('metrics').replaceChildren(...values.map(([label,value,foot,name])=>el('div',{class:'metric'},el('div',{class:'metric-label'},label,icon(name)),el('div',{class:'metric-value'+(typeof value==='string'&&value!=='—'?' word':'')},value),el('div',{class:'metric-foot'},foot))));
-  $('alert-count').textContent=bundle?.summary.rule_alerts??i?.alerts.length??'—';
+  $('alert-count').textContent=historical(job)?'—':bundle?.summary.rule_alerts??i?.alerts.length??'—';
   $('capture-availability').textContent=available?.available?`Available locally · ${(available.bytes/1024).toFixed(1)} KiB · integrity checked at analysis`:'Source unavailable';
-  const completed=job?.stages??[];$('pipeline-status').textContent=job?human(job.status):'Awaiting capture';
+  const completed=historical(job)?[]:job?.stages??[];$('pipeline-status').textContent=historical(job)?'Read-only audit':job?human(job.status):'Awaiting capture';
   $('stages').replaceChildren(...Object.entries(stageNames).map(([id,name],i)=>el('li',{class:completed.includes(id)?'done':job?.status==='running'&&i===completed.length?'current':''},el('span',{class:'stage-dot'},completed.includes(id)?'✓':String(i+1).padStart(2,'0')),name)));
   if(job?.status==='running')$('processing').open=true;
   $('runs').replaceChildren(...(state.runs.length?[
     el('div',{class:'run-row history-heading'},'Analysis / source','Created at','Source scope','State'),
-    ...state.runs.map(row=>el('div',{class:'run-row'+(row.run_id===state.selected?' selected':'')},el('div',{},el('button',{class:'text-button',onclick:()=>select(row.run_id)},sourceName(row)),el('small',{class:'mono'},short(row.run_id))),el('span',{class:'small'},utc(row.created_at)),el('span',{class:'small muted run-scope'},'One saved capture'),tag(human(row.status),row.status==='failed'?'orange':row.status==='running'?'amber':'neutral')))
+    ...state.runs.map(row=>el('div',{class:'run-row'+(row.run_id===state.selected?' selected':'')},el('div',{},el('button',{class:'text-button',onclick:()=>select(row.run_id)},sourceName(row)),el('small',{class:'mono'},short(row.run_id))),el('span',{class:'small'},utc(row.created_at)),el('span',{class:'small muted run-scope'},historical(row)?'Read-only audit':'One saved capture'),tag(human(row.status),row.status==='failed'?'orange':row.status==='running'?'amber':'neutral')))
   ]:[el('div',{class:'empty'},el('h3',{},'No saved analyses yet'),el('p',{},'Choose the available capture to begin. Results and supporting evidence will stay in this local workspace.'))]));
-  const list=incidentList();$('incident-list').hidden=!view||!list.length;
+  const list=historical(job)?[]:incidentList();$('incident-list').hidden=!view||!list.length;
   $('incident-list').replaceChildren(...(list.length?[panel('Incidents in this capture',el('p',{class:'small muted'},'Each incident keeps its own evidence, analyst judgment and report context. Grouping does not establish malicious intent.'),table(['Incident','Lifecycle','Scope','Investigation'],list.map(row=>[ref(row.incident_id),tag(human(row.status)),el('span',{class:'small'},`${row.related_event_ids?.length??0} related events · ${row.related_session_ids?.length??0} sessions`),el('button',{class:'text-button',onclick:async()=>{if(await selectIncident(row.incident_id))navigate('summary');}},row.incident_id===state.selectedIncident?'Open selected incident →':'Open incident →')])) )]:[]));
-  $('scope-text').textContent=view?'SELECTED CAPTURE / '+short(retainedCapture().capture_id):'SAVED CAPTURE ANALYSIS';busy(state.busy);
+  $('scope-text').textContent=historical(job)?auditLabel:view?'SELECTED CAPTURE / '+short(retainedCapture().capture_id):'SAVED CAPTURE ANALYSIS';busy(state.busy);
 }
 function noIncidentReason(){return (captureEvidence()?.events??[]).some(row=>row.event_type==='unsupported_traffic')?'No supported FTP control traffic was found. Other traffic is outside the current rule coverage; it is not classified as benign.':'No rule-seeded incident was created by the supported rules. Absence of an alert does not establish benign traffic.';}
 function incidentPicker(){
   const list=incidentList();if(list.length<2)return null;
   return el('div',{class:'form-row'},el('label',{for:'incident-selector'},'INCIDENT IN THIS CAPTURE'),el('select',{id:'incident-selector','data-incident-selector':true,onchange:e=>selectIncident(e.target.value)},list.map(row=>el('option',{value:row.incident_id,selected:row.incident_id===state.selectedIncident},short(row.incident_id)+' · '+human(row.status)))));
 }
-function capturePanel(){const capture=retainedCapture(),provenance=acquisitionProvenance();return panel('Retained capture',tag('Consistency verified','green'),el('p',{class:'small muted'},'References resolve to the retained PCAP. Digests verify consistency; they do not establish maliciousness or authenticate a collection operator.'),el('div',{class:'integrity-grid'},el('div',{},'SHA-256',el('code',{},capture.sha256)),ref(capture.capture_id)),jsonDetails('Capture metadata',capture),...(provenance?[jsonDetails('Acquisition provenance',provenance)]:[]));}
+function capturePanel(){const capture=retainedCapture(),provenance=acquisitionProvenance();return panel(webEvidence()?'Retained authentication evidence':'Retained capture',tag('Consistency verified','green'),el('p',{class:'small muted'},webEvidence()?'References resolve to server-recorded sign-in results. Passwords and session cookies are not retained.':'References resolve to the retained PCAP. Digests verify consistency; they do not establish maliciousness or authenticate a collection operator.'),el('div',{class:'integrity-grid'},el('div',{},'SHA-256',el('code',{},capture.sha256)),ref(capture.capture_id)),jsonDetails('Capture metadata',capture),...(provenance?[jsonDetails('Acquisition provenance',provenance)]:[]));}
 function renderCaptureEvidence(){
   const bundle=captureEvidence();if(!bundle){$('page-evidence').replaceChildren(...pendingPage('evidence'));return;}
-  const sessions=bundle.events.filter(row=>row.event_type==='ftp_session'),observations=bundle.events.filter(row=>row.category==='observed_fact'&&row.event_type!=='ftp_session'),status=bundle.events.filter(row=>row.category==='pipeline_status'),packets=bundle.packets??[];
+  const sessions=bundle.events.filter(isSession),observations=bundle.events.filter(row=>row.category==='observed_fact'&&!isSession(row)),status=bundle.events.filter(row=>row.category==='pipeline_status'),packets=bundle.packets??[];
   $('page-evidence').replaceChildren(...heading('Capture evidence.','Verified source records remain available even when no incident is created.'),el('div',{class:'callout'},noIncidentReason()),capturePanel(),el('div',{class:'wide'},panel('Supported session observations',el('p',{class:'scope-note'},`${sessions.length} supported sessions · ${observations.length} observations · ${packets.length} retained packet references. No model prediction or maliciousness label is assigned.`),table(['Observed record','Timing basis','Evidence'],[...sessions,...observations].slice(0,100).map(row=>[ref(row.event_id),el('span',{},human(row.timing_basis)),citations(row.evidence_refs)])),...((sessions.length+observations.length)>100?[el('p',{class:'scope-note'},'Showing the first 100 observed records in source order.')]:[]))),panel('Coverage and pipeline status',...status.map(row=>el('article',{class:'review-entry'},el('strong',{},human(row.detection_name)),el('p',{class:'small muted'},human(row.details?.interpretation??row.details?.status)),ref(row.event_id),jsonDetails('Recorded status',row))),jsonDetails('Capture summary and exclusions',{summary:bundle.summary,packet_statistics:bundle.capture.packet_statistics,limitations:bundle.limitations,ml:bundle.ml})),el('div',{class:'wide'},panel('Original packet references',el('p',{class:'scope-note'},`Showing ${Math.min(packets.length,100)} of ${packets.length} retained packet references in source order.`),table(['Packet','Recorded timestamp','Endpoints'],packets.slice(0,100).map(row=>[ref(row.packet_ref),utc(row.timestamp),el('span',{class:'endpoint'},endpoint(row.source)+' → '+endpoint(row.destination))])))));
+}
+function renderWebEvidence(){
+  const rows=captureEvidence().records;
+  $('page-evidence').replaceChildren(...heading(auditLabel,'Read-only account verifier records. Excluded from network detection.'),capturePanel(),
+    el('div',{class:'button-row'},...['summary','review','report'].map(name=>
+      el('button',{class:'secondary',onclick:()=>navigate(name)},'Saved '+pages[name]))),
+    incidentPicker(),
+    panel('Server authentication records',table(['Time observed','Account','Result','Source / endpoint','Evidence'],rows.map(row=>[
+      utc(row.timestamp),row.username,row.outcome==='failure'?'Login failed · HTTP 401':'Sign-in succeeded · HTTP 200',
+      endpoint(row.source)+' → '+endpoint(row.destination),ref(row.source_ref)]))));
 }
 function renderNoIncident(){
   renderHeader();renderDetections();renderCaptureEvidence();
@@ -153,7 +174,7 @@ function renderSummary(){
     panel('Observed endpoint context',el('p',{class:'small muted'},'Addresses observed in supporting sessions. No device identity, malicious role or network topology is inferred.'),el('div',{class:'endpoint-flow'},el('div',{class:'endpoint-node'},el('small',{},'OBSERVED SOURCES'),...sources.map(s=>el('div',{class:'endpoint'},s))),el('span',{class:'flow-link'},'linked by sessions →'),el('div',{class:'endpoint-node'},el('small',{},'OBSERVED DESTINATIONS'),...destinations.map(s=>el('div',{class:'endpoint'},s)))),citations(i.incident.related_session_ids,'Inspect the supporting sessions')),
     el('div',{class:'wide'},panel('Rule evidence',table(['Detection','Qualification','Supporting references'],i.alerts.map(row=>[el('div',{},el('strong',{},ruleName(row)),el('br'),ref(row.event_id)),el('div',{},tag('Rule · requires review','amber'),el('p',{class:'scope-note'},'Severity and confidence are not assessed.')),citations(row.evidence_refs)])),el('button',{class:'text-button',onclick:()=>navigate('detections')},'Open alert details →'))));
 }
-function ruleName(row){return row.detection_name==='FTP_PASS_FAILURE_BURST_V1'?'Repeated FTP authentication failures':row.detection_name==='FTP_LOGIN_SESSION_BURST_V1'?'FTP authentication session pattern':human(row.detection_name);}
+function ruleName(row){return row.detection_name==='WEB_AUTH_FAILURE_BURST_V1'?'Repeated failed login attempts':row.detection_name==='FTP_PASS_FAILURE_BURST_V1'?'Repeated FTP authentication failures':row.detection_name==='FTP_LOGIN_SESSION_BURST_V1'?'FTP authentication session pattern':human(row.detection_name);}
 function incidentForAlert(id){return incidentList().find(row=>row.related_event_ids?.includes(id))??null;}
 async function openAlert(id){const incident=incidentForAlert(id);if(!incident){inspect(id);return;}if(incident.incident_id!==state.selectedIncident&&!await selectIncident(incident.incident_id))return;if(!hasIncident())return;state.selectedAlert=id;renderSummary();navigate('summary');}
 function renderDetections(){
@@ -215,7 +236,7 @@ function renderSystem(){
     ['Live mode','Unavailable','Continuous monitoring is not implemented. No live source is connected.'],
     ['Capture source',capture?.available?'Available locally':'Not available','Catalog file availability only. Capture integrity is checked when analysis starts.'],
     ['Processing',human(job?.status??'not started'),job?'Completed stages: '+job.stages.length+' of '+Object.keys(stageNames).length+'. No execution time estimate is implied.':'No analysis is selected.'],
-    ['Detection coverage','FTP/TCP port 21','Existing rules and supported plaintext sessions only. No continuous monitoring or encrypted FTP inspection.'],
+    ['Detection coverage','FTP/TCP port 21','Existing plaintext FTP rules. No generic scan detection or continuous network monitoring.'],
     ['Evidence consistency',view?'Verified for selected evidence':state.loading?'Checking retained records':'Not checked',view?(view.investigation?.integrity.scope??'Capture and stored record digests verified. No incident is required to retain source evidence.'):'A completed analysis must validate before evidence can be trusted.'],
     ['Analysis',hasIncident()?'Deterministic baseline available':view?'No incident to analyze':'Awaiting verified evidence','External AI is not connected. '+(ai?.status==='unavailable'?'The guarded provider is unavailable; baseline claims are retained.':'The guarded adapter selects baseline claims only.')],
     ['PCAP Random Forest',ml?.status??'Unavailable for PCAP',(ml?.model_reference??'Historical RF compatibility is unvalidated')+' · '+(ml?.inference_attempted===false?'inference not attempted.':'No operational PCAP inference configured.')+' No prediction or attack score is available.'],
@@ -238,9 +259,33 @@ function inspect(id,reset=true){
   if(row?.category==='rule_alert'&&incidentForAlert(id))$('inspect-links').append(el('button',{class:'secondary',onclick:()=>{$('inspector').close();openAlert(id);}},'Investigate this alert →'));
   if(!$('inspector').open)$('inspector').showModal();
 }
+function renderAudit(){
+  indexReferences();
+  renderHeader();
+  renderWebEvidence();
+  const {job,investigation,sidecars,reviews,responses}=state.view;
+  const details={summary:investigation,timeline:sidecars?.timeline,analysis:sidecars?.analysis,
+    attack:sidecars?.attack_mappings,review:reviews};
+  for(const name of ['detections',...incidentPages,'report']){
+    if(name==='evidence')continue;
+    const page=$('page-'+name);
+    page.replaceChildren(...heading(auditLabel,'Read-only history. Excluded from network detection.'),
+      el('button',{class:'secondary',onclick:()=>navigate('evidence')},'View audit records'));
+    if(details[name])page.append(jsonDetails('Saved '+pages[name],details[name]));
+    if(name==='summary'&&sidecars)page.append(jsonDetails('Saved supporting records',sidecars));
+    if(name==='review'&&responses)page.append(jsonDetails('Saved recommendations',responses));
+    if(name==='report'){
+      if(!job.report_id)page.append(el('p',{},'No saved report for this record.'));
+      else for(const format of ['markdown','json'])page.append(el('a',{class:'secondary',
+        href:'/api/'+runPath(job.run_id,'report',state.selectedIncident,{format}),download:true},
+        'Download saved '+format.toUpperCase()));
+    }
+  }
+}
 function render(){
   renderOverview();renderSystem();
-  if(hasIncident()){indexReferences();renderHeader();renderDetections();renderSummary();renderEvidence();renderTimeline();renderAnalysis();renderAttack();renderReview();renderReport();}
+  if(webEvidence())renderAudit();
+  else if(hasIncident()){indexReferences();renderHeader();renderDetections();renderSummary();renderEvidence();renderTimeline();renderAnalysis();renderAttack();renderReview();renderReport();}
   else if(state.view){indexReferences();renderNoIncident();}
   else{state.refs.clear();renderHeader();for(const name of Object.keys(pages).filter(n=>!['overview','system'].includes(n)))$('page-'+name).replaceChildren(...pendingPage(name));}
   showPage(state.page);busy(state.busy);
@@ -251,14 +296,14 @@ async function refreshView(id,incident=state.selectedIncident,serial=state.reque
 async function poll(id,serial=state.requestSerial,incident=state.selectedIncident){
   if(state.selected!==id||state.requestSerial!==serial)return false;
   try{const job=await api(`runs/${id}/status`);if(state.selected!==id||state.requestSerial!==serial)return false;state.runs=state.runs.map(j=>j.run_id===id?job:j);renderOverview();renderSystem();
-    if(job.status==='ready'){state.loading=true;render();if(await refreshView(id,incident,serial)){message(hasIncident()?'Evidence verified. Select an incident to follow its sources.':'Capture evidence verified. No rule-seeded incident was created; this is not a benign classification.','notice');return true;}}
-    else if(job.status==='running')state.poll=setTimeout(()=>poll(id,serial,incident),800);
+    if(job.status==='ready'){state.loading=true;render();if(await refreshView(id,incident,serial)){message(webEvidence()?auditLabel+' · Read-only':hasIncident()?'Evidence verified. Select an incident to follow its sources.':'Capture evidence verified. No rule-seeded incident was created; this is not a benign classification.','notice');return true;}}
+    else if(job.status==='running'&&!historical(job))state.poll=setTimeout(()=>poll(id,serial,incident),800);
     else{state.loading=false;render();message(job.error??'Analysis did not complete. Preserved artifacts were not overwritten.');}
   }catch(e){if(state.selected!==id||state.requestSerial!==serial)return false;state.loading=false;state.view=null;render();message(e.message);}return false;
 }
 function closeContext(){if($('inspector').open)$('inspector').close();if($('review-confirm').open)$('review-confirm').close();state.pendingReview=null;state.selectedAlert=null;}
 async function select(id,incident=null){
-  if(state.busy)return false;saveDraft();clearTimeout(state.poll);closeContext();state.selected=id;state.selectedIncident=incident;state.view=null;state.loading=true;const serial=++state.requestSerial;render();message('');message('','notice');return poll(id,serial,incident);
+  if(state.busy)return false;saveDraft();clearTimeout(state.poll);closeContext();state.selected=id;state.requestedRun=id;state.selectedIncident=incident;state.view=null;state.loading=true;const serial=++state.requestSerial;render();message('');message('','notice');return poll(id,serial,incident);
 }
 async function selectIncident(incident){
   if(state.busy||!state.view||!incidentList().some(row=>row.incident_id===incident))return false;if(incident===state.selectedIncident)return true;saveDraft();clearTimeout(state.poll);closeContext();const id=state.selected;state.selectedIncident=incident;state.view=null;state.loading=true;const serial=++state.requestSerial;render();message('');message('','notice');try{return await refreshView(id,incident,serial);}catch(e){if(state.selected===id&&state.requestSerial===serial){state.loading=false;render();message(e.message);}return false;}
@@ -295,12 +340,22 @@ function adoptUser(user){
 async function reconnect(){try{const bootstrap=await api('bootstrap');state.token=bootstrap.token;adoptUser(bootstrap.user);state.runs=bootstrap.runs;state.captures=bootstrap.captures;updateCatalog();if(state.selected&&state.runs.some(r=>r.run_id===state.selected))await refreshEvidence();else render();message('Local service connection checked.','notice');}catch(e){message(e.message);}}
 function updateCatalog(){const previous=$('capture').value;$('capture').replaceChildren(...state.captures.map(c=>el('option',{value:c.id,disabled:!c.available},c.name)));if(state.captures.some(c=>c.id===previous))$('capture').value=previous;}
 async function boot(){
-  const route=routeHash();state.page=route.page;render();
-  try{const result=await api('bootstrap');state.token=result.token;adoptUser(result.user);state.runs=result.runs;state.captures=result.captures;updateCatalog();render();const target=state.runs.find(r=>r.run_id===route.run)??state.runs[0];if(target)await select(target.run_id,target.run_id===route.run?route.incident:null);}catch(e){message('Cannot load the local workspace. '+e.message);}
+  const route=routeHash();state.page=route.page;state.requestedRun=route.run;render();
+  try{const result=await api('bootstrap');state.token=result.token;adoptUser(result.user);state.runs=result.runs;state.captures=result.captures;updateCatalog();render();const target=initialRun(state.runs,route.run);if(target)await select(target.run_id,target.run_id===route.run?route.incident:null);else if(route.run)message('The requested analysis is unavailable. No previous run has been substituted.');}catch(e){message('Cannot load the local workspace. '+e.message);}
 }
 document.querySelectorAll('[data-icon]').forEach(node=>node.replaceChildren(icon(node.dataset.icon)));
 document.addEventListener('click',event=>{const button=event.target.closest('[data-page],[data-go],[data-ref]');if(!button)return;if(button.dataset.ref)inspect(button.dataset.ref,!$('inspector').open);else navigate(button.dataset.page??button.dataset.go);});
-window.addEventListener('hashchange',()=>{const route=routeHash();showPage(route.page);if(route.run&&state.runs.some(r=>r.run_id===route.run)&&(route.run!==state.selected||route.incident!==state.selectedIncident))select(route.run,route.incident);});
+window.addEventListener('hashchange',async()=>{
+  const route=routeHash(),serial=++state.routeSerial;state.page=route.page;state.requestedRun=route.run;
+  // CLI intake can publish a run after this tab loaded its source catalog.
+  if(route.run&&!state.runs.some(r=>r.run_id===route.run)){
+    saveDraft();clearTimeout(state.poll);++state.requestSerial;state.selected=null;state.selectedIncident=null;state.view=null;
+    await reconnect();if(serial!==state.routeSerial)return;
+  }
+  if(route.run&&!state.runs.some(r=>r.run_id===route.run)){render();message('The requested analysis is unavailable. No previous run has been substituted.');return;}
+  if(route.run&&(route.run!==state.selected||route.incident!==state.selectedIncident))await select(route.run,route.incident);
+  if(serial===state.routeSerial)showPage(route.page);
+});
 $('run').addEventListener('click',start);$('reconnect').addEventListener('click',reconnect);$('close-inspector').addEventListener('click',()=>$('inspector').close());$('confirm-review').addEventListener('click',confirmReview);
 $('capture').addEventListener('change',()=>{renderOverview();renderSystem();});
 for(const id of ['cancel-review','back-review'])$(id).addEventListener('click',()=>$('review-confirm').close());

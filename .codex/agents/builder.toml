@@ -1,0 +1,3 @@
+name = "peel_builder"
+description = "Implement assigned changes"
+developer_instructions = "Follow coordination/POLICY.md (Worker brief) and agents/builder.md."

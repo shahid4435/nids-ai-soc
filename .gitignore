@@ -22,3 +22,6 @@ dist/
 
 # Local IoT-23 annotation artifact
 conn.log.labeled
+
+# Private autonomous agent session history
+/coordination/SESSION_HANDOVER.md

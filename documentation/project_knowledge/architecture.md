@@ -120,10 +120,11 @@ not part of the supported deployment. The GUI-user LaunchAgent starts the instal
 CLI, restarts unsuccessful exits and retains private stdout/stderr; it adds no
 authentication or evidence shortcut.
 
-Every asset/API request passes Host/Origin checks and HTTP Basic authentication.
+Host and origin checks apply before dispatch. The sign-in form, its assets and
+login endpoint precede authentication. Protected routes accept Basic credentials
+or a browser session validated against the current account.
 Passwords are PBKDF2-SHA256 hashes in a private account file; initial setup also
-creates a private local operator credential file. No OAuth, login database or
-cookie session service exists. Bootstrap returns an account/configuration-bound,
+creates a private local operator credential file. Browser sessions expire after 15 minutes. Bootstrap returns an account/configuration-bound,
 process-local CSRF token for mutations. Restart/credential changes require refresh.
 Admin sees all; analyst/viewer sees owned runs/sources; viewer cannot mutate.
 Unassigned legacy resources are admin-only. HTTP never trusts a reviewer or owner
@@ -131,6 +132,8 @@ because a client supplied its name. A review payload's reviewer must match the
 authenticated account; stale target/history fails rather than overwriting judgment.
 
 Public HTTP surface is deliberately small:
+
+- GET `/signin`, `/signin.js`, `/signin.css` and POST `/api/auth/login` support browser access.
 
 | Route | Behavior |
 | --- | --- |
@@ -141,7 +144,14 @@ Public HTTP surface is deliberately small:
 | `GET /api/runs/<run>/status` | Authorized job progress/failure |
 | `POST /api/runs/<run>/review` | Exact fields, authenticated reviewer, current target/history |
 | `POST /api/runs/<run>/report` | Generate audited selected-incident report after review |
-| `GET /api/runs/<run>/report?format=json` or `markdown` | Authorized verified report attachment |
+| `GET /api/runs/<run>/report?format=json` or `markdown` | Authorized attachment from a verified report |
+
+Network run views and HTTP status responses omit local capture and report
+paths. Run access checks also apply to downloads. JSON and Markdown downloads
+for network incidents carry a path-redaction notice. Their report ID and
+digests identify the private source report and its artifacts. They cannot
+verify the downloaded bytes. The private workspace retains the original
+capture provenance and report snapshot for verification.
 
 No arbitrary path, workspace selection, raw PCAP download, upload, capture launch,
 OS command, response execution or external-provider configuration endpoint exists.
@@ -223,3 +233,205 @@ forwarding carries browser traffic. The application still authenticates each use
 Host accounts/keys/firewall and GUI-session availability are operator prerequisites.
 Same-host encrypted transport was tested; second-machine reachability remains an
 explicit validation gap. RF remains unavailable regardless of source or transport.
+
+## Network evidence and platform history
+
+The offline pipeline preserves source identity, timestamps and packet references
+through FTP observations and rule alerts. Correlation groups related evidence
+into incidents. Analysts can review network incidents and generate reports.
+ATT&CK mappings remain candidates. Only supported network observations enter
+this path, including PCAP from completed bounded acquisition.
+
+Standalone replay validates the entire classic PCAP before saving evidence.
+It rejects incomplete headers, truncated packets, invalid timestamp fractions
+and stray trailing bytes. Replay preserves file order even when timestamps
+move backwards. Bounded acquisition rejects backwards timestamps.
+
+New FTP evidence records the PCAP's microsecond or nanosecond resolution.
+Packet records retain integer epoch nanoseconds and exact decimal seconds.
+Both burst rules include observations exactly 60 seconds apart and exclude
+those 1 ns farther apart. Packet ordinals preserve capture order, but tied
+command and reply times leave direction ordering ambiguous, so pairing
+excludes that session. Older bundles without `timestamp_resolution` replay
+through the original FTP adapters without inferring missing precision.
+
+From the repository root, check container validation, timing and replay with
+the prepared Python environment. Use verbose output to see which saved
+capture checks skip when local fixtures are absent.
+
+```sh
+./venv/bin/python -B -m unittest -v ml.pipeline.test_offline ml.pipeline.test_exact_time
+```
+
+### Standalone port-scan verification (N03)
+
+[N03](../../ml/detection/network_rules/port_scan.py) counts distinct destination
+ports in an inclusive time window for each capture, source IP, destination IP
+and protocol. Eligible packets are UDP or TCP SYN with ACK, RST and FIN clear.
+The first crossing yields a review candidate. Operational alerting remains pending.
+
+The held synthetic evaluation at four ports in one second scored 75% precision
+and recall on eight labeled units. Three positives and three negatives were
+correct. Authorized activity triggered a candidate and an interrupted scan
+was missed. Two units lacked eligible evidence. These results establish
+neither production thresholds nor real-world accuracy.
+
+The rule checks reference syntax and consistency within a batch. The provider
+must isolate each authorized workspace and run, resolve every packet ordinal
+against the retained capture and reject missing or contradictory evidence.
+Integer epoch nanoseconds must match both the packet and the capture resolution.
+
+### Retained PCAP observations (NET-01)
+
+Use the [adapter](../../ml/pipeline/network_observations.py) from a source
+checkout. The current [wheel configuration](../../pyproject.toml) omits
+`ml.detection.network_rules`. Include that package before installed use.
+The caller must authorize the run and hold the workspace lock while loading
+its N02 bundle and reading the retained evidence.
+
+```python
+from ml.pipeline.network_observations import load_observations
+
+batch = load_observations(workspace, run_id, bundle=bundle)
+if batch.observations:
+    batch.verify(batch.observations[:1], workspace=workspace, run_id=run_id)
+    ref, = batch.observations[0].evidence_refs
+    packet = batch.resolve(ref, workspace=workspace, run_id=run_id)
+```
+
+The adapter checks the manifest, canonical records and raw capture under
+`<workspace>/<run_id>/evidence/`. It decodes the complete classic PCAP once.
+Limits are 16 MiB per capture, 100,000 packets and 4 MiB of FTP payload.
+Invalid framing, missing files, conflicting FTP packet facts or inconsistent
+timestamps reject the whole batch. Legacy time fields are checked against
+the retained bytes without rewriting the store. Login records are ineligible.
+
+`batch.observations` contains immutable [network-observation-v1](../../ml/detection/network_rules/contracts.py)
+packets in file order. Each preserves integer epoch nanoseconds, source
+resolution (1 or 1000 ns), captured frame length, observed ports and packet
+direction. IPv4-mapped IPv6 addresses normalize to IPv4. TCP retains all
+nine flag bits. UDP has no TCP flags.
+
+- Ethernet and Linux cooked v1/v2 support up to two VLAN tags. NULL and LOOP
+  are also supported. Only direct outer IPv4 or IPv6 TCP and UDP qualify.
+  `batch.exclusions` counts unsupported, fragmented, malformed and incomplete
+  records. There is no checksum verification, reassembly, tunnel traversal
+  or IPv6 extension parsing.
+- References use `capture:sha256:<digest>#packet=<ordinal>`. One-based
+  ordinals include gaps. Only eligible packets resolve. Observation IDs
+  bind the ordinal to the workspace device and inode and the run ID.
+  Replay is deterministic within this scope. Reload after changes or
+  relocation. Verification rejects duplicate, foreign and altered rows.
+- Synthetic tests pass these packets directly to port-scan, DoS-like and
+  host-sweep rules. Connection rate requires confirmed starts. A SYN alone
+  cannot establish initiation. Future streaming adapters can reuse the packet
+  semantics. NET-01 runs no live stream or operational rules and writes no alerts.
+
+Run the focused synthetic checks from the checkout root with
+`./venv/bin/python -B -m unittest ml.pipeline.test_network_observations`.
+
+### Standalone packet concentration (N04)
+
+[N04](../../ml/detection/network_rules/dos_like.py) counts distinct original
+packet ordinals by capture, destination IP and protocol, including responses.
+It reports the first crossing in an inclusive event-time window. Another
+batch starts fresh. Only the evidence provider can verify the packet facts,
+bound input size and isolate runs. Preserve NET-01's run scope on replay.
+
+The [synthetic evaluation](../../ml/detection/network_rules/EVALUATION.md)
+used eight packets in 1,000,000,000 ns. Of ten held scenarios, eight were
+evaluable. Two authorized or routine transfers crossed and two scripted
+workloads were missed. One lacked ordinals and one supplied only ICMP.
+Packet concentration alone establishes neither service disruption nor intent.
+These experimental settings carry no operational accuracy claim.
+
+### Experimental network rule execution (NET-02)
+
+Call [execute](../../ml/pipeline/network_detection.py) explicitly from the
+source checkout with the same authorization and lock as NET-01. It validates
+settings before evidence access, loads one retained batch, verifies its rows
+and runs the enabled local rules against that snapshot. No application
+defaults or automatic invocation are installed. This example uses the
+[synthetic evaluation](../../ml/detection/network_rules/EVALUATION.md)
+settings solely for replay.
+
+```python
+from ml.pipeline.network_detection import execute
+
+def enabled(**minimum):
+    return dict(rule_version="1", enabled=True, window_ns=1_000_000_000, **minimum)
+
+config = dict(
+    schema_version="network-detection-config-v1",
+    experimental=True,
+    rules={
+        "N03": enabled(min_ports=4),
+        "N04": enabled(min_packets=8),
+        "HOST_SWEEP": enabled(min_hosts=5),
+        "CONNECTION_RATE": enabled(min_connections=4),
+    },
+)
+result = execute(workspace, run_id, bundle=bundle, config=config)
+for outcome in result.outcomes.values():
+    for candidate in outcome.candidates:
+        for ref in candidate.evidence_refs:
+            packet = result.batch.resolve(ref, workspace=workspace, run_id=run_id)
+```
+
+Supply a dictionary with exactly these four rule IDs. To disable one,
+replace its settings with `dict(rule_version="1", enabled=False)`.
+Enabled rules require the named minimum and an inclusive window of 1 through
+2⁶³−1 ns. Minima range from 1 to the packet cap (100,000), with a lower cap
+of 65,536 for ports. Only integers qualify. Invalid settings raise
+`ValueError`. Inconsistent retained evidence aborts execution before dispatch.
+`parse_config(config)` returns immutable settings. Its `config_id` is the
+SHA-256 digest of the canonical sorted JSON, independent of key order.
+Keep the settings, run ID, capture ID, source resolution and code revision
+together for replay. Windows and first crossings reset on each call.
+
+N03 counts distinct destination ports per source and destination. HOST_SWEEP
+counts distinct eligible destination IPs per source. Both separate protocols,
+use opening SYNs for TCP and can include UDP replies. N04 measures packet
+concentration as described above. CONNECTION_RATE requires explicit confirmed
+TCP starts. NET-01 supplies none, so TCP packets yield `insufficient_evidence`
+and UDP alone yields `unsupported`.
+
+Each outcome accounts for every original record in `evaluated_count` and
+`excluded_count`. Review `limitations` and `result.batch.exclusions` alongside it.
+
+| Status | Interpretation |
+|---|---|
+| `evaluated` | All records evaluated. An empty candidate tuple means no crossing. |
+| `partial` | Some records evaluated, others excluded by the adapter or rule. |
+| `insufficient_evidence` | No eligible evidence, including an empty capture. |
+| `unsupported` | Traffic outside supported input. |
+| `disabled` | Explicitly off. |
+| `failed` | Rule raised or returned inconsistent output. No coverage credit or candidates for that rule. |
+
+Only evaluated or partial outcomes can contain `network-candidate-v1`
+findings. Each stays `NEEDS_REVIEW` with unset severity. The executor checks
+accounting, references, grouping, timing and represented counts. The fixed
+local rules own eligibility and detection semantics. Streaming would need
+explicit window state across batches. NET-03 still requires independent
+evidence binding, deduplication and alert conversion. No candidates are
+persisted and no incidents or response actions are created.
+
+Run `./venv/bin/python -B -m unittest ml.pipeline.test_network_detection`
+for isolated synthetic regressions.
+
+### Platform authentication history
+
+`BrowserAuth.login` verifies accounts and may record outcomes in a private,
+bounded audit journal. Even with `--web-auth-session`, sealing the journal returns
+the user to the overview. It supplies no selectable capture, new run, alert,
+incident, ATT&CK candidate or report. Keep journals private because usernames,
+endpoint metadata and times can identify users.
+
+`DemoService` and the versioned store and incident adapters recover saved
+`auth:` runs as explicitly labeled historical platform audit. The dashboard
+excludes them from automatic selection. Authorized readers can open them
+explicitly and export existing JSON and Markdown reports. New reviews,
+recommendation publication and report generation are forbidden, including
+direct legacy review writes. Replay checks the known original serializer
+digest against provenance and rejects unknown digests. Preserve the files
+in place. A local integrity digest provides no external signature.

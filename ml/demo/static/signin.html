@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="peelsight-login" content="LOGIN_CSRF">
+  <title>Sign in · PeelSight</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/signin.css">
+  <script src="/signin.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/signin"><span class="mark">P</span>PeelSight</a>
+    <p class="eyebrow">YOUR INVESTIGATION WORKSPACE</p>
+    <h1>Welcome back.</h1>
+    <p class="subtitle">Sign in to follow the evidence.</p>
+    <form id="signin-form">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" maxlength="64" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+      <p id="signin-error" role="alert" hidden></p>
+      <button id="signin-submit" type="submit">Sign in →</button>
+    </form>
+    <p class="foot">Local workspace · Evidence-led investigation</p>
+  </main>
+</body>
+</html>
