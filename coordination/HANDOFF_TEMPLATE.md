@@ -1,11 +1,16 @@
-# Return one sanitized handoff per assignment
+# Short sanitized handoff
 
-- Session, task, unique native worker alias, role and attempt
-- Branch, revision, initial dirty-state digest and checked input identity
-- Allowed paths, actual reviewed/changed paths and scope comparison
-- Exact safe checks, expected and actual results, skipped checks
-- Verdict per check and overall (PASS, FAIL, BLOCKED or UNVERIFIED)
-- Evidence reference or stable reproducible failure ID, independent reviewer
-- Blockers, pending approvals, unfinished work and exact next action
+- Task, role, alias, verdict (PASS, FAIL, BLOCKED or UNVERIFIED) and checkpoint reference.
+- Changed or reviewed paths against assignment and material findings.
+- Safe commands, expected versus actual counts, failures, skips, reused evidence IDs and independent verdicts.
+- Blockers, limitations, stable failure ID if applicable and first outstanding action.
 
-Parent validates every field before recording the compact result. Keep sensitive outputs out of handoffs. The ledger records references, not full transcripts or an identity attestation.
+Parent records session, attempt, mode, branch, revision, dirty digest and verified
+input identities once. Verify each assignment and result before recording.
+Include worker count and roles, elapsed and remaining time, corrections, compact
+output bytes and available usage and balance. Use UNKNOWN when unavailable.
+Expand only for diagnosis. Never include secrets, private paths or raw logs.
+
+Optional manual measurement — assignment | reasoning | five-hour allowance
+remaining before | after | percentage points consumed | duration | workers |
+corrections | final acceptance. Compare like tasks without concurrent usage or resets.

@@ -26,7 +26,7 @@ Replace `ID` with an assigned task and include the prior sanitized handoff if us
 
 ## Handoff format
 
-Every handoff states: **Task ID and role; findings; changed/reviewed paths; verification commands with actual outcomes; evidence references; blockers and limitations; recommended next action/agent.** Use PASS, FAIL, BLOCKED or UNVERIFIED. Do not claim tests ran when they did not.
+Use the [short handoff](coordination/HANDOFF_TEMPLATE.md). For an explicitly assigned routine task use the [individual route](coordination/README.md#individual-assignments) when eligible.
 
 ## Close the loop
 

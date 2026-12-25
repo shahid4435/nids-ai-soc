@@ -21,7 +21,7 @@ WORKERS = READERS | {'plan', 'builder', 'docs', 'planner'}
 def execution_mode(*scope):
     """Recommend a minimum for declared work. Never authorize a dispatch."""
     tags = set(scope)
-    low_risk = {'docs', 'config', 'minor'}
+    low_risk = {'docs', 'config', 'minor', 'inspect'}
     if tags and tags <= low_risk:
         return 'ECONOMY'
     if tags and tags <= low_risk | {'scoped', 'tester'}:
@@ -42,7 +42,7 @@ def check_register(root, state, role):
                 == state['register'], 'register changed')
 
 
-def select(text, allowed):
+def register_rows(text):
     rows = {}
     for line in text.splitlines():
         if not line.startswith('| '):
@@ -52,6 +52,14 @@ def select(text, allowed):
             continue
         require(len(cells) == 9 and cells[0] not in rows, 'invalid register')
         rows[cells[0]] = cells
+    return rows
+
+
+def select(text, allowed):
+    return eligible(register_rows(text), allowed)
+
+
+def eligible(rows, allowed):
     choices = []
     for key in allowed:
         row = rows.get(key)
@@ -62,6 +70,60 @@ def select(text, allowed):
             choices.append((row[2], key, row[3]))
     require(choices, 'no eligible task')
     return min(choices)[1:]
+
+
+def individual(root, row, tags):
+    """Only Planner opt-in can admit an individual assignment. Tags only raise risk."""
+    match = re.search(r'\[individual:(inspect|docs|minor|config|scoped|tester):([^\]]+)\]$', row[6])
+    require(match and row[6].count('[individual:') == 1 and tags, 'STRICT required')
+    risk, scope = match.groups()
+    role = {'Builder': 'builder', 'Documenter': 'docs', 'Tester': 'tester'}.get(row[3])
+    allowed = {'builder': {'minor', 'config', 'scoped', 'tester'}, 'docs': {'docs'},
+               'tester': {'inspect'}}
+    require(risk in allowed.get(role, set()), 'STRICT required')
+    mode = execution_mode(risk, *tags)
+    require(mode != 'STRICT', 'STRICT required')
+    paths = scope.split(',')
+    if role == 'tester':
+        require(paths == ['-'] and set(tags) == {'inspect'}, 'inspection only')
+        paths = []
+    else:
+        for path in paths:
+            check_path(root, role, path)
+    return dict(execution_mode=mode, individual=True, paths=paths, pending=[role],
+                next_action=role, needs_test='tester' in (risk, *tags))
+
+
+# The parent computes scoped SHA-256 manifests. Never accept logs or filenames here.
+INPUTS = {'snapshot', 'scope', 'source', 'dependencies', 'tests', 'fixtures',
+          'configuration', 'environment', 'criteria', 'command'}
+
+
+def fingerprints(encoded):
+    def unique(pairs):
+        require(len(dict(pairs)) == len(pairs), 'duplicate verification field')
+        return dict(pairs)
+
+    values = json.loads(encoded, object_pairs_hook=unique)
+    require(isinstance(values, dict) and type(values.get('passed')) is int
+            and values['passed'] > 0 and type(values.get('skipped')) is int
+            and values['skipped'] == 0, 'complete checks only')
+    require(set(values) == INPUTS | {'passed', 'skipped'} and
+            all(isinstance(values[k], str) and re.fullmatch('[0-9a-f]{64}', values[k])
+                for k in INPUTS), 'incomplete verification fingerprints')
+    return values
+
+
+def matching(s, role, evidence, inputs):
+    """Compare the latest role result only. No state transition or review credit."""
+    if s.get('failures') or s.get('review_issues'):
+        return False
+    for item in reversed(s['history'][s['offset']:]):
+        if len(item) >= 7 and item[1] == s['task'] and item[3] == role:
+            return (len(item) == 8 and item[4:6] == ['PASS', evidence]
+                    and item[7].get('inputs') == inputs and item[7].get('complete') is True
+                    and bool(item[7].get('time')))
+    return False
 
 
 def check_path(root, role, path):
@@ -160,24 +222,33 @@ def run(root, command, *args):
             return s
         if command == 'status':
             return s
-        if command == 'start':
+        if command in ('start', 'individual'):
             require(not s or s['status'] in ('complete','adjudicated'), 'checkout claimed')
             base, dirty_digest, profile, *allowed = args
+            options = {}
+            text = (root/'TASKS.md').read_text()
+            rows = register_rows(text)
+            if command == 'individual':
+                task, owner = eligible(rows, [profile])
+                options = individual(root, rows[task], allowed)
+                profile = 'standard'
+            else:
+                task, owner = eligible(rows, allowed)
             # "standard" is the original supervised review profile, never a shortcut.
             require(profile in ('ml','standard'), 'review profile')
             require(re.fullmatch('[0-9a-f]{40,64}', base)
                     and re.fullmatch('[0-9a-f]{64}', dirty_digest), 'baseline')
-            text = (root/'TASKS.md').read_text()
-            task, owner = select(text, allowed)
-            require(owner in ('Builder','Tester','ML Reviewer','Security Reviewer'), 'manual planning required')
+            require(options or owner in ('Builder','Tester','ML Reviewer','Security Reviewer'),
+                    'manual planning required')
             previous = s.get('history', [])
             s.clear()
             s.update(execution_mode='STRICT', ml=profile == 'ml' or owner == 'ML Reviewer',
                      task=task, owner=owner, base=base, dirty=dirty_digest,
                      session=uuid.uuid4().hex, deadline=now+3600, status='running',
-                     active={}, history=previous, attempts=0, failures=[], reason='',
+                     active={}, history=previous, offset=len(previous), started=now, attempts=0, failures=[], reason='',
                      pending=['plan'], next_action='plan', unfinished={},
                      register=hashlib.sha256(text.encode()).hexdigest())
+            s.update(options)
             return s
         session, *args = args
         require(s and session == s.get('session'), 'stale session')
@@ -187,7 +258,8 @@ def run(root, command, *args):
             role, worker, verdict, evidence, approval = args
             require(s['status'] == 'stopped' and approval == 'owner-confirmed'
                     and (s.get('review_issues') or s['reason'] == 'owner-review')
-                    and role in READERS and role in s['unfinished']
+                    and (role in READERS or (s.get('individual') and verdict == 'UNVERIFIED'))
+                    and role in s['unfinished']
                     and s['unfinished'][role]['worker'] == worker
                     and not any(h[2] == worker for h in s['history']), 'not outstanding')
             require(verdict in ('PASS','FAIL','BLOCKED','UNVERIFIED')
@@ -213,10 +285,23 @@ def run(root, command, *args):
             s.update(session=uuid.uuid4().hex, status='running', deadline=now+3600,
                      reason='', unfinished={}, next_action=','.join(s['pending']))
             return s
+        if command == 'escalate' and s['status'] == 'running':
+            require(s.get('individual'), 'already supervised')
+            interrupt(s, 'owner-review')
+            return s
+        if command == 'match':
+            role, evidence, encoded = args
+            require(s['status'] in ('running', 'complete') and role in WORKERS
+                    and 'offset' in s, 'unverified checkpoint')
+            require(not s['active'] and not s.get('review_issues'), 'unsettled')
+            check_register(root, s, 'plan')
+            return {'equivalent': matching(s, role, evidence, fingerprints(encoded))}
         require(s['status'] == 'running', 'inactive')
         if command == 'dispatch':
             role, worker, *paths = args
             require(role in WORKERS and role in s['pending'] and role not in s['active'], 'stage')
+            if s.get('individual'):
+                require(paths == ([] if role in READERS else s['paths']), 'scope expansion')
             if s['active']:
                 require(len(s['active']) < 2 and role in READERS
                         and s['active'].keys() <= READERS, 'worker limit')
@@ -234,14 +319,27 @@ def run(root, command, *args):
             s.setdefault('used', []).append(worker)
             s['active'][role] = dict(worker=worker, paths=paths)
         elif command == 'result':
-            role, worker, verdict, evidence = args
+            role, worker, verdict, evidence, *details = args
+            require(len(details) <= 1, 'verification format')
+            record = []
+            if details:
+                require(verdict == 'PASS', 'verification requires PASS')
+                record.append(dict(time=now, complete=True, inputs=fingerprints(details[0])))
             require(role in WORKERS and role in s['active'] and s['active'][role]['worker'] == worker, 'not assigned')
             require(verdict in ('PASS','FAIL','BLOCKED','UNVERIFIED')
                     and re.fullmatch(r'[A-Za-z0-9_.-]{1,96}', evidence), 'invalid handoff')
             if verdict == 'PASS':
                 check_register(root, s, role)
             assignment = s['active'].pop(role)
-            s['history'].append([session,s['task'],worker,role,verdict,evidence,assignment['paths']])
+            s['history'].append([session,s['task'],worker,role,verdict,evidence,assignment['paths'],*record])
+            if s.get('individual'):
+                if verdict != 'PASS':
+                    interrupt(s, 'owner-review')
+                elif role != 'tester' and s['needs_test']:
+                    s.update(pending=['tester'], next_action='tester')
+                else:
+                    s.update(status='complete', pending=[], next_action='handover', ended=now)
+                return s
             if role in READERS and (verdict != 'PASS' or s.get('review_issues')):
                 reviewer_result(s, verdict, evidence)
                 return s
@@ -260,7 +358,7 @@ def run(root, command, *args):
                     elif role == 'docs':
                         s['pending'] = ['planner']
                     elif role == 'planner':
-                        s['status'] = 'complete'
+                        s.update(status='complete', ended=now)
                     else:
                         raise ValueError('invalid transition')
         elif command == 'confirm':
@@ -273,8 +371,43 @@ def run(root, command, *args):
         return s
 
 
+def render(state, full=False):
+    """Keep run() compatible. CLI output omits historical and file details."""
+    if full:
+        return json.dumps(state, indent=2)
+    if 'status' not in state:
+        return json.dumps({k: state[k] for k in ('execution_mode', 'equivalent') if k in state}
+                          or {'status': 'idle'})
+    summary = {k: state[k] for k in ('task', 'session', 'status', 'deadline', 'pending',
+                                     'attempts', 'reason', 'next_action') if k in state}
+    summary['execution_mode'] = state.get('execution_mode', 'STRICT')
+    summary['active'] = {k: v['worker'] for k, v in state.get('active', {}).items()}
+    summary['unfinished'] = list(state.get('unfinished', {}))
+    summary['workers'] = len(state.get('used', []))
+    if summary['active']:
+        summary['next_action'] = 'collect'
+        if not state.get('review_issues') and set(state['pending']) - summary['active'].keys():
+            summary['next_action'] = 'collect or dispatch pending independent review'
+    summary['reviews'] = {}
+    if 'offset' in state:
+        for item in state['history'][state['offset']:]:
+            if len(item) >= 7 and item[3] == 'builder':
+                summary['reviews'].clear()
+            if len(item) >= 7 and item[3] in READERS:
+                summary['reviews'][item[3]] = item[4]
+        summary['elapsed_s'] = int(state.get('ended', time.time()) - state['started'])
+    if state.get('review_issues') or summary.get('pending') == ['confirm']:
+        summary['blocker'] = 'review findings'
+    return json.dumps(summary, separators=(',', ':'))
+
+
+def cli(root, command, *args):
+    full = args[:1] == ('--full',)
+    return render(run(root, command, *(args[1:] if full else args)), full)
+
+
 if __name__ == '__main__':
     try:
-        print(json.dumps(run(ROOT, *sys.argv[1:]), indent=2))
+        print(cli(ROOT, *sys.argv[1:]))
     except (ValueError, OSError, TypeError, KeyError) as error:
         sys.exit(f'Blocked: {error}')
