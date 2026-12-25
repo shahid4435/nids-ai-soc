@@ -1,7 +1,7 @@
 # PeelSight task register
 
 
-24 tasks including corrective children. P0 8, P1 14, P2 2. DONE 11, READY 0, BACKLOG 13, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
+24 tasks including corrective children. P0 8, P1 14, P2 2. DONE 13, READY 0, BACKLOG 11, BLOCKED 0, IN_PROGRESS 0, REVIEW 0. Counts describe task status only and do not measure software completion.
 Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `REVIEW`, `BLOCKED`, `DONE`. Every entry records task execution separately from architectural acceptance. DONE requires the stated evidence; a completed baseline can record a failing product result. Verification is revision-specific and may be reopened.
 
 | ID | Description | Priority | Agent | Depends on | Status | Acceptance criteria | Verification evidence | Blockers |
@@ -16,10 +16,10 @@ Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `REVIEW`, `BLOCKED`, `DONE`. Every 
 | N02b | Reject incomplete PCAPs in standalone offline processing | P0 | Builder | A02, A03, N01a | DONE | Reject truncated records and stray bytes before publishing usable evidence. Valid control still replays with intact digests and provenance. | HIGH reproduced at 1595ac0. Superseded by Tester and Security Reviewer PASS on 1595ac0 plus offline validation changes. See CHANGELOG.md. | None. |
 | N02c | Minimize local path exposure in authorized run responses | P2 | Builder | N02b | DONE | Suppress absolute capture paths in network run responses while preserving original on-disk provenance, digest verification and access controls. | Tester and Security Reviewer PASS after download correction at 1595ac0 plus working changes. See CHANGELOG.md. | None. |
 | N03 | Standalone port-scan detection coverage | P1 | Tester | N02 | DONE | Verify documented rule boundaries with labeled synthetic positives and benign lookalikes. Record expected and actual counts, exclusions and limitations. Require independent Tester and Security review of evidence and validation boundaries. | Tester and Security Reviewer PASS at `5f1106b`. See CHANGELOG.md for synthetic results and provider requirements. | Operational PCAP integration remains pending. |
-| N04 | DoS detection coverage | P1 | Tester | N02 | BACKLOG | Verify documented thresholds below/at/above and benign bursts; record misses and false positives. | Pending. | Operational coverage not established; scope after N02. |
+| N04 | DoS detection coverage | P1 | Tester | N02 | DONE | Verify documented thresholds below/at/above and benign bursts. Record misses, false positives and exclusions. Require independent Tester and Security review. | Tester and Security PASS at `a95bf7a`. See CHANGELOG.md for held errors and limits. | Standalone only. |
 | NET-01 | Shared retained PCAP observation adapter | P1 | Builder | N02, N03 | DONE | Produce deterministic, bounded network-observation-v1 packets with exact clocks, original ordinals, verified references and workspace/run isolation. See checks below. | Tester and Security Reviewer PASS on the source checkout at `5f1106b` plus reviewed changes. See CHANGELOG.md. | Operational rule execution and wheel packaging remain pending. |
-| NET-02 | Versioned detection configuration and rule execution | P1 | Builder | NET-01, N04 | BACKLOG | Validate explicit settings and record rule and configuration versions. Replay eligible batches deterministically. Reject invalid settings and require confirmed starts for connection rate. | Pending. | Separate authorization and rule coverage review required. |
-| NET-03 | Candidate validation, evidence binding and alert conversion | P1 | Builder | NET-02 | BACKLOG | Resolve all evidence within the authorized run, reject inconsistencies and produce deduplicated reviewable alerts with reproducible provenance. | Pending. | Requires verified rule output. |
+| NET-02 | Versioned detection configuration and rule execution | P1 | Builder | NET-01, N04 | DONE | Validate explicit settings and record rule and configuration versions. Replay eligible batches deterministically. Reject invalid settings and require confirmed starts for connection rate. | Tester and Security PASS after one correction at `a95bf7a` plus reviewed files. See CHANGELOG.md. | Experimental candidates only. |
+| NET-03 | Candidate validation, evidence binding and alert conversion | P1 | Builder | NET-02 | BACKLOG | Resolve all evidence within the authorized run, reject inconsistencies and produce deduplicated reviewable alerts with reproducible provenance. | Pending. | Requires separate scope and authorization. |
 | NET-04 | Incident correlation and evidence-linked investigation | P1 | Builder | NET-03 | BACKLOG | Trace grouped alerts through incidents to original observations. Preserve uncertainty and flag missing evidence. Keep decisions with analysts. | Pending. | Requires validated alerts. |
 | NET-05 | Dashboard, analyst review, reporting and offline acceptance | P1 | Builder | NET-04, U01, U02, I01 | BACKLOG | Replay an isolated offline run through authorized review and export. Verify citations, run selection, restart and login exclusion. | Pending. | R01 remains the separate integrated readiness check. |
 | NET-06 | Continuous streaming detection integration | P1 | Builder | NET-05, L01 | BACKLOG | Verify bounded processing, lifecycle, loss reporting, evidence continuity and replay parity with mock streams first. | Pending. | Requires live capture assessment and separate approval before acquisition. |
@@ -55,3 +55,14 @@ ordinal gaps, duplicate and contradictory evidence, invalid references, malforme
 fragmented and unsupported input, isolated replay, historical stores and login exclusion.
 Resolve packet-rule candidate references and verify packet-only input cannot confirm
 connections. Preserve the FTP control of 30 sessions, 30 attempts and both expected alerts.
+
+For N04 run `./venv/bin/python -B -m unittest ml.detection.network_rules.tests.test_dos_like`.
+Compare the six synthetic N04 configuration and summary pairs in
+`ml/detection/network_rules/evaluation_summary.json` with `evaluation.measure`.
+
+NET-02 covers `ml/pipeline/network_detection.py` and
+`ml/pipeline/test_network_detection.py`. Add `ml.pipeline.test_network_detection`
+to the NET-01 command above. Check version and identity validation, independent
+rule selection, exact windows, replay, per-rule counts, invalid and unsupported
+evidence, failed outcomes, scoped reference resolution and unchanged stores.
+Require review-only candidates with no assigned severity or operational writes.

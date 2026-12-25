@@ -330,6 +330,95 @@ nine flag bits. UDP has no TCP flags.
 Run the focused synthetic checks from the checkout root with
 `./venv/bin/python -B -m unittest ml.pipeline.test_network_observations`.
 
+### Standalone packet concentration (N04)
+
+[N04](../../ml/detection/network_rules/dos_like.py) counts distinct original
+packet ordinals by capture, destination IP and protocol, including responses.
+It reports the first crossing in an inclusive event-time window. Another
+batch starts fresh. Only the evidence provider can verify the packet facts,
+bound input size and isolate runs. Preserve NET-01's run scope on replay.
+
+The [synthetic evaluation](../../ml/detection/network_rules/EVALUATION.md)
+used eight packets in 1,000,000,000 ns. Of ten held scenarios, eight were
+evaluable. Two authorized or routine transfers crossed and two scripted
+workloads were missed. One lacked ordinals and one supplied only ICMP.
+Packet concentration alone establishes neither service disruption nor intent.
+These experimental settings carry no operational accuracy claim.
+
+### Experimental network rule execution (NET-02)
+
+Call [execute](../../ml/pipeline/network_detection.py) explicitly from the
+source checkout with the same authorization and lock as NET-01. It validates
+settings before evidence access, loads one retained batch, verifies its rows
+and runs the enabled local rules against that snapshot. No application
+defaults or automatic invocation are installed. This example uses the
+[synthetic evaluation](../../ml/detection/network_rules/EVALUATION.md)
+settings solely for replay.
+
+```python
+from ml.pipeline.network_detection import execute
+
+def enabled(**minimum):
+    return dict(rule_version="1", enabled=True, window_ns=1_000_000_000, **minimum)
+
+config = dict(
+    schema_version="network-detection-config-v1",
+    experimental=True,
+    rules={
+        "N03": enabled(min_ports=4),
+        "N04": enabled(min_packets=8),
+        "HOST_SWEEP": enabled(min_hosts=5),
+        "CONNECTION_RATE": enabled(min_connections=4),
+    },
+)
+result = execute(workspace, run_id, bundle=bundle, config=config)
+for outcome in result.outcomes.values():
+    for candidate in outcome.candidates:
+        for ref in candidate.evidence_refs:
+            packet = result.batch.resolve(ref, workspace=workspace, run_id=run_id)
+```
+
+Supply a dictionary with exactly these four rule IDs. To disable one,
+replace its settings with `dict(rule_version="1", enabled=False)`.
+Enabled rules require the named minimum and an inclusive window of 1 through
+2⁶³−1 ns. Minima range from 1 to the packet cap (100,000), with a lower cap
+of 65,536 for ports. Only integers qualify. Invalid settings raise
+`ValueError`. Inconsistent retained evidence aborts execution before dispatch.
+`parse_config(config)` returns immutable settings. Its `config_id` is the
+SHA-256 digest of the canonical sorted JSON, independent of key order.
+Keep the settings, run ID, capture ID, source resolution and code revision
+together for replay. Windows and first crossings reset on each call.
+
+N03 counts distinct destination ports per source and destination. HOST_SWEEP
+counts distinct eligible destination IPs per source. Both separate protocols,
+use opening SYNs for TCP and can include UDP replies. N04 measures packet
+concentration as described above. CONNECTION_RATE requires explicit confirmed
+TCP starts. NET-01 supplies none, so TCP packets yield `insufficient_evidence`
+and UDP alone yields `unsupported`.
+
+Each outcome accounts for every original record in `evaluated_count` and
+`excluded_count`. Review `limitations` and `result.batch.exclusions` alongside it.
+
+| Status | Interpretation |
+|---|---|
+| `evaluated` | All records evaluated. An empty candidate tuple means no crossing. |
+| `partial` | Some records evaluated, others excluded by the adapter or rule. |
+| `insufficient_evidence` | No eligible evidence, including an empty capture. |
+| `unsupported` | Traffic outside supported input. |
+| `disabled` | Explicitly off. |
+| `failed` | Rule raised or returned inconsistent output. No coverage credit or candidates for that rule. |
+
+Only evaluated or partial outcomes can contain `network-candidate-v1`
+findings. Each stays `NEEDS_REVIEW` with unset severity. The executor checks
+accounting, references, grouping, timing and represented counts. The fixed
+local rules own eligibility and detection semantics. Streaming would need
+explicit window state across batches. NET-03 still requires independent
+evidence binding, deduplication and alert conversion. No candidates are
+persisted and no incidents or response actions are created.
+
+Run `./venv/bin/python -B -m unittest ml.pipeline.test_network_detection`
+for isolated synthetic regressions.
+
 ### Platform authentication history
 
 `BrowserAuth.login` verifies accounts and may record outcomes in a private,

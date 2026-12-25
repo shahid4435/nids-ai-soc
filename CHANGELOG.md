@@ -133,3 +133,56 @@ Documenter `netdoc` recorded the authorized caller and workspace lock requiremen
 in [architecture](documentation/project_knowledge/architecture.md). Acceptance
 covers a source checkout. The wheel omits `ml.detection.network_rules`.
 Operational integration and publication remain separate.
+
+## 2026-12-25 — N04 standalone verification
+
+Independent Tester and Security Reviewer PASS at `a95bf7a` with rules tree
+`8e45a999` and local inventory `3fc74d7e`. No standalone edits.
+`./venv/bin/python -B -m unittest ml.detection.network_rules.tests.test_dos_like`
+passed 12 tests without errors or skips. DS-001 through DS-010 matched expected
+candidate counts 0,1,0,1,1,1,0,1,0,0. The benign backup crossed.
+Synthetic TCP and UDP probes covered 7–9 packets at one second ±1 ns,
+disorder, grouped first crossing, reset, aliases and capture isolation.
+NET-01 replay yielded 0/1/2 candidates at 999/1000/1001 ns as expected.
+Security passed 45 standalone checks and rejected 15 invalid provider inputs.
+Provider checks remain essential for opaque references, ordinals and time.
+A direct Python call with a 4,301-digit window raised ValueError while
+formatting a crossing on Python 3.14.7. This low-risk configuration limitation
+remains for the rule owner. Bound settings before invocation.
+
+All six N04 `evaluation.measure` config and summary pairs matched
+[evaluation_summary.json](ml/detection/network_rules/evaluation_summary.json).
+In TP/TN/FP/FN order the exploration runs at 7, 8 and 9 packets in one second
+returned 2/3/1/2, 1/3/1/3 and 1/3/1/3. Eight packets in half a second and
+two seconds returned 1/3/1/3 and 2/3/1/2. No exploration exclusions.
+Held at eight in one second matched 2/2/2/2. False positives were authorized
+and mixed-normal. Misses were interrupted and spread. Missing ordinals (gap)
+and ICMP (outside) excluded two of ten. Intent and disruption remain unknown.
+
+## 2026-12-25 — NET-02 experimental execution
+
+[Source](ml/pipeline/network_detection.py) and [regressions](ml/pipeline/test_network_detection.py)
+reviewed at `a95bf7a` plus SHA-256 prefixes `113d794b81f9` and `be60f7190a58`.
+See [architecture](documentation/project_knowledge/architecture.md) for
+configuration, single-batch execution and coverage. No changes to standalone
+rules, application startup, retained formats or operational alert generation.
+
+Initial Security PASS and Tester FAIL despite 80 passing tests. Injected faulty
+rule output could use two packet ordinals with the same port or host to claim
+diversity. The original evaluators produced correct results. One correction
+checks represented values, reference order and first-crossing counts.
+Both independent reviewers confirmed rejection with zero candidates.
+
+```sh
+./venv/bin/python -B -m unittest ml.pipeline.test_network_detection ml.pipeline.test_network_observations ml.pipeline.test_offline ml.pipeline.test_exact_time ml.peelsight.test_capture
+```
+
+Final Tester PASS, 82 tests including 14 new tests, zero failures, errors or
+skips. Four synthetic IPv6 SYNs with a two-nanosecond inclusive window and
+minimum two yielded the expected N03 (2,3), HOST_SWEEP (3,4) and N04 (1,2)
+ordinal pairs. All six references resolved. CONNECTION_RATE reported
+insufficient evidence. The separate FTP control retained 30 sessions, 30
+attempts, FTP_PASS_FAILURE_BURST_V1 and FTP_LOGIN_SESSION_BURST_V1.
+Seven saved scenarios passed. Security PASS on 64 synthetic checks including
+login exclusion, workspace isolation, resource bounds and failure redaction.
+No broad regression, live monitoring, wheel packaging or production calibration.
