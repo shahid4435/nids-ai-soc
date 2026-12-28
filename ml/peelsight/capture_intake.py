@@ -137,6 +137,24 @@ def submit_source(workspace, source_id, *, server='http://127.0.0.1:8766', ai_mo
                 ml_status='pcap_unvalidated', inference_attempted=False)
 
 
+def monitoring_bootstrap(workspace, server, *, credentials):
+    """Verify that the existing same-workspace session can submit analysis."""
+    _, bootstrap = check_service(workspace, server, credentials=credentials)
+    account = bootstrap.get('user')
+    if (not isinstance(account, dict) or account.get('username') != credentials['username']
+            or account.get('role') not in ('admin', 'analyst')):
+        raise IntakeError('Monitoring requires an authenticated write-capable account')
+    return bootstrap
+
+
+def monitoring_run_status(server, run_id, *, credentials):
+    """Read a previously admitted run through the authenticated status route."""
+    if not isinstance(run_id, str) or re.fullmatch('[0-9a-f]{32}', run_id) is None:
+        raise IntakeError('Invalid monitoring run identity')
+    return _request(_base_url(server) + '/api/runs/' + run_id + '/status',
+                    credentials=credentials)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workspace', type=Path, default=Path('/tmp/peelsight-workspace'))

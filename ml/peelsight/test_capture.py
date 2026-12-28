@@ -105,6 +105,36 @@ class SourceTests(unittest.TestCase):
         with patch.object(capture.shutil, 'which', return_value='/test/tcpdump'):
             return capture.run_capture(self.root, **kwargs)
 
+    def test_cancelled_process_is_reaped_and_partial_unpublished(self):
+        ready = []
+        stopped = []
+        with self.assertRaises(capture.CaptureCancelled) as result:
+            self.acquire(options={
+                'ready_callback': ready.append,
+                'cancel_requested': lambda: bool(ready),
+                'stopped_callback': lambda: stopped.append(True),
+            })
+        directory = result.exception.directory
+        self.assertEqual(self.processes[0].signals, [signal.SIGINT])
+        self.assertEqual(self.processes[0].returncode, 0)
+        self.assertEqual(stopped, [True])
+        self.assertTrue((directory / 'capture.partial.pcap').is_file())
+        self.assertTrue((directory / 'failure.json').is_file())
+        self.assertFalse((directory / 'manifest.json').exists())
+
+    def test_cancelled_unresponsive_process_is_killed_not_published(self):
+        ready = []
+        with self.assertRaises(capture.CaptureError) as result:
+            self.acquire(hang=True, options={
+                'ready_callback': ready.append,
+                'cancel_requested': lambda: bool(ready),
+            })
+        self.assertNotIsInstance(result.exception, capture.CaptureCancelled)
+        self.assertEqual(self.processes[0].signals, [signal.SIGINT])
+        self.assertEqual(self.processes[0].returncode, -9)
+        self.assertTrue((result.exception.directory / 'capture.partial.pcap').is_file())
+        self.assertFalse((result.exception.directory / 'manifest.json').exists())
+
     def change_manifest(self, directory, action):
         path = directory / 'manifest.json'
         value = json.loads(path.read_bytes())
@@ -279,8 +309,13 @@ class SourceTests(unittest.TestCase):
     def test_packet_limit_and_kernel_drops_fail(self):
         with self.assertRaisesRegex(capture.CaptureError, 'packet limit'):
             self.acquire(pcap_bytes(timestamps=[(1, 1), (1, 2)]), options=dict(packet_limit=1))
-        with self.assertRaisesRegex(capture.CaptureError, 'dropped'):
+        with self.assertRaisesRegex(capture.CaptureError, 'dropped') as caught:
             self.acquire(dropped=1)
+        details = {'packets_dropped_by_kernel': 1}
+        self.assertEqual(caught.exception.metadata, details)
+        recorded = json.loads((caught.exception.directory / 'failure.json').read_bytes())
+        self.assertEqual(recorded['validation_details'], details)
+        self.assertFalse((caught.exception.directory / 'manifest.json').exists())
 
     def test_invalid_options_fail_before_process_or_output(self):
         for options in (dict(duration=0), dict(duration=301), dict(duration=float('nan')),

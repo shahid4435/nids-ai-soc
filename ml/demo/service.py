@@ -5,19 +5,28 @@ always loaded through their existing validators, never trusted from UI metadata.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import copy
+import fcntl
 import json
+import os
 from pathlib import Path
 import re
+import stat
 import threading
+import time
 import uuid
 from datetime import datetime
 
 from ml.pipeline.offline import ROOT, run as evidence_run
 from ml.pipeline.store import DirectoryStore, file_sha256
 from ml.pipeline.persistence import WorkspaceLock, atomic_write, sync_directory, private_directory
-from ml.peelsight.access import source_owner, username
-from ml.peelsight.storage import WorkspaceBudget
+from ml.peelsight.access import assign_source, private_json, source_owner, username
+from ml.peelsight.capture import CaptureError, MAX_BYTES, MAX_PACKETS, inspect_pcap
+from ml.peelsight.monitoring import (
+    LOCK as MONITORING_LOCK, METADATA as MONITORING_METADATA, SCHEMA as MONITORING_SCHEMA,
+)
+from ml.peelsight.storage import StorageLimit, WorkspaceBudget
 from ml.peelsight.operator_log import event
 from ml.incidents.repository import IncidentRepository, now
 from ml.incidents.investigation import Investigator
@@ -75,10 +84,392 @@ class Conflict(ValueError):
     """An operation needs refreshed context or a completed analysis."""
 
 
+UPLOAD_SCHEMA = 'peelsight-pcap-upload-v1'
+UPLOAD_MANIFEST = 'upload.json'
+
+
+class UploadRequest(ValueError):
+    """Safe, structured error for bounded upload intake."""
+
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code = status, code
+
+
+def _capture_manifest_file(provenance):
+    return UPLOAD_MANIFEST if provenance['manifest']['schema_version'] == UPLOAD_SCHEMA else 'manifest.json'
+
+
+def _upload_owner(directory):
+    try:
+        owner = source_owner(directory)
+    except (OSError, ValueError, KeyError, TypeError):
+        raise KeyError('Unknown upload') from None
+    if owner is None:
+        raise KeyError('Unknown upload')
+    return owner
+
+
+def _upload_metadata(path):
+    if path.stat().st_size > MAX_BYTES:
+        raise CaptureError('Capture exceeds the configured byte limit')
+    before = file_sha256(path)
+    metadata = inspect_pcap(path)
+    if file_sha256(path) != before:
+        raise ValueError('Uploaded capture changed during validation')
+    return before, metadata
+
+
+def _upload_manifest(directory, *, digest, metadata, owner, received_at):
+    return dict(schema_version=UPLOAD_SCHEMA, source_id=directory.name,
+                status='complete', source_kind='uploaded_pcap', owner=owner,
+                received_at=received_at, file='capture.pcap',
+                capture_id='capture:sha256:' + digest, sha256=digest,
+                bytes=metadata['bytes'], capture_metadata=metadata)
+
+
+MONITORING_ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
+MONITORING_SESSION = re.compile(r'[0-9a-f]{32}')
+MONITORING_DIGEST = re.compile(r'[0-9a-f]{64}')
+MONITORING_ACTIVE = {'starting', 'capturing', 'pending', 'submitting', 'analyzing', 'stopping'}
+MONITORING_TERMINAL = {'stopped', 'failed', 'interrupted'}
+MONITORING_REASON = {
+    'startup': 'window_rollover', 'capture_finalization': 'window_rollover',
+    'analysis_backpressure': 'backlog', 'stopped': 'operator_stop',
+    'interrupted': 'server_restart', 'capture_or_intake_failed': 'capture_failed',
+    'recovered': 'server_restart',
+}
+
+
+class MonitoringRequest(ValueError):
+    """Safe, monitoring-specific HTTP error."""
+
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code = status, code
+
+
+def _monitoring_id(value, pattern=MONITORING_SESSION):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _monitoring_time(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed.isoformat() if parsed.utcoffset() is not None else None
+
+
+class MonitoringAccess:
+    """Serialize HTTP decisions independently of the service's analysis lock.
+
+    The factory is trusted host configuration, bound to the workspace and an
+    owning account. It constructs fresh, inactive controllers for admission
+    checks and Start. A request never supplies credentials or capture settings.
+    """
+
+    def __init__(self, directory, interfaces, factory, run_state):
+        self.directory, self.factory = directory, factory
+        self.run_state = run_state
+        self.interfaces = dict(interfaces or {})
+        if any(not _monitoring_id(key, MONITORING_ID) or not isinstance(name, str)
+               or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', name)
+               for key, name in self.interfaces.items()):
+            raise ValueError('Invalid monitoring interface configuration')
+        self.lock = threading.RLock()
+        self.current = None
+        self.by_request = {}
+        self.ready_lock = threading.Lock()
+        self.ready_runs = {}
+        self.closed = False
+
+    def _unavailable(self):
+        if self.factory is None or self.closed:
+            return 'containment_unverified'
+        if not self.interfaces:
+            return 'no_authorized_interface'
+        return None
+
+    def list_interfaces(self, *, principal):
+        principal.require_write()
+        with self.lock:
+            reason = self._unavailable()
+            return dict(schema_version='interfaces-v1', unavailable_reason=reason,
+                        interfaces=[] if reason else [
+                            dict(id=key, label='Authorized local interface ' + str(index))
+                            for index, key in enumerate(sorted(self.interfaces), 1)
+                        ])
+
+    def _snapshot(self, entry):
+        if entry is None:
+            return None
+        controller = entry['controller']
+        if controller is None:
+            return entry['snapshot']
+        try:
+            snapshot = controller.status()
+            if (snapshot.get('session_id') != entry['session_id']
+                    or snapshot.get('owner') != entry['owner']
+                    or snapshot.get('state') not in MONITORING_ACTIVE | MONITORING_TERMINAL):
+                raise ValueError('Monitoring identity mismatch')
+        except (OSError, ValueError):
+            # Preserve the current claim. An unreadable controller can still
+            # own a capture, so it cannot be replaced by another Start.
+            return None
+        entry['snapshot'] = snapshot
+        if snapshot['state'] in MONITORING_TERMINAL and entry['ended_clock'] is None:
+            entry['ended_clock'] = time.monotonic()
+        return snapshot
+
+    def _blocked(self, entry, snapshot):
+        return entry is not None and (
+            snapshot is None or snapshot['state'] != 'stopped' or snapshot.get('outstanding', False)
+        )
+
+    def _start_candidate(self, principal, receiver_ready):
+        """Check local admission without starting capture, recovery, or intake."""
+        controller = self.factory(self.directory, principal.username)
+        if controller.workspace != self.directory or controller.owner != principal.username:
+            raise ValueError('Monitoring controller identity mismatch')
+        if self.current is not None and controller is self.current['controller']:
+            raise ValueError('Monitoring requires a fresh controller')
+        with ExitStack() as locks:
+            # Mirror WorkspaceLock's nonblocking probes without creating lock
+            # files on a status read. Start acquires the actual writer locks.
+            flags = os.O_NOFOLLOW | os.O_NONBLOCK
+            directory = os.open(self.directory, flags | os.O_RDONLY | os.O_DIRECTORY)
+            locks.callback(os.close, directory)
+            fcntl.flock(directory, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            for name in (MONITORING_LOCK, '.peelsight-capture.lock'):
+                try:
+                    descriptor = os.open(name, flags | os.O_RDWR, dir_fd=directory)
+                except FileNotFoundError:
+                    continue
+                locks.callback(os.close, descriptor)
+                if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                    raise ValueError('Invalid monitoring lock')
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+            # L04 validates retained schema, owner, receiver identity and
+            # admission fields. A recovered stopped record can precede a new
+            # session even when this HTTP process did not create it.
+            retained = controller.status()
+            if retained.get('state') != 'idle' and (
+                retained.get('state') != 'stopped' or retained.get('outstanding') is not False
+                or retained.get('owner') != principal.username
+                or not _monitoring_id(retained.get('session_id'))
+            ):
+                raise ValueError('Monitoring requires host reconciliation')
+        if not receiver_ready(controller):
+            raise ValueError('Monitoring receiver is unavailable')
+        return controller
+
+    def _candidate_available(self, principal, receiver_ready):
+        try:
+            self._start_candidate(principal, receiver_ready)
+        except (OSError, ValueError):
+            return False
+        return True
+
+    def _remember_ready(self, session_id, owner, index, run_id, source, digest):
+        if not _monitoring_id(session_id) or type(index) is not int or index <= 0:
+            return
+        key = session_id, owner
+        with self.ready_lock:
+            previous = self.ready_runs.get(key)
+            if previous is None and len(self.ready_runs) >= 128:
+                self.ready_runs.pop(next(iter(self.ready_runs)))
+            if previous is None or index >= previous[0]:
+                self.ready_runs[key] = index, run_id, source, digest
+
+    def observe_run_status(self, job, *, principal):
+        """Remember L04's ready response before its controller advances the window."""
+        run_id, owner = job.get('run_id'), job.get('owner')
+        if (self.factory is None or job.get('status') != 'ready'
+                or owner != principal.username or job.get('ai_mode') != 'mock'
+                or not _monitoring_id(run_id)):
+            return
+        try:
+            retained = private_json(self.directory / MONITORING_METADATA)
+        except (OSError, ValueError):
+            return
+        source, digest = retained.get('source_id'), retained.get('manifest_sha256')
+        provenance = job.get('source_provenance')
+        if (retained.get('schema_version') == MONITORING_SCHEMA
+                and retained.get('owner') == owner and retained.get('run_id') == run_id
+                and retained.get('submission') == 'confirmed'
+                and _monitoring_id(source) and _monitoring_id(digest, MONITORING_DIGEST)
+                and job.get('capture') == 'capture:' + source
+                and isinstance(provenance, dict) and provenance.get('manifest_sha256') == digest):
+            self._remember_ready(retained.get('session_id'), owner, retained.get('window_index'),
+                                 run_id, source, digest)
+
+    def _session(self, entry, snapshot, principal):
+        if entry is None or not principal.owns(entry['owner']):
+            return None
+        if snapshot is None:
+            snapshot = dict(state='interrupted', failure='interrupted')
+        state = snapshot['state']
+        capture_start = _monitoring_time(snapshot.get('observed_ready_at'))
+        capture_end = _monitoring_time(snapshot.get('capture_ended_at'))
+        source_id, run_id = snapshot.get('source_id'), snapshot.get('run_id')
+        source_id = source_id if _monitoring_id(source_id) else None
+        run_id = run_id if _monitoring_id(run_id) else None
+        index = snapshot.get('window_index', 0)
+        finished = snapshot.get('manifest_sha256') is not None
+        digest = snapshot.get('manifest_sha256')
+        observed = (self.run_state(run_id, entry['owner'], source_id, digest)
+                    if run_id and source_id and _monitoring_id(digest, MONITORING_DIGEST) else None)
+        unmatched_run = run_id is not None and observed is None
+        if unmatched_run:
+            run_id = None
+        uncertain = snapshot.get('submission') == 'uncertain'
+        if uncertain or unmatched_run:
+            run_id = None
+            analysis = 'interrupted'
+        elif observed in ('running', 'ready', 'failed', 'interrupted'):
+            analysis = observed
+        else:
+            analysis = ('queued' if finished and snapshot.get('outstanding') is True
+                        and state == 'pending' and snapshot.get('submission') is None else 'not_submitted')
+        if analysis == 'ready' and run_id:
+            self._remember_ready(entry['session_id'], entry['owner'], index, run_id, source_id, digest)
+        with self.ready_lock:
+            remembered = self.ready_runs.get((entry['session_id'], entry['owner']))
+        latest = None
+        if remembered is not None:
+            _, previous_run, previous_source, previous_digest = remembered
+            if self.run_state(previous_run, entry['owner'], previous_source, previous_digest) == 'ready':
+                latest = previous_run
+        current = None
+        if state in ('starting', 'capturing') or state == 'stopping' and not finished:
+            current = dict(index=max(1, index), state=state, started_at=capture_start,
+                           packet_count=None)
+        recent = []
+        if index and (finished or state in MONITORING_TERMINAL):
+            capture_state = ('complete' if finished else 'partial'
+                             if state == 'stopped' and source_id else 'failed')
+            recent.append(dict(index=index, source_id=source_id, run_id=run_id,
+                               capture_state=capture_state, started_at=capture_start,
+                               ended_at=capture_end, end_reason=MONITORING_REASON.get(
+                                   snapshot.get('gap_reason')), packet_count=None,
+                               analysis_status=analysis))
+        gap = snapshot.get('last_gap')
+        last_gap = None
+        if snapshot.get('gap_started_at') is not None:
+            last_gap = dict(seconds=None, reason=MONITORING_REASON.get(snapshot.get('gap_reason')))
+        elif isinstance(gap, dict):
+            seconds = gap.get('seconds')
+            last_gap = dict(seconds=int(seconds) if type(seconds) in (int, float)
+                            and 0 <= seconds < 2**63 else None,
+                            reason=MONITORING_REASON.get(gap.get('reason')))
+        phase = {'capturing': 'running', 'pending': 'paused', 'submitting': 'paused',
+                 'analyzing': 'paused'}.get(state, state)
+        return dict(session_id=entry['session_id'], interface_id=entry['interface_id'],
+                    state=phase, state_reason=MONITORING_REASON.get(snapshot.get('gap_reason')),
+                    can_stop=principal.role in ('analyst', 'admin') and state in MONITORING_ACTIVE,
+                    window_seconds=120, started_at=entry['started_at'],
+                    elapsed_seconds=int((entry.get('ended_clock') or time.monotonic()) - entry['clock']),
+                    current_window=current, completed_window_count=max(0, index - 1 + int(finished)),
+                    recent_windows=recent, queue_depth=int(analysis == 'queued'), queue_capacity=1,
+                    latest_completed_run_id=latest, last_gap=last_gap,
+                    collection_loss='unknown', error=(
+                        dict(code='submission_unconfirmed', message='Analysis submission is unconfirmed.')
+                        if uncertain else
+                        dict(code='evidence_unverified', message='Analysis evidence is unavailable.')
+                        if unmatched_run else
+                        dict(code='capture_failed', message='Monitoring stopped; inspect local evidence.')
+                        if snapshot.get('failure') else None))
+
+    def _envelope(self, principal, entry, snapshot, receiver_ready):
+        reason = self._unavailable()
+        current_snapshot = snapshot if entry is self.current else self._snapshot(self.current)
+        can_start = (not reason and principal.role in ('analyst', 'admin')
+                     and not self._blocked(self.current, current_snapshot)
+                     and len(self.by_request) < 128
+                     and self._candidate_available(principal, receiver_ready))
+        return dict(schema_version='monitoring-status-v1',
+                    capability='unavailable' if reason else 'available',
+                    unavailable_reason=reason, can_start=can_start,
+                    session=self._session(entry, snapshot, principal))
+
+    def status(self, *, principal, receiver_ready):
+        with self.lock:
+            visible = next((entry for entry in reversed(self.by_request.values())
+                            if principal.owns(entry['owner'])), None)
+            return self._envelope(principal, visible, self._snapshot(visible), receiver_ready)
+
+    def start(self, interface_id, request_id, *, principal, receiver_ready):
+        principal.require_write()
+        if not _monitoring_id(interface_id, MONITORING_ID) or not _monitoring_id(request_id, MONITORING_ID):
+            raise MonitoringRequest(400, 'invalid_request', 'Invalid monitoring interface or request ID.')
+        with self.lock:
+            key = principal.username, request_id
+            existing = self.by_request.get(key)
+            if existing is not None:
+                if existing['interface_id'] != interface_id:
+                    raise MonitoringRequest(409, 'request_id_conflict', 'Request ID already used.')
+                return 200, self._envelope(principal, existing, self._snapshot(existing), receiver_ready)
+            if self._unavailable():
+                raise MonitoringRequest(503, 'monitoring_unavailable', 'Monitoring is unavailable.')
+            if interface_id not in self.interfaces:
+                raise MonitoringRequest(403, 'forbidden', 'Interface is not authorized.')
+            prior = self._snapshot(self.current)
+            if self._blocked(self.current, prior):
+                raise MonitoringRequest(409, 'session_conflict', 'Monitoring workspace is busy.')
+            if len(self.by_request) >= 128:
+                raise MonitoringRequest(503, 'workspace_busy', 'Monitoring request capacity reached.')
+            try:
+                controller = self._start_candidate(principal, receiver_ready)
+                snapshot = controller.start(interface=self.interfaces[interface_id])
+                identity = snapshot.get('session_id')
+                if not _monitoring_id(identity) or snapshot.get('owner') != principal.username:
+                    controller.close()
+                    raise ValueError('Monitoring session identity mismatch')
+            except (OSError, ValueError):
+                raise MonitoringRequest(503, 'monitoring_unavailable',
+                                        'Monitoring could not start; inspect local evidence.') from None
+            if self.current is not None and self.current['controller'] is not None:
+                self.current['controller'].close()
+                self.current['controller'] = None
+            entry = dict(controller=controller, owner=principal.username, interface_id=interface_id,
+                         session_id=identity, started_at=_monitoring_time(snapshot.get('created_at')),
+                         snapshot=snapshot, clock=time.monotonic(), ended_clock=None)
+            self.current = self.by_request[key] = entry
+            return 202, self._envelope(principal, entry, snapshot, receiver_ready)
+
+    def stop(self, session_id, *, principal, receiver_ready):
+        principal.require_write()
+        with self.lock:
+            entry = next((row for row in self.by_request.values()
+                          if row['session_id'] == session_id and principal.owns(row['owner'])), None)
+            if entry is None:
+                raise MonitoringRequest(404, 'not_found', 'Monitoring session not found.')
+            snapshot = self._snapshot(entry)
+            if entry['controller'] is not None and (snapshot is None or snapshot['state'] in MONITORING_ACTIVE):
+                if snapshot is None or snapshot['state'] != 'stopping':
+                    entry['controller'].stop()
+                    snapshot = self._snapshot(entry)
+                return 202, self._envelope(principal, entry, snapshot, receiver_ready)
+            return 200, self._envelope(principal, entry, snapshot, receiver_ready)
+
+    def close(self):
+        with self.lock:
+            self.closed = True
+            if self.current is not None and self.current['controller'] is not None:
+                self.current['controller'].close()
+
+
 class DemoService:
-    def __init__(self, directory, *, storage_limits=None):
+    def __init__(self, directory, *, storage_limits=None, monitoring_interfaces=None,
+                 monitoring_factory=None):
         self.directory = private_directory(directory).resolve()
         self.lock = threading.RLock()
+        self.monitoring = MonitoringAccess(self.directory, monitoring_interfaces, monitoring_factory,
+                                           self._monitoring_run_state)
         # Own the workspace before inspecting or changing recovery metadata.
         self._writer = WorkspaceLock(self.directory)
         self._closed = False
@@ -97,10 +488,24 @@ class DemoService:
     def close(self):
         if self._closed:
             return
+        self.monitoring.close()
         self.executor.shutdown(wait=True)
         with self.lock:
             self._closed = True
             self._writer.close()
+
+    def _monitoring_run_state(self, run_id, owner, source_id, manifest_sha256):
+        try:
+            with self.lock:
+                run = self._read(run_id)
+        except (KeyError, OSError, ValueError):
+            return None
+        provenance = run.get('source_provenance')
+        if (run.get('run_id') == run_id and run.get('owner') == owner and run.get('ai_mode') == 'mock'
+                and run.get('capture') == 'capture:' + source_id and isinstance(provenance, dict)
+                and provenance.get('manifest_sha256') == manifest_sha256):
+            return run.get('status')
+        return None
 
     def _ensure_writer(self):
         if self._closed:
@@ -190,7 +595,7 @@ class DemoService:
         if (job['status'] not in ('running', 'ready', 'failed', 'interrupted')
                 or job['ai_mode'] not in ('mock', 'unavailable')
                 or not isinstance(job['capture'], str)
-                or (job['capture'] != 'ftp-validation' and re.fullmatch(r'(?:capture|auth):[0-9a-f]{32}', job['capture']) is None)
+                or (job['capture'] != 'ftp-validation' and re.fullmatch(r'(?:capture|auth|upload):[0-9a-f]{32}', job['capture']) is None)
                 or not isinstance(job['stages'], list) or job['stages'] != list(STAGES[:len(job['stages'])])
                 or not isinstance(job['incident_ids'], list)
                 or any(not isinstance(i, str) or re.fullmatch(r'incident:[0-9a-f]{64}', i) is None for i in job['incident_ids'])
@@ -217,33 +622,144 @@ class DemoService:
         atomic_write(root / 'job.json',
                      (json.dumps(job, indent=2, allow_nan=False) + '\n').encode())
 
+    def upload_pcap(self, stream, size, *, principal, finish_input):
+        principal.require_write()
+        if type(size) is not int or size <= 0:
+            raise UploadRequest(400, 'empty_upload', 'The upload body is empty.')
+        if size > MAX_BYTES:
+            raise UploadRequest(413, 'upload_too_large', 'The upload exceeds the 16 MiB limit.')
+        with self.lock:
+            self._ensure_writer()
+            try:
+                uploads = private_directory(self.directory / 'uploads')
+            except (OSError, ValueError) as exc:
+                raise UploadRequest(500, 'storage_failed', 'Upload storage is unavailable.') from exc
+            count = sum(re.fullmatch(r'[0-9a-f]{32}', entry.name) is not None for entry in uploads.iterdir())
+            if count >= self.budget.limits['max_captures']:
+                raise StorageLimit('Workspace upload limit reached; existing records were preserved')
+            with self.budget.reserve(amount=size):
+                directory = uploads / uuid.uuid4().hex
+                directory.mkdir(mode=0o700)
+                sync_directory(self.directory)
+                sync_directory(uploads)
+                partial = directory / 'capture.pcap.partial'
+                try:
+                    assign_source(directory, principal.username)
+                    with partial.open('xb') as output:
+                        try:
+                            remaining = size
+                            while remaining:
+                                chunk = stream.read1(min(remaining, 65536))
+                                if not chunk:
+                                    raise UploadRequest(400, 'incomplete_upload',
+                                                        'The request body ended before Content-Length.')
+                                output.write(chunk)
+                                remaining -= len(chunk)
+                            finish_input()
+                            received_at = now()
+                        finally:
+                            output.flush()
+                            os.fchmod(output.fileno(), 0o400)
+                            os.fsync(output.fileno())
+                    try:
+                        digest, metadata = _upload_metadata(partial)
+                    except CaptureError as exc:
+                        if str(exc) == 'Capture exceeds the configured packet limit':
+                            raise UploadRequest(413, 'packet_limit_exceeded',
+                                                'The upload exceeds the 100,000 packet limit.') from None
+                        raise UploadRequest(422, 'invalid_pcap',
+                                            'A complete supported classic PCAP is required.') from None
+                    if not metadata['packet_count']:
+                        raise UploadRequest(422, 'empty_capture', 'The PCAP contains no packet records.')
+                    self.budget.check()
+                    partial.rename(directory / 'capture.pcap')
+                    sync_directory(directory)
+                    manifest = _upload_manifest(directory, digest=digest, metadata=metadata,
+                                                owner=principal.username, received_at=received_at)
+                    atomic_write(directory / UPLOAD_MANIFEST,
+                                 (json.dumps(manifest, sort_keys=True, allow_nan=False) + '\n').encode(),
+                                 replace=False, mode=0o400)
+                except Exception as exc:
+                    code = exc.code if isinstance(exc, UploadRequest) else 'upload_failed'
+                    atomic_write(directory / 'failure.json',
+                                 (json.dumps(dict(schema_version=UPLOAD_SCHEMA, status='failed',
+                                                  code=code)) + '\n').encode(),
+                                 replace=False, mode=0o400)
+                    raise
+        return dict(capture_id='upload:' + directory.name, bytes=metadata['bytes'],
+                    packet_count=metadata['packet_count'], sha256=digest)
+
+    def _uploaded_source(self, directory):
+        manifest_path = directory / UPLOAD_MANIFEST
+        capture = directory / 'capture.pcap'
+        try:
+            for path in (directory.parent, directory):
+                info = path.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                    raise ValueError('Unsafe uploaded capture directory')
+            if (directory / 'failure.json').exists() or (directory / 'failure.json').is_symlink():
+                raise ValueError('Upload did not complete')
+            for path in (manifest_path, capture):
+                info = path.lstat()
+                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                        or info.st_nlink != 1 or info.st_mode & 0o277):
+                    raise ValueError('Unsafe uploaded capture file')
+            checksum = file_sha256(manifest_path)
+            manifest = private_json(manifest_path)
+            owner = username(source_owner(directory))
+            received_at = manifest['received_at']
+            digest, metadata = _upload_metadata(capture)
+            expected = _upload_manifest(directory, digest=digest, metadata=metadata,
+                                        owner=owner, received_at=received_at)
+            if (not metadata['packet_count'] or datetime.fromisoformat(received_at).utcoffset() is None
+                    or json.dumps(expected, sort_keys=True) != json.dumps(manifest, sort_keys=True)
+                    or file_sha256(manifest_path) != checksum):
+                raise ValueError('Upload evidence does not match the receipt')
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            raise ValueError('Uploaded capture is incomplete or unavailable') from exc
+        return capture, dict(manifest=manifest, manifest_sha256=checksum)
+
     def catalog(self, *, principal=None):
         captures = [dict(id='ftp-validation', name='FTP authentication · validated capture',
                      description='A small, existing capture with reconstructable FTP sessions and authentication-rule evidence.',
                      available=FIXTURE.is_file(), bytes=FIXTURE.stat().st_size if FIXTURE.is_file() else None,
                      sha256=FIXTURE_SHA256)]
-        for directory in sorted((self.directory / 'captures').glob('*')):
-            if not directory.is_dir() or re.fullmatch(r'[0-9a-f]{32}', directory.name) is None:
+        roots = (
+            ('captures', 'capture', 'Acquired',
+             'A bounded acquired capture; supported FTP evidence is evaluated without ML inference.'),
+            ('uploads', 'upload', 'Uploaded',
+             'An uploaded PCAP validated for bounded offline investigation.'),
+        )
+        for location, prefix, label, description in roots:
+            base = self.directory / location
+            if base.is_symlink():
                 continue
-            if principal is not None and principal.role != 'admin':
+            for directory in sorted(base.glob('*')):
+                if directory.is_symlink() or not directory.is_dir() or re.fullmatch(r'[0-9a-f]{32}', directory.name) is None:
+                    continue
                 try:
-                    if not principal.owns(source_owner(directory)):
+                    if prefix == 'upload':
+                        owner = _upload_owner(directory)
+                        if principal is not None and not principal.owns(owner):
+                            continue
+                    elif principal is not None and principal.role != 'admin' and not principal.owns(source_owner(directory)):
                         continue
                 except (ValueError, OSError, KeyError, TypeError):
                     continue
-            identity = 'capture:' + directory.name
-            entry = dict(id=identity, name='Acquired network capture · ' + directory.name[:8],
-                         description='A bounded acquired capture; supported FTP evidence is evaluated without ML inference.',
-                         available=False, bytes=None, sha256=None, source_id=directory.name)
-            try:
-                _, provenance = self._source(identity, principal=principal)
-                manifest = provenance['manifest']
-                entry.update(available=True, bytes=manifest['bytes'], sha256=manifest['sha256'],
-                             capture_id=manifest['capture_id'], provenance=provenance)
-            except (ValueError, OSError, KeyError, TypeError) as exc:
-                # Failed/incomplete acquisition is visible but never admitted as evidence.
-                entry['error'] = f'{type(exc).__name__}: {exc}'
-            captures.append(entry)
+                identity = prefix + ':' + directory.name
+                entry = dict(id=identity, name=label + ' network capture · ' + directory.name[:8],
+                             description=description, available=False, bytes=None, sha256=None,
+                             source_id=directory.name)
+                try:
+                    _, provenance = self._source(identity, principal=principal)
+                    manifest = provenance['manifest']
+                    entry.update(available=True, bytes=manifest['bytes'], sha256=manifest['sha256'],
+                                 capture_id=manifest['capture_id'], provenance=provenance)
+                except (ValueError, OSError, KeyError, TypeError) as exc:
+                    # Failed/incomplete intake is visible to the owner but never admitted.
+                    entry['error'] = ('Upload did not complete or its evidence is unavailable'
+                                      if prefix == 'upload' else f'{type(exc).__name__}: {exc}')
+                captures.append(entry)
         return captures
 
     def _source(self, capture_id, *, principal=None):
@@ -259,10 +775,20 @@ class DemoService:
             if not FIXTURE.is_file() or file_sha256(FIXTURE) != FIXTURE_SHA256:
                 raise ValueError('The available capture is missing or its digest has changed')
             return FIXTURE, None
+        if re.fullmatch(r'upload:[0-9a-f]{32}', capture_id):
+            directory = self.directory / 'uploads' / capture_id.split(':')[1]
+            if directory.is_symlink() or directory.parent.is_symlink():
+                raise KeyError('Unknown upload')
+            owner = _upload_owner(directory)
+            if principal is not None and not principal.owns(owner):
+                raise KeyError('Unknown upload')
+            return self._uploaded_source(directory)
         if not isinstance(capture_id, str) or re.fullmatch(r'capture:[0-9a-f]{32}', capture_id) is None:
             raise ValueError('Choose a supported capture and AI presentation mode')
         from ml.peelsight.capture import validate_source
         directory = self.directory / 'captures' / capture_id.split(':')[1]
+        if directory.is_symlink() or directory.parent.is_symlink():
+            raise KeyError('Unknown capture')
         if principal is not None and not principal.owns(source_owner(directory)):
             raise KeyError('Unknown capture')
         # Hash before and after validation so a manifest edit cannot race its binding.
@@ -367,7 +893,7 @@ class DemoService:
                 raise ValueError('Acquisition source changed after analysis was requested')
             if provenance is not None:
                 receipt = root / 'source-manifest.json'
-                atomic_write(receipt, (source.parent / 'manifest.json').read_bytes(), replace=False, mode=0o444)
+                atomic_write(receipt, (source.parent / _capture_manifest_file(provenance)).read_bytes(), replace=False, mode=0o444)
                 if file_sha256(receipt) != provenance['manifest_sha256']:
                     raise ValueError('Acquisition manifest changed while retaining provenance')
             evidence_run(source, root / 'evidence')
@@ -443,13 +969,14 @@ class DemoService:
             if provenance is not None or bundle['capture']['sha256'] != FIXTURE_SHA256:
                 raise ValueError('Fixture evidence/provenance mismatch')
             return
-        if not isinstance(job['capture'], str) or re.fullmatch(r'(?:capture|auth):[0-9a-f]{32}', job['capture']) is None:
+        if not isinstance(job['capture'], str) or re.fullmatch(r'(?:capture|auth|upload):[0-9a-f]{32}', job['capture']) is None:
             raise ValueError('Invalid acquired source reference')
         if not isinstance(provenance, dict):
             raise ValueError('Acquired evidence requires retained source provenance')
         manifest = provenance['manifest']
         receipt = self._path(job['run_id']) / 'source-manifest.json'
-        if (file_sha256(receipt) != provenance['manifest_sha256']
+        if (job['capture'].startswith('upload:') != (manifest.get('schema_version') == UPLOAD_SCHEMA)
+                or file_sha256(receipt) != provenance['manifest_sha256']
                 or json.loads(receipt.read_bytes()) != manifest
                 or manifest['source_id'] != job['capture'].split(':')[1]
                 or manifest['status'] != 'complete'
