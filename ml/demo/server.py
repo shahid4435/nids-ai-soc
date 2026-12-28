@@ -17,7 +17,8 @@ import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
-from .service import DemoService, Conflict, public_run
+from .service import DemoService, Conflict, MonitoringRequest, UploadRequest, public_run
+from ml.peelsight.capture import MAX_BYTES
 from ml.peelsight.access import Accounts, credentials_header, load_credentials
 from ml.peelsight.storage import StorageLimit
 from ml.peelsight.operator_log import event
@@ -25,6 +26,8 @@ from ml.peelsight.operator_log import event
 STATIC = Path(__file__).with_name('static')
 ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
           '/style.css': ('style.css', 'text/css'), '/theme.js': ('theme.js', 'text/javascript')}
+RATE_WINDOW_SECONDS = 60
+UPLOAD_PATH = '/api/pcap/uploads'
 
 
 class DemoHTTPServer(ThreadingHTTPServer):
@@ -49,11 +52,34 @@ class DemoHTTPServer(ThreadingHTTPServer):
                 or type(rate_limit) is not int or rate_limit < 1
                 or type(max_response_bytes) is not int or max_response_bytes < 1024):
             raise ValueError('Invalid finite HTTP resource bounds')
+        self.max_connections = max_connections
         self.slots = threading.BoundedSemaphore(max_connections)
         self.input_timeout, self.operation_timeout = input_timeout, operation_timeout
         self.max_response_bytes, self.rate_limit = max_response_bytes, rate_limit
         self.rates, self.rate_lock = {}, threading.Lock()
         super().__init__(('127.0.0.1', port), Handler)
+
+    def monitoring_receiver_ready(self, controller, *, requests_required=2):
+        # Check the receiver's own account locally without nested HTTP or
+        # charging browser polls for rejected receiver credentials.
+        host, port = self.server_address
+        if (self.max_connections < 2
+                or controller.workspace != self.service.directory
+                or getattr(controller, 'server', None) != f'http://{host}:{port}'):
+            return False
+        principal = self.auth.authenticate(credentials_header(getattr(controller, 'credentials', None)))
+        return (principal is not None and principal.username == controller.owner
+                and principal.role in ('analyst', 'admin')
+                and self.monitoring_rate_available(principal.username, requests_required))
+
+    def monitoring_rate_available(self, username, requests_required):
+        # This is a snapshot. The bootstrap request still uses normal HTTP
+        # connection admission and charges the usual account rate counter.
+        with self.rate_lock:
+            cutoff = time.monotonic() - RATE_WINDOW_SECONDS
+            queue = self.rates.get(('user', username), ())
+            used = sum(timestamp > cutoff for timestamp in queue)
+            return used + requests_required <= self.rate_limit
 
     def limited(self, key, limit, *, consume=True):
         with self.rate_lock:
@@ -61,7 +87,7 @@ class DemoHTTPServer(ThreadingHTTPServer):
             if key not in self.rates and len(self.rates) >= 128:
                 return True
             queue = self.rates.setdefault(key, deque())
-            while queue and queue[0] <= now - 60:
+            while queue and queue[0] <= now - RATE_WINDOW_SECONDS:
                 queue.popleft()
             if len(queue) >= limit:
                 return True
@@ -102,6 +128,10 @@ class DemoHTTPServer(ThreadingHTTPServer):
 
 
 class LoginRequired(PermissionError):
+    pass
+
+
+class CsrfRejected(PermissionError):
     pass
 
 
@@ -184,13 +214,16 @@ class Handler(BaseHTTPRequestHandler):
         if origin is not None and origin not in tuple('http://' + h for h in allowed):
             raise PermissionError('Cross-origin access is disabled')
 
-    def _json(self):
+    def _csrf(self):
         current = self.headers.get('X-PeelSight-Token')
         legacy = self.headers.get('X-Demo-Token')
         if current is not None and legacy is not None and current != legacy:
-            raise PermissionError('Conflicting session tokens; refresh the workspace')
+            raise CsrfRejected('Conflicting session tokens; refresh the workspace')
         if not secrets.compare_digest(current if current is not None else legacy or '', self.server.auth.csrf(self.principal)):
-            raise PermissionError('Refresh the dashboard session before submitting')
+            raise CsrfRejected('Refresh the dashboard session before submitting')
+
+    def _json(self, *, strict=False):
+        self._csrf()
         if self.headers.get_content_type() != 'application/json':
             raise ValueError('Expected application/json')
         if len(self.headers.get_all('Content-Length', [])) != 1:
@@ -207,10 +240,35 @@ class Handler(BaseHTTPRequestHandler):
         self._finish_input()
         if len(payload) != size:
             raise ValueError('Incomplete request body')
-        value = json.loads(payload, parse_constant=invalid)
+        def pairs(items):
+            result = dict(items)
+            if strict and len(result) != len(items):
+                raise ValueError('Duplicate JSON field')
+            return result
+        value = json.loads(payload, parse_constant=invalid, object_pairs_hook=pairs)
         if not isinstance(value, dict):
             raise ValueError('Expected a JSON object')
         return value
+
+    def _upload(self, method, url, service):
+        if method != 'POST':
+            raise UploadRequest(405, 'method_not_allowed', 'Use POST to upload a PCAP.')
+        if url.query or url.fragment or url.scheme or url.netloc:
+            raise UploadRequest(400, 'invalid_request', 'The upload route accepts no query.')
+        self.principal.require_write()
+        self._csrf()
+        if (len(self.headers.get_all('Content-Type', [])) != 1
+                or self.headers.get_content_type() != 'application/octet-stream'
+                or self.headers.get('Content-Encoding') is not None):
+            raise UploadRequest(415, 'unsupported_media_type', 'Send raw PCAP bytes as application/octet-stream.')
+        lengths = self.headers.get_all('Content-Length', [])
+        if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
+            raise UploadRequest(400, 'invalid_request', 'Send one explicit decimal Content-Length.')
+        digits = lengths[0].lstrip('0') or '0'
+        if len(digits) > len(str(MAX_BYTES)) or int(digits) > MAX_BYTES:
+            raise UploadRequest(413, 'upload_too_large', 'The upload exceeds the 16 MiB limit.')
+        result = self._call(service.upload_pcap, self.rfile, int(digits), finish_input=self._finish_input)
+        return self._send(201, result)
 
     def _authenticate(self):
         key = ('login', self.client_address[0])
@@ -236,10 +294,55 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             self.server.service.lock.release()
 
+    def _monitoring(self, method, url, service):
+        if url.query or url.fragment or url.scheme or url.netloc:
+            raise MonitoringRequest(400, 'invalid_request', 'Monitoring routes accept no query.')
+        path = url.path
+        principal = self.principal
+        receiver_ready = self.server.monitoring_receiver_ready
+        if method == 'GET' and path == '/api/monitoring/interfaces':
+            return self._send(200, service.list_interfaces(principal=principal))
+        if method == 'GET' and path == '/api/monitoring/status':
+            return self._send(200, service.status(principal=principal, receiver_ready=receiver_ready))
+        if method == 'POST' and path == '/api/monitoring/sessions':
+            body = self._json(strict=True)
+            if set(body) != {'interface_id', 'request_id'}:
+                raise MonitoringRequest(400, 'invalid_request', 'Expected interface ID and request ID.')
+            # This POST has already consumed its account request. Only the
+            # receiver bootstrap needs another charge for this Start.
+            def bootstrap_ready(controller):
+                return receiver_ready(controller, requests_required=1)
+
+            code, payload = service.start(**body, principal=principal, receiver_ready=bootstrap_ready)
+            if payload['can_start']:
+                # A replay can return a stopped session. Its can_start is
+                # prospective, so budget for the next Start and bootstrap.
+                payload['can_start'] = self.server.monitoring_rate_available(principal.username, 2)
+            return self._send(code, payload)
+        prefix, suffix = '/api/monitoring/sessions/', '/stop'
+        if method == 'POST' and path.startswith(prefix) and path.endswith(suffix):
+            session_id = path[len(prefix):-len(suffix)]
+            if len(session_id) != 32 or any(c not in '0123456789abcdef' for c in session_id):
+                raise MonitoringRequest(404, 'not_found', 'Monitoring session not found.')
+            if self._json(strict=True):
+                raise MonitoringRequest(400, 'invalid_request', 'Expected an empty JSON object.')
+            return self._send(*service.stop(session_id, principal=principal, receiver_ready=receiver_ready))
+        raise MonitoringRequest(404, 'not_found', 'Monitoring route not found.')
+
     def _dispatch(self, method):
+        monitoring = upload = False
+
+        def error(status, message, code):
+            body = dict(error=message)
+            if monitoring or upload:
+                body['code'] = code
+            self._send(status, body)
+
         try:
-            self._local()
             url = urlsplit(self.path)
+            monitoring = url.path.startswith('/api/monitoring/')
+            upload = url.path == UPLOAD_PATH
+            self._local()
             if method == 'GET' and url.path in ('/signin','/signin.js','/signin.css'):
                 requested = parse_qs(url.query).get('session',[None])[0]
                 capture = self.server.browser_auth.capture
@@ -255,10 +358,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._browser_login()
             self._authenticate()
             if method == 'GET':
-                if self.headers.get('Content-Length') not in (None, '0'):
+                if self.headers.get('Content-Length') not in (None, '0') or (
+                        monitoring and len(self.headers.get_all('Content-Length', [])) > 1):
                     raise ValueError('GET request bodies are unsupported')
                 self._finish_input()
             service = self.server.service
+            if upload:
+                return self._upload(method, url, service)
+            if monitoring:
+                return self._monitoring(method, url, service.monitoring)
             if method == 'GET' and url.path in ASSETS:
                 name, kind = ASSETS[url.path]
                 return self._send(200, (STATIC / name).read_bytes(), kind)
@@ -285,7 +393,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Invalid incident reference')
             if method == 'GET':
                 if action == 'status':
-                    return self._send(200, public_run(self._call(service.status, identity)))
+                    job = self._call(service.status, identity)
+                    service.monitoring.observe_run_status(job, principal=self.principal)
+                    return self._send(200, public_run(job))
                 if action == 'view':
                     return self._send(200, self._call(service.view, identity, incident_id=incident_id))
                 if action == 'report':
@@ -307,26 +417,33 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, public_run(self._call(service.report, identity, incident_id=incident_id)))
             raise KeyError('Unknown route')
         except (TimeoutError, ConnectionResetError, BrokenPipeError):
-            self._send(408, dict(error='Request input timed out or disconnected; no partial input was accepted'))
+            error(408, 'Request input timed out or disconnected; no partial input was accepted', 'incomplete_request')
+        except (MonitoringRequest, UploadRequest) as exc:
+            error(exc.status, str(exc), exc.code)
         except LoginRequired as exc:
-            self._send(401, dict(error=str(exc)))
+            error(401, str(exc), 'authentication_required')
         except RateLimited as exc:
-            self._send(429, dict(error=str(exc)))
+            error(429, str(exc), 'rate_limited')
         except RequestBusy as exc:
-            self._send(503, dict(error=str(exc)))
+            error(503, str(exc), 'workspace_busy')
         except StorageLimit as exc:
-            self._send(507, dict(error=str(exc)))
+            error(507, str(exc), 'storage_pressure')
+        except CsrfRejected as exc:
+            error(403, str(exc), 'csrf_invalid')
         except PermissionError as exc:
-            self._send(403, dict(error=str(exc)))
+            error(403, str(exc), 'forbidden')
         except KeyError:
             self._send(404, dict(error='Unknown analysis or route'))
         except Conflict as exc:
             self._send(409, dict(error=str(exc)))
         except (ValueError, TypeError, UnicodeError) as exc:
-            self._send(400, dict(error=str(exc)))
+            if upload:
+                error(400, 'Invalid upload request.', 'invalid_request')
+            else:
+                error(400, 'Invalid monitoring request.' if monitoring else str(exc), 'invalid_request')
         except Exception as exc:
             event('request_storage_or_validation_failed', status='failed', error_type=type(exc).__name__)
-            self._send(500, dict(error='Source validation or local storage failed. Preserved artifacts were not repaired; inspect the workspace.'))
+            error(500, 'Source validation or local storage failed. Preserved artifacts were not repaired; inspect the workspace.', 'storage_failed')
 
     def do_GET(self):
         self._dispatch('GET')

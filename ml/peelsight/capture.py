@@ -46,6 +46,15 @@ class CaptureError(ValueError):
         self.metadata = metadata or {}
 
 
+class CaptureCancelled(CaptureError):
+    """A requested stop left an unpublished source, if acquisition began."""
+
+
+def _check_cancelled(cancel_requested):
+    if cancel_requested is not None and cancel_requested():
+        raise CaptureCancelled('Capture cancelled; partial source preserved if started')
+
+
 def _now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -211,14 +220,27 @@ def _statistics(text):
             for name, pattern in patterns.items()}
 
 
+def validate_request(interface, bpf_filter):
+    """Validate caller-provided interface and filter syntax before acquisition."""
+    if (not isinstance(interface, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', interface) is None):
+        raise CaptureError('Choose an explicit interface name from tcpdump -D')
+    if not isinstance(bpf_filter, str) or not bpf_filter.strip() or len(bpf_filter) > 1024 or any(ord(c) < 32 for c in bpf_filter):
+        raise CaptureError('An explicit nonempty BPF filter of at most 1024 characters is required')
+
+
 def run_capture(workspace, *, interface, duration=15.0, packet_limit=MAX_PACKETS,
                 byte_limit=MAX_BYTES, bpf_filter='tcp port 21', tcpdump='tcpdump',
                 process_factory=None, command_runner=None, clock=None, sleep=None,
-                ready_callback=None, owner=None):
+                ready_callback=None, owner=None, cancel_requested=None, stopped_callback=None):
     """Acquire one bounded source under the workspace's acquisition lock."""
     # Acquisition and the service legitimately coexist, but two capture writers
     # must not publish into the same workspace simultaneously. Kernel locks cannot
     # be left stale by SIGKILL; orphan captures remain unavailable, not resumed.
+    if cancel_requested is not None and not callable(cancel_requested):
+        raise CaptureError('Capture cancellation check must be callable')
+    if stopped_callback is not None and not callable(stopped_callback):
+        raise CaptureError('Capture stop notification must be callable')
+    _check_cancelled(cancel_requested)
     if Path(workspace).is_symlink():
         raise CaptureError('Workspace must not be a symlink')
     with WorkspaceLock(workspace, '.peelsight-capture.lock') as writer:
@@ -233,12 +255,14 @@ def run_capture(workspace, *, interface, duration=15.0, packet_limit=MAX_PACKETS
                             bpf_filter=bpf_filter, tcpdump=tcpdump,
                             process_factory=process_factory, command_runner=command_runner,
                             clock=clock, sleep=sleep, ready_callback=ready_callback,
-                            lock_descriptor=writer.descriptor, budget=budget, owner=owner)
+                            lock_descriptor=writer.descriptor, budget=budget, owner=owner,
+                            cancel_requested=cancel_requested, stopped_callback=stopped_callback)
 
 
 def _run_capture(workspace, *, interface, duration, packet_limit,
                  byte_limit, bpf_filter, tcpdump, process_factory,
-                 command_runner, clock, sleep, ready_callback, lock_descriptor, budget, owner):
+                 command_runner, clock, sleep, ready_callback, lock_descriptor, budget, owner,
+                 cancel_requested, stopped_callback):
     """Acquire a new immutable source; return ``(source_directory, manifest)``.
 
     Injected process/clock functions exist for deterministic nonprivileged tests.
@@ -250,10 +274,7 @@ def _run_capture(workspace, *, interface, duration, packet_limit,
     limits = _limits(duration, packet_limit, byte_limit)
     if ready_callback is not None and not callable(ready_callback):
         raise CaptureError('Capture readiness callback must be callable')
-    if (not isinstance(interface, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', interface) is None):
-        raise CaptureError('Choose an explicit interface name from tcpdump -D')
-    if not isinstance(bpf_filter, str) or not bpf_filter.strip() or len(bpf_filter) > 1024 or any(ord(c) < 32 for c in bpf_filter):
-        raise CaptureError('An explicit nonempty BPF filter of at most 1024 characters is required')
+    validate_request(interface, bpf_filter)
     workspace = Path(workspace)
     if workspace.is_symlink():
         raise CaptureError('Workspace must not be a symlink')
@@ -284,12 +305,15 @@ def _run_capture(workspace, *, interface, duration, packet_limit,
                 raise CaptureError('tcpdump metadata/interface lookup failed: ' + (result.stderr or '')[:512])
             return result.stdout + result.stderr
         version = metadata(['--version']).strip()
+        _check_cancelled(cancel_requested)
         interfaces = metadata(['-D'])
+        _check_cancelled(cancel_requested)
         names = re.findall(r'^\d+\.([^\s]+)', interfaces, re.MULTILINE)
         if interface not in names:
             raise CaptureError('Requested interface is unavailable in tcpdump -D')
         command = [executable, '--immediate-mode', '-n', '-s', '0', '-U', '-i', interface,
                    '-c', str(packet_limit), '-w', str(partial), bpf_filter]
+        _check_cancelled(cancel_requested)
         with log.open('xb') as stderr:
             process = popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                             stderr=stderr, env=environment, close_fds=True, start_new_session=True,
@@ -299,6 +323,8 @@ def _run_capture(workspace, *, interface, duration, packet_limit,
             ready = False
             margin = min(262_160, byte_limit // 4)
             while process.poll() is None:
+                if cancel_requested is not None and cancel_requested():
+                    break
                 if partial.is_symlink():
                     raise CaptureError('Capture output unexpectedly became a symlink')
                 elapsed = clock() - began
@@ -322,6 +348,12 @@ def _run_capture(workspace, *, interface, duration, packet_limit,
                     raise CaptureError('tcpdump did not become ready within five seconds')
                 sleep(min(.05, max(.001, duration - elapsed)))
             _stop(process)
+            if stopped_callback is not None:
+                try:
+                    stopped_callback()
+                except Exception as exc:
+                    raise CaptureError('Capture stop notification failed') from exc
+        _check_cancelled(cancel_requested)
         if process.returncode != 0:
             raise CaptureError('tcpdump failed (permission, filter, interface, or capture error); inspect tcpdump.stderr.log')
         packet_metadata = inspect_pcap(partial, byte_limit=byte_limit, packet_limit=packet_limit)
@@ -330,13 +362,15 @@ def _run_capture(workspace, *, interface, duration, packet_limit,
         if 'listening on' not in text:
             raise CaptureError('tcpdump readiness was not established; capture source rejected')
         if stats['packets_dropped_by_kernel'] not in (None, 0):
-            raise CaptureError('tcpdump reported dropped packets; complete evidence source required')
+            raise CaptureError('tcpdump reported dropped packets; complete evidence source required',
+                               metadata={'packets_dropped_by_kernel': stats['packets_dropped_by_kernel']})
         if stats['packets_captured'] is not None and stats['packets_captured'] != packet_metadata['packet_count']:
             raise CaptureError('tcpdump packet count disagrees with the complete PCAP')
         if end_reason is None:
             if packet_metadata['packet_count'] != packet_limit:
                 raise CaptureError('tcpdump stopped before a configured bound; partial source preserved')
             end_reason = 'packet_limit'
+        _check_cancelled(cancel_requested)
         target = directory / 'capture.pcap'
         budget.check()
         partial.rename(target)
@@ -377,4 +411,5 @@ def _run_capture(workspace, *, interface, duration, packet_limit,
         if (directory / 'manifest.json').exists():
             (directory / 'manifest.json').rename(directory / 'manifest.failed.json')
         _json_file(directory / 'failure.json', failure)
-        raise CaptureError(message, directory) from exc
+        error = CaptureCancelled if isinstance(exc, CaptureCancelled) else CaptureError
+        raise error(message, directory, failure['validation_details']) from exc

@@ -28,6 +28,28 @@ class CaptureIntakeTests(unittest.TestCase):
                         source_provenance=dict(manifest=self.manifest,
                             manifest_sha256=cli.file_sha256(directory/'manifest.json')))
 
+    def test_monitoring_bootstrap_requires_authenticated_matching_writer(self):
+        credentials = dict(username='operator', password='test-password')
+        with patch.object(cli, '_request', return_value=self.bootstrap):
+            self.assertIs(cli.monitoring_bootstrap(self.workspace, 'http://127.0.0.1:8766',
+                                                   credentials=credentials), self.bootstrap)
+            for account in (dict(username='operator', role='viewer'),
+                            dict(username='foreign', role='admin')):
+                self.bootstrap['user'] = account
+                with self.assertRaisesRegex(cli.IntakeError, 'write-capable'):
+                    cli.monitoring_bootstrap(self.workspace, 'http://127.0.0.1:8766',
+                                             credentials=credentials)
+
+    def test_monitoring_status_uses_authenticated_read_only_route(self):
+        credentials = dict(username='operator', password='test-password')
+        with patch.object(cli, '_request', return_value=self.job) as request:
+            self.assertIs(cli.monitoring_run_status('http://127.0.0.1:8766', 'c' * 32,
+                                                    credentials=credentials), self.job)
+            request.assert_called_once_with('http://127.0.0.1:8766/api/runs/' + 'c' * 32 + '/status',
+                                            credentials=credentials)
+        with self.assertRaisesRegex(cli.IntakeError, 'Invalid monitoring run'):
+            cli.monitoring_run_status('http://127.0.0.1:8766', 'invalid', credentials=credentials)
+
     def test_loopback_url_only(self):
         self.assertEqual(cli._base_url('http://localhost:8766/'), 'http://localhost:8766')
         for url in ('https://127.0.0.1:8766', 'http://remote.example:8766',
