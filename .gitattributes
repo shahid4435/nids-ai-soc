@@ -1,0 +1,7 @@
+# Keep every file byte-for-byte as committed, on every operating system.
+#
+# PeelSight pins evidence and reviewed source by digest. Without this rule Git on
+# Windows rewrites line endings on checkout and commit, so the same revision has
+# different bytes on different machines. Files keep whatever endings they were
+# committed with; Git never converts them.
+* -text
