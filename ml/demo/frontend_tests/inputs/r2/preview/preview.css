@@ -1,0 +1,7 @@
+body{margin:0;background:var(--bg);color:var(--text)}
+.specimen{max-width:75rem;margin:auto;padding:1.5rem}
+.specimen h1{font-size:1.6rem;margin:0}
+.specimen select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--control-border);border-radius:5px;min-height:44px;max-width:100%;padding:.35rem}
+.specimen label{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;max-width:100%}
+@media(max-width:520px){.specimen{padding:.65rem}}
+@media print{#specimen-controls,.specimen>h1,.specimen>p{display:none}.specimen{padding:0;max-width:none}body{background:white}}

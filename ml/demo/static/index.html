@@ -32,6 +32,23 @@
     <section id="page-overview" class="page">
       <div class="page-heading"><div><div class="eyebrow">YOUR INVESTIGATION WORKSPACE</div><h1>Clarity starts with evidence<span class="accent">.</span></h1><p class="subtitle">Understand the signal. Follow the evidence. Decide with context.</p></div><span class="tag neutral">Saved capture coverage</span></div>
       <div class="hero-grid"><div id="attention" class="attention-panel"></div><div class="panel source-card"><div class="panel-top"><h2>Analyze a capture</h2><span data-icon="layers"></span></div><p class="muted small">Inspect retained sign-in or network evidence. Review supported rule activity in context.</p><label for="capture">CAPTURE SOURCE</label><select id="capture"><option>Checking available sources…</option></select><label for="ai-mode">ANALYSIS MODE</label><select id="ai-mode"><option value="mock">Deterministic evidence analysis</option><option value="unavailable">Baseline analysis only</option></select><div class="source-detail"><span class="status-dot"></span><span id="capture-availability">Checking source availability</span></div><button id="run" class="primary" disabled>Analyze capture <span>↗</span></button><p class="small muted no-margin">Evidence stays in this workspace. Decisions stay with you.</p></div></div>
+      <section class="panel u03-monitoring" aria-labelledby="u03-title">
+        <div class="panel-top"><h2 id="u03-title">Network monitoring</h2><span class="tag neutral">Unavailable</span></div>
+        <p class="small muted">Continuous monitoring is not implemented in this installation. No live interface is connected.</p>
+        <div class="u03-controls">
+          <div class="u03-field"><label for="u03-real-interface">Live interface</label><select id="u03-real-interface" disabled><option>Unavailable</option></select></div>
+          <div class="button-row"><button class="primary" type="button" disabled>Start monitoring</button><button class="secondary" type="button" disabled>Stop monitoring</button></div>
+        </div>
+        <details id="u03-preview" class="u03-preview">
+          <summary>Review synthetic monitoring and diagnostic fixtures</summary>
+          <p class="small muted">Design verification only · no network capture, backend integration or report changes.</p>
+          <div id="u03-preview-content"></div>
+        </details>
+      </section>
+      <section id="monitoring-api-panel" class="panel compatibility-panel" hidden>
+        <div id="monitoring-api-root"></div>
+      </section>
+      <section id="pcap-api-panel" class="panel compatibility-panel" hidden aria-label="PCAP upload"><div id="pcap-api-root"></div></section>
       <div class="section-heading"><h2>Selected evidence</h2><span class="small muted">Capture and incident scope shown below</span></div><div id="metrics" class="metrics"></div><div id="incident-list" class="wide" hidden></div>
       <details class="panel processing-panel" id="processing"><summary class="panel-top"><span>Analysis pipeline</span><span id="pipeline-status" class="tag neutral">Awaiting capture</span></summary><ol id="stages" class="stages"></ol></details>
       <div class="section-heading"><h2>Recent analyses</h2><span class="small muted">Repeated runs remain the same source evidence</span></div><div class="panel history-panel" id="runs"></div>
@@ -44,4 +61,6 @@
 </div>
 <dialog id="inspector" class="evidence-drawer" aria-labelledby="inspect-title"><div class="drawer-top"><span class="eyebrow">EVIDENCE LAYERS</span><button id="close-inspector" class="icon-button" aria-label="Close evidence inspector">×</button></div><div id="inspect-trail" class="inspect-trail"></div><h2 id="inspect-title">Source record</h2><div id="inspect-summary"></div><div id="inspect-links"></div><details><summary>Original record & provenance</summary><pre id="inspect-record"></pre></details><p class="small muted">Digest checks verify consistency with retained evidence. They are not signatures or proof of maliciousness.</p></dialog>
 <dialog id="review-confirm" aria-labelledby="confirm-title"><div class="panel-top"><h2 id="confirm-title">Record this analyst judgment?</h2><button id="cancel-review" class="icon-button" aria-label="Cancel confirmation">×</button></div><p class="muted">Your decision applies to the referenced analysis or technique candidate. It does not authorize a response action.</p><div id="confirm-context"></div><div class="button-row"><button id="confirm-review" class="primary">Record judgment</button><button id="back-review" class="secondary">Back to evidence</button></div></dialog>
-</body></html>
+
+</body>
+</html>

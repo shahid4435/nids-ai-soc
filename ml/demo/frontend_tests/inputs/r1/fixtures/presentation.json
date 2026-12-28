@@ -1,0 +1,14 @@
+{
+  "note":"Local presentation-only examples, not production response schemas. Decimal strings preserve large identifiers; page markers are illustrative, not API cursor names.",
+  "cases":[
+    {"id":"empty","records":[],"coverage":"empty","count":0,"label":"No eligible evidence; not a benign classification"},
+    {"id":"measured-zero","records":[],"coverage":"complete","count":0,"label":"No observed events in covered evidence"},
+    {"id":"partial","coverage":"partial","count":1,"examined":3,"excluded":2,"label":"Partial coverage — excluded records remain unknown"},
+    {"id":"unavailable","coverage":"unavailable","count":null,"label":"Unavailable — not zero"},
+    {"id":"inconclusive","coverage":"partial","count":null,"label":"Insufficient evidence to establish a conclusion"},
+    {"id":"pages","pages":[{"ordinalStrings":["1","2"]},{"ordinalStrings":["3","9007199254740991","9007199254740993"]}],"label":"Multiple pages; preserve order and precision"},
+    {"id":"rankings","total":1000,"displayLimit":3,"items":[{"label":"Synthetic A","count":300},{"label":"Synthetic B","count":200},{"label":"Synthetic C","count":100}],"label":"Showing 3 of 1000; not an exhaustive ranking"},
+    {"id":"categories","alerts":[],"candidates":[{"id":"candidate-1","status":"experimental"}],"incidents":[],"diagnostics":[{"id":"TCP_RESET","count":0}],"label":"Candidate is not an incident"},
+    {"id":"long-text","address":"2001:0db8:0000:0000:0000:ff00:0042:8329","evidenceRef":"capture:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#packet=9007199254740993","label":"Preserve full identifier in accessible detail"}
+  ]
+}

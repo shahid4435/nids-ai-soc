@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>PeelSight — Monitoring API Preview</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 24px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        section {
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        button, select {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin: 5px;
+            font: inherit;
+        }
+
+        button:not(:disabled) {
+            cursor: pointer;
+        }
+
+        button:disabled, select:disabled {
+            opacity: 0.45;
+        }
+
+        :focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 3px;
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        dt { color: #94a3b8; }
+
+        dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        [role="status"] {
+            padding: 12px;
+            background: #1e293b;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+
+            button, select {
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            dl {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            dd { margin-bottom: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>PeelSight</h1>
+        <p>Isolated monitoring integration test</p>
+
+        <div id="monitoring-root"></div>
+    </main>
+
+    <script type="module">
+        import {
+            mountMonitoringUI
+        } from "./monitoring-ui.mjs";
+
+        const cleanup = mountMonitoringUI(
+            document.getElementById("monitoring-root")
+        );
+
+        window.addEventListener(
+            "pagehide", cleanup, { once: true }
+        );
+    </script>
+</body>
+</html>

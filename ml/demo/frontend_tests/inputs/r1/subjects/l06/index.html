@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PeelSight · PCAP upload preview</title>
+<link rel="stylesheet" href="pcap.css">
+<script type="module" src="preview.mjs"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brandmark">P</span><div>PeelSight<small>Network intelligence</small></div></div><span class="tag">Offline design review</span></header>
+<main>
+  <div class="intro"><p class="eyebrow">Evidence workspace / PCAP</p><h1>Import an investigation source.</h1><p>Review the two-step workflow with synthetic responses. No backend connections.</p></div>
+  <div class="layout"><div id="pcap-root"></div>
+    <aside class="upload-card demo-controls" aria-labelledby="demo-title"><h2 id="demo-title">Simulation controls</h2>
+      <label for="demo-role">Synthetic role</label><select id="demo-role"><option>analyst</option><option>viewer</option><option>admin</option><option>signed out</option></select>
+      <button id="demo-file" type="button" class="secondary">Select sample PCAP</button>
+      <label for="demo-fault">Next request scenario</label><select id="demo-fault"><option value="none">Success</option><option value="upload:before">Upload failure</option><option value="upload:after">Upload response lost</option><option value="run:before">Analysis failure</option><option value="run:after">Analysis response lost</option><option value="packet">Packet limit exceeded</option></select>
+      <p class="small">Use Cancel during upload or analysis to test interruption. Retry keeps the original request ID.</p>
+      <section class="investigation" id="demo-investigation" hidden aria-labelledby="demo-investigation-title" tabindex="-1"><h2 id="demo-investigation-title">Selected synthetic investigation</h2><p id="demo-run"></p></section>
+    </aside>
+  </div>
+</main>
+<footer>PeelSight · Observed evidence. Qualified analysis. Human judgment.</footer>
+</body></html>
