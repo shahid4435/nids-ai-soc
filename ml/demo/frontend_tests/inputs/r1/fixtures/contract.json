@@ -1,0 +1,10 @@
+{
+  "note": "Synthetic request examples based only on Shahid's stated contract; response envelope/status and Retry-After applicability are pending. No network transport.",
+  "start": {"interface_id":"synthetic-if","request_id":"qa-request-1"},
+  "stop": {},
+  "uploadReceipt": {"capture_id":"synthetic-capture","bytes":24,"packet_count":0,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+  "analysisRequest": {"capture_id":"synthetic-capture","ai_mode":"unavailable"},
+  "httpErrors":[400,401,403,404,409,413,415,422,429,500,503,507],
+  "retryAfterExamples":["5","Wed, 01 Jan 2031 00:00:00 GMT"],
+  "unexpectedText":"<img src=x onerror=alert(1)> & synthetic"
+}

@@ -1,0 +1,79 @@
+/* Additive review-only stylesheet; baseline theme and source behavior remain untouched. */
+.shell, main, .page, .hero-grid > *, .two-col > *, .metrics > *,
+.u03-controls > *, .u03-findings > *, .report-reader {min-width:0}
+.hero-grid {grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)}
+.two-col {grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
+.page-heading,.panel-top,.section-heading,.button-row,.split-heading {flex-wrap:wrap}
+.report-reader,.report-reader dd,.report-reader td,.report-reader code,.report-body {overflow-wrap:anywhere}
+.table-wrap {max-width:100%;overscroll-behavior-inline:contain}
+.table-wrap:focus-visible,.quality-print-button:focus-visible,.sidebar button:focus-visible,
+.tabs button:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+.quality-print-button {min-height:44px;margin-top:12px}
+.quality-print-note {display:none}
+@media (max-width:1024px) and (min-width:768px){
+  .sidebar {display:none;width:min(290px,calc(100vw - 24px));overflow-y:auto;box-shadow:15px 0 70px var(--nav-shadow)}
+  .sidebar.open {display:flex}
+  .shell {margin-left:0}
+  .mobile-menu {display:inline-grid!important}
+  .theme-toggle-desktop {display:none}
+  .mobile-appearance {display:block}
+  main {padding-inline:24px}
+  .topbar {padding-inline:24px}
+  .hero-grid,.two-col {grid-template-columns:minmax(0,1fr)}
+  .u03-findings {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:767px){
+  .sidebar {width:min(290px,calc(100vw - 24px));overflow-y:auto}
+  .hero-grid,.two-col,.u03-controls,.u03-findings {grid-template-columns:minmax(0,1fr)}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mobile-menu,.sidebar nav button,.theme-toggle,.tabs button {min-height:44px}
+  .header-global-controls {min-width:0!important}
+  .operating-modes {min-width:0;flex-wrap:wrap}
+  .operating-modes .mode {min-height:36px}
+}
+@media (max-width:520px){
+  .topbar {height:auto;min-height:64px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 14px}
+  .topbar .header-global-controls {grid-column:1/-1;justify-content:flex-end;margin:0;width:100%;flex-wrap:wrap}
+  .topbar > div:not(.header-global-controls) {min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .topbar .slash {margin-inline:5px}
+  main {padding-inline:12px}
+  .metrics {grid-template-columns:minmax(0,1fr)}
+  .metrics .metric:last-child {grid-column:auto;display:block}
+  .metrics .metric:last-child .metric-value {text-align:left;margin:12px 0 8px}
+  .u03-kv {grid-template-columns:minmax(0,1fr)}
+  .u03-kv dd {margin-bottom:6px}
+  .page-heading > div,.section-heading > *, .panel-top > * {min-width:0;overflow-wrap:anywhere}
+  .section-heading > .small {max-width:none}
+  .button-row > button,.button-row > a {max-width:100%;white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  .page {animation:none}
+  .sidebar,.topbar,.quality-print-button {transition:none;scroll-behavior:auto}
+}
+@media print {
+  body.quality-print-report {background:#fff!important;color:#111!important}
+  body.quality-print-report .sidebar,body.quality-print-report .topbar,
+  body.quality-print-report .skip,body.quality-print-report dialog,
+  body.quality-print-report #main > :not(#page-report),
+  body.quality-print-report #page-report > :not(.wide),
+  body.quality-print-report .quality-print-button,
+  body.quality-print-report .report-reader details:has(#report-preview) {display:none!important}
+  body.quality-print-report .shell,body.quality-print-report #main,
+  body.quality-print-report #page-report,body.quality-print-report #page-report > .wide,
+  body.quality-print-report .report-reader {margin:0!important;padding:0!important;width:auto!important;max-width:none!important;overflow:visible!important;position:static!important}
+  body.quality-print-report .report-reader,body.quality-print-report .report-reader * {
+    background:transparent!important;color:#111!important;box-shadow:none!important;text-shadow:none!important;
+    border-color:#aaa!important;overflow-wrap:anywhere
+  }
+  body.quality-print-report .report-reader {border:0!important;font-size:11pt;line-height:1.45}
+  body.quality-print-report .report-reader h2,body.quality-print-report .report-reader h3 {break-after:avoid;page-break-after:avoid}
+  body.quality-print-report .report-reader header,body.quality-print-report .report-reader .review-entry {break-inside:avoid}
+  body.quality-print-report .report-reader .table-wrap {overflow:visible!important;margin:0}
+  body.quality-print-report .report-reader table {width:100%;table-layout:fixed;font-size:9pt}
+  body.quality-print-report .report-reader th,body.quality-print-report .report-reader td {padding:5pt;white-space:normal;overflow-wrap:anywhere}
+  body.quality-print-report .report-reader thead {display:table-header-group}
+  body.quality-print-report .report-reader button:not(.quality-print-button) {display:inline;padding:0;border:0;font:inherit;text-align:left}
+  body.quality-print-report .report-reader pre {white-space:pre-wrap;overflow:visible}
+  body.quality-print-report .quality-print-note {display:block!important;font-size:9pt;border-bottom:1px solid #aaa;padding-bottom:6pt}
+}

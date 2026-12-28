@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PeelSight R2 component review</title><link rel="stylesheet" href="./theme-tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./preview.css"></head>
+<body><main class="psr2 specimen"><h1>Investigation &amp; evidence components</h1><p>Synthetic component review only. No application or backend integration.</p>
+<div class="psr2-controls" id="specimen-controls">
+<label>Fixture <select id="fixture"><option value="diagnostics">Diagnostics · supplied</option><option value="overlap">Candidates · supplied</option><option value="partial">Partial coverage · supplied</option><option value="empty">Empty · supplied</option><option value="unavailable">Unavailable · supplied</option><option value="filtered">Filtered · synthetic</option><option value="sparse">Sparse trend · synthetic</option><option value="large">100,000 packets · synthetic</option></select></label>
+<label>Component <select id="component"><option value="summary">Investigation summary</option><option value="analytics">Network analytics</option><option value="evidence">Evidence explorer</option><option value="diagnostic">Diagnostic coverage cases</option><option value="report">Report preview</option></select></label>
+<button type="button" id="theme">Switch to light theme</button><label><input id="fail" type="checkbox"> Fail next evidence request</label></div>
+<div id="mount"></div></main><script type="module" src="./preview.mjs"></script></body></html>
