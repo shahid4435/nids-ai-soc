@@ -337,6 +337,18 @@ class MonitoringHTTPTests(unittest.TestCase):
         self.real_factory(cancelled_capture)
         return captured
 
+    def wait_for_free_slots(self):
+        # A reply reaches the client just before its handler thread returns the
+        # connection slot. With one or two slots, the next request must wait.
+        slots, held = self.server.slots, 0
+        try:
+            for _ in range(self.server.max_connections):
+                self.assertTrue(slots.acquire(timeout=5), 'A finished request kept its slot')
+                held += 1
+        finally:
+            for _ in range(held):
+                slots.release()
+
     def assert_capacity_blocks_start(self, **limits):
         captured = self.prepare_capacity_case(**limits)
         code, status = self.request(STATUS)
@@ -346,6 +358,7 @@ class MonitoringHTTPTests(unittest.TestCase):
             # Give the POST a fresh window after observing status.
             self.assertEqual(len(self.server.rates[('user', OWNER)]), 1)
             self.server.rates[('user', OWNER)].clear()
+        self.wait_for_free_slots()
         code, error = self.request(START, REQUEST)
         self.assertEqual((code, error['code']), (503, 'monitoring_unavailable'))
         self.assertFalse(captured.is_set())
@@ -376,10 +389,12 @@ class MonitoringHTTPTests(unittest.TestCase):
     def test_host_admission_starts_with_sufficient_capacity(self):
         captured = self.prepare_capacity_case(max_connections=2, rate_limit=3)
         self.assertTrue(self.request(STATUS)[1]['can_start'])
+        self.wait_for_free_slots()
         self.assertEqual(self.request(START, REQUEST)[0], 202)
         self.assertTrue(captured.wait(5))
         self.assertTrue(self.service.monitoring.current['controller'].wait_stopped(5))
         self.assertTrue((self.workspace / METADATA).exists())
+        self.wait_for_free_slots()
         self.assertEqual(self.request(STATUS)[0], 429)
 
     def test_start_replay_reports_capacity_for_the_next_start(self):
