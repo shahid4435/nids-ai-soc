@@ -1,0 +1,38 @@
+# Runs the test suites on every pull request into develop or main, and after each merge.
+name: tests
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the pinned runtime dependency
+        run: python -m pip install --disable-pip-version-check -r ml/demo/requirements.txt
+      - name: Run the test files
+        run: python -B tools/ci/run_tests.py
+
+  frontend:
+    name: Frontend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Run the dashboard unit tests
+        run: node --test ml/demo/test_theme.mjs ml/demo/test_auth_history.mjs
