@@ -80,6 +80,18 @@ test('every rule is listed with its threshold, result and the packets it checked
   assert.match(rows.CONNECTION_RATE[4], /cannot establish confirmed connection starts/);
 });
 
+test('a rule with no packet of the kind it counts is not described as unable to run', () => {
+  const view = verified();
+  view.network_review.review.outcomes.STEALTH_SCAN = {status: 'insufficient_evidence', evaluated_count: 0, excluded_count: 80, candidates: [], limitations: []};
+  view.network_review.review.outcomes.SOMETHING_NEW = {status: 'surprising', evaluated_count: 0, excluded_count: 80, candidates: [], limitations: []};
+  const [rules] = all(page(view).networkPanel(), 'table');
+  const rows = Object.fromEntries(all(rules, 'tr').map(row => [text(row.children[0]).split(' ').at(-1), row.children.map(text)]));
+  assert.equal(rows.STEALTH_SCAN[2], 'No matching packets');
+  assert.equal(rows.STEALTH_SCAN[3], '0 of 80');
+  assert.match(rows.CONNECTION_RATE[2], /Cannot run on packets alone/);
+  assert.equal(rows.SOMETHING_NEW[2], 'Unavailable');
+});
+
 test('no finding is never worded as a clean capture', () => {
   const words = text(page(verified()).networkPanel());
   assert.ok(words.includes('No rule reported a finding at these thresholds. This does not establish benign traffic.'), words);
@@ -107,7 +119,7 @@ test('the panel is left out for the read-only authentication audit and before a 
 test('the no-incident explanation points at findings and never calls the traffic benign', () => {
   const unsupported = [{event_type: 'unsupported_traffic'}];
   const found = page(verified([scan]), {events: unsupported}).noIncidentReason();
-  assert.match(found, /reported 1 finding to review on the Alerts page/);
+  assert.match(found, /reported 1 finding to review, listed under “Experimental network rules” on the Alerts page/);
   assert.match(found, /candidates, not incidents/);
   const none = page(verified(), {events: unsupported}).noIncidentReason();
   assert.match(none, /experimental network rules reported no finding at their thresholds/);
@@ -125,6 +137,22 @@ test('malformed values are shown as unavailable instead of breaking the page', (
   const broken = verified([{...scan, evidence_refs: null, source: null, destination: null, threshold: null}]);
   const words = text(page(broken).networkPanel());
   assert.ok(words.includes('Any source') && words.includes('Many destinations') && words.includes('No packet reference'), words);
+});
+
+test('every rule the service runs has a plain name and a readable threshold', () => {
+  const service = readFileSync(new URL('./service.py', import.meta.url), 'utf8');
+  const block = service.slice(service.indexOf('NETWORK_RULES = dict('), service.indexOf('\n})\n', service.indexOf('NETWORK_RULES = dict(')));
+  const configured = [...block.matchAll(/^    '([A-Z0-9_]+)': dict\(rule_version='1', enabled=True, (min_[a-z]+)=/gm)].map(found => [found[1], found[2]]);
+  assert.equal(configured.length, 7);
+  const names = new Function(between('const networkRules={', 'function networkReview(){') + 'return networkRules;')();
+  for (const [rule, minimum] of configured) {
+    assert.ok(names[rule]?.name && names[rule]?.looks && names[rule]?.unit, `${rule} has no label`);
+    assert.equal(names[rule].minimum, minimum, `${rule} reads the wrong threshold field`);
+  }
+  const tools = page(verified());
+  assert.equal(tools.networkThreshold('SYN_FLOOD', {enabled: true, min_requests: 300, window_ns: SECOND}), '300 connection requests within 1 s');
+  assert.equal(tools.networkThreshold('STEALTH_SCAN', {enabled: true, min_ports: 5, window_ns: 10 * SECOND}), '5 different ports within 10 s');
+  assert.equal(tools.networkThreshold('LOGIN_PORT_BURST', {enabled: true, min_requests: 10, window_ns: 60 * SECOND}), '10 connection requests within 60 s');
 });
 
 test('the Alerts page mounts the panel and the System page states the real coverage', () => {

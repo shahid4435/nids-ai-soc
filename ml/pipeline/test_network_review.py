@@ -55,6 +55,26 @@ class ReviewTests(unittest.TestCase):
             network_review.load(**self.context, bundle=bundle, config=config, writer=writer)
         self.assertEqual(self.reload(bundle, config), record)
 
+    def test_fingerprint_is_the_digest_of_the_stored_bytes_and_refuses_links(self):
+        from hashlib import sha256
+        bundle = self.retain([ETH / V4 / UDP(dport=p) for p in (80, 81)], [BASE + 1, BASE + 2])
+        with self.assertRaises(FileNotFoundError):
+            network_review.fingerprint(**self.context)
+        self.publish(bundle, settings("N03"))
+        self.assertEqual(network_review.fingerprint(**self.context), sha256(self.artifact.read_bytes()).hexdigest())
+        for run in ("../" + RUN, RUN.upper(), "", None):
+            with self.assertRaises(ValueError):
+                network_review.fingerprint(self.workspace, run)
+        moved = self.artifact.with_name("moved.json")
+        self.artifact.rename(moved)
+        self.artifact.symlink_to(moved)
+        with self.assertRaises(OSError):
+            network_review.fingerprint(**self.context)
+        self.artifact.unlink()
+        os.link(moved, self.artifact)
+        with self.assertRaisesRegex(ValueError, "Invalid retained evidence file"):
+            network_review.fingerprint(**self.context)
+
     def test_exact_crossings_replay_and_review_identity(self):
         frames = [ETH / V4 / UDP(dport=p) for p in (80, 81)]
         frames.append(ETH / IP(src=V4.src, dst="198.51.100.3") / UDP(dport=80))

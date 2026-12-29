@@ -8,12 +8,14 @@ One immutable review per run; use a new run to evaluate changed settings.
 from collections import OrderedDict
 from contextlib import contextmanager
 from dataclasses import asdict
+from hashlib import sha256
 from ipaddress import ip_network
 import json
 import os
 import stat
 from uuid import uuid4
 
+from ml.detection.network_rules import login_port_burst, packet_window, stealth_scan
 from ml.detection.network_rules.evidence import canonical_ip
 from . import network_detection as detection
 from .network_observations import _directory, _file
@@ -21,6 +23,7 @@ from .persistence import WorkspaceLock
 from .schema import digest, encode
 
 _FILENAME = "network-review-v1.json"
+_MAX_BYTES = 256 * 1024 * 1024
 
 _RESERVED_V4 = (ip_network("0.0.0.0/8"), ip_network("240.0.0.0/4"))
 
@@ -29,6 +32,8 @@ def _packet_key(rule, row):
     """Return group and counting unit for an eligible retained v1 packet."""
     if rule == "N04":
         return (None, row.destination.ip, row.protocol), row.evidence_refs[0]
+    if rule in ("SYN_FLOOD", "STEALTH_SCAN", "LOGIN_PORT_BURST"):
+        return _tcp_key(rule, row)
     if row.protocol == "TCP" and row.tcp_flags & 0x17 != 2:
         return None
     if rule == "N03":
@@ -37,6 +42,20 @@ def _packet_key(rule, row):
     if dst.is_multicast or dst.is_unspecified or any(dst in net for net in _RESERVED_V4):
         return None
     return (row.source.ip, None, row.protocol), row.destination.ip
+
+
+def _tcp_key(rule, row):
+    """TCP-only rules. The flag sets and ports are the rules' own published constants."""
+    if row.protocol != "TCP":
+        return None
+    pair = (row.source.ip, row.destination.ip, "TCP")
+    if rule == "STEALTH_SCAN":
+        return (pair, row.destination.port) if row.tcp_flags & stealth_scan.FLAGS in stealth_scan.PROBES else None
+    if row.tcp_flags & packet_window.SYN_ONLY != packet_window.SYN:
+        return None
+    if rule == "SYN_FLOOD":
+        return (None, row.destination.ip, "TCP"), row.evidence_refs[0]
+    return (pair, row.evidence_refs[0]) if row.destination.port in login_port_burst.PORTS else None
 
 
 def _crossings(rule, threshold, rows):
@@ -99,7 +118,10 @@ def _validated_facts(candidate, rule, threshold, capture_id, crossings):
     # Persist a closed set of verified facts. Evaluator prose is outside the
     # packet evidence contract and must never supply a review claim or identity.
     units = {"N04": "packets", "N03": "distinct destination ports",
-             "HOST_SWEEP": "distinct destination hosts"}
+             "HOST_SWEEP": "distinct destination hosts",
+             "SYN_FLOOD": "connection requests",
+             "STEALTH_SCAN": "distinct destination ports probed with NULL, FIN-only or Xmas packets",
+             "LOGIN_PORT_BURST": "connection requests to remote-login ports (22, 23, 3389)"}
     (source_ip, destination_ip, protocol), (start_ns, end_ns, refs) = retained
     return dict(schema_version="network-candidate-v1", rule_id=rule, rule_version="1",
                 detection_type=detection._RULES[rule].detection_type, capture_id=capture_id,
@@ -207,6 +229,21 @@ def _access(workspace, run_id, bundle, config, *, create, writer=None):
                 _publish_locked(run, data)
             os.fsync(run)  # A retry also completes a previously interrupted directory sync.
     return json.loads(data)
+
+
+def fingerprint(workspace, run_id):
+    """SHA-256 of the stored review bytes, opened as strictly as ``load`` opens them.
+
+    The same retained evidence, settings and stored bytes always replay to the same
+    result. A caller that keeps the review it last verified can use this to tell
+    whether a new replay is needed. It proves nothing by itself.
+    """
+    detection.network_observations._scope(workspace, run_id)
+    checksum = sha256()
+    with _directory(workspace) as root, _directory(run_id, root) as run, _file(run, _FILENAME, _MAX_BYTES) as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            checksum.update(block)
+    return checksum.hexdigest()
 
 
 def publish(workspace, run_id, *, bundle, config, writer=None):

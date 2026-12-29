@@ -99,6 +99,25 @@ class NetworkFindingTests(unittest.TestCase):
         self.assertEqual((finding['source'], finding['destination'], finding['observed_value']),
                          (None, dict(ip=TARGET, port=None), 1000))
         self.assertEqual((found['N03'], found['HOST_SWEEP']), ([], []))
+        request, = found['SYN_FLOOD']
+        self.assertEqual((request['source'], request['destination'], request['observed_value']),
+                         (None, dict(ip=TARGET, port=None), 300))
+
+    def test_stealth_scan_and_remote_login_attempts_are_reported(self):
+        probes = pcap([ETH / IP(src=SCANNER, dst=TARGET) / TCP(sport=40000 + index, dport=20 + index, flags='FPU')
+                       for index in range(5)])
+        found = self.findings(self.analyse(probes))
+        finding, = found.pop('STEALTH_SCAN')
+        self.assertEqual((finding['source'], finding['destination'], finding['observed_value']),
+                         (dict(ip=SCANNER, port=None), dict(ip=TARGET, port=None), 5))
+        self.assertEqual(found, dict.fromkeys(found, []))
+        attempts = pcap([syn(index, port=22) for index in range(10)], step=1000 * MILLISECOND)
+        found = self.findings(self.analyse(attempts))
+        finding, = found.pop('LOGIN_PORT_BURST')
+        self.assertEqual((finding['source'], finding['destination'], finding['observed_value']),
+                         (dict(ip=SCANNER, port=None), dict(ip=TARGET, port=None), 10))
+        self.assertEqual(found, dict.fromkeys(found, []))
+        self.assertEqual(set(map(len, self.findings(self.analyse(pcap([syn(index, port=22) for index in range(9)]))).values())), {0})
 
     def test_ftp_incident_workflow_is_unchanged_and_reports_every_rule(self):
         frames = conversation([530] * 5)
@@ -124,6 +143,30 @@ class NetworkFindingTests(unittest.TestCase):
         self.assertEqual((status, changed['network_review']), (200, dict(status='unverified')))
         stored.unlink()
         self.assertEqual(self.request(path)[1]['network_review'], dict(status='unverified'))
+
+    def test_verified_review_is_reused_only_while_nothing_changed(self):
+        view = self.analyse(port_scan())
+        path = '/api/runs/' + view['job']['run_id']
+        stored = self.workspace / view['job']['run_id'] / 'network-review-v1.json'
+        original = stored.read_bytes()
+        with patch.object(network_review, 'load', wraps=network_review.load) as replay:
+            for _ in range(3):
+                self.assertEqual(self.request(path)[1]['network_review'], view['network_review'])
+            self.assertEqual(replay.call_count, 0)
+            stored.write_bytes(original + b' ')
+            self.assertEqual(self.request(path)[1]['network_review'], dict(status='unverified'))
+            self.assertEqual(replay.call_count, 1)
+            stored.write_bytes(original)
+            self.assertEqual(self.request(path)[1]['network_review'], view['network_review'])
+            self.assertEqual(replay.call_count, 2)
+            self.assertEqual(self.request(path)[1]['network_review'], view['network_review'])
+            self.assertEqual(replay.call_count, 2)
+            with self.service.lock:
+                job = self.service._read(view['job']['run_id'])
+                job['network_review']['configuration']['rules']['N03']['min_ports'] = 19
+                self.service._write(job)
+            self.assertEqual(self.request(path)[1]['network_review'], dict(status='unverified'))
+            self.assertEqual(replay.call_count, 3)
 
     def test_failed_rule_run_keeps_the_analysis_and_is_not_a_clean_result(self):
         with patch.object(network_review, 'publish', side_effect=ValueError('synthetic failure')):
