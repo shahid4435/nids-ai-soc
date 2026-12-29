@@ -24,7 +24,7 @@ All four require explicit minima and a window in integer nanoseconds.
 ## Rules added for configuration version 2
 
 Three TCP rules were added on 29 December 2026 by the integration side, outside
-Saquib's original four. They share [one window helper](packet_window.py) and use
+the package's original four. They share [one window helper](packet_window.py) and use
 the same contracts, evidence checks and review boundary.
 
 | Module | What it counts |
