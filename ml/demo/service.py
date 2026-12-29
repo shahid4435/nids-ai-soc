@@ -18,6 +18,7 @@ import time
 import uuid
 from datetime import datetime
 
+from ml.pipeline import network_review
 from ml.pipeline.offline import ROOT, run as evidence_run
 from ml.pipeline.store import DirectoryStore, file_sha256
 from ml.pipeline.persistence import WorkspaceLock, atomic_write, sync_directory, private_directory
@@ -78,6 +79,17 @@ SCHEMA = 'nids-demo-workspace-v1'
 FIXTURE = ROOT / 'data/pcap/bruteforce.pcap'
 FIXTURE_SHA256 = 'd06135c0405803a0a6fbf0b595ba6e2b9264a9cbea4f012b6fbb9b6ee596e402'
 STAGES = ('capture', 'incidents', 'observables', 'timeline', 'analysis', 'ai', 'attack')
+
+# Starting thresholds for the experimental packet rules. They were chosen to stay quiet
+# on ordinary short captures and are not tuned on real traffic: every result is a
+# candidate for analyst review, never an alert, an incident or a verdict.
+_SECOND = 1_000_000_000
+NETWORK_RULES = dict(schema_version='network-detection-config-v1', experimental=True, rules={
+    'N03': dict(rule_version='1', enabled=True, min_ports=20, window_ns=10 * _SECOND),
+    'N04': dict(rule_version='1', enabled=True, min_packets=1000, window_ns=_SECOND),
+    'HOST_SWEEP': dict(rule_version='1', enabled=True, min_hosts=20, window_ns=10 * _SECOND),
+    'CONNECTION_RATE': dict(rule_version='1', enabled=True, min_connections=20, window_ns=10 * _SECOND),
+})
 
 
 class Conflict(ValueError):
@@ -922,13 +934,15 @@ class DemoService:
             self._completed(run_id, 'attack')
             bundle = DirectoryStore(root / 'evidence').load()
             sync_directory(root / 'incidents')
+            network = self._publish_network_review(run_id, bundle)
             _, verified = self._source(started['capture'])
             if verified != provenance:
                 raise ValueError('Acquisition source changed during analysis')
             with self.lock:
+                self.budget.check()
                 job = self._read(run_id)
                 job.update(status='ready', incident_ids=[i['incident_id'] for i in incidents],
-                           capture_summary=bundle['summary'], ml=bundle['ml'])
+                           capture_summary=bundle['summary'], ml=bundle['ml'], network_review=network)
                 self._write(job)
                 event('intake_complete', status='ready', run_id=run_id, count=len(incidents))
         except Exception as exc:
@@ -938,6 +952,36 @@ class DemoService:
                 job = self._read(run_id)
                 job.update(status='failed', error=f'{type(exc).__name__}: {exc}')
                 self._write(job)
+
+    def _publish_network_review(self, run_id, bundle):
+        """Run the experimental packet rules once and keep their review beside the run.
+
+        This is additive. A capture these rules cannot read still completes its
+        supported analysis, and the recorded outcome keeps a missing review from
+        ever being shown as a clean result.
+        """
+        try:
+            network_review.publish(self.directory, run_id, bundle=bundle, config=NETWORK_RULES,
+                                   writer=self._writer)
+        except Exception as exc:
+            event('network_review_unavailable', status='failed', run_id=run_id, error_type=type(exc).__name__)
+            return dict(status='unavailable')
+        return dict(status='published', configuration=copy.deepcopy(NETWORK_RULES))
+
+    def _network_review(self, job, bundle):
+        """Replay the stored review from the retained capture before showing any of it."""
+        recorded = job.get('network_review')
+        if recorded is None:
+            return None  # This run finished before the packet rules were connected.
+        if not isinstance(recorded, dict) or recorded.get('status') != 'published':
+            return dict(status='unavailable')
+        try:
+            review = network_review.load(self.directory, job['run_id'], bundle=bundle,
+                                         config=recorded['configuration'], writer=self._writer)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            event('network_review_unverified', status='failed', run_id=job['run_id'], error_type=type(exc).__name__)
+            return dict(status='unverified')
+        return dict(status='verified', review=review)
 
     def _context(self, run_id, incident_id=None):
         job = self._read(run_id)
@@ -1021,6 +1065,7 @@ class DemoService:
                         for name in ('observables', 'timeline', 'analysis', 'ai_analysis', 'attack_mappings')
                     }
                 return public_run(response)
+            response['network_review'] = self._network_review(job, bundle)
             if incident_id is None:
                 return public_run(response)
             investigation = Investigator(repo).investigate(incident_id)

@@ -2,6 +2,7 @@
 from dataclasses import dataclass, fields, replace
 from datetime import datetime, timezone
 import os
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -11,6 +12,7 @@ from ml.detection.network_rules import dos_like, host_sweep, port_scan
 from ml.detection.network_rules.contracts import Candidate, Endpoint, EvaluationResult
 from ml.detection.pcap_time import NS
 from . import network_review
+from .persistence import WorkspaceLock
 from .schema import digest, encode
 from .store import DirectoryStore
 from .test_network_detection import settings
@@ -33,6 +35,25 @@ class ReviewTests(unittest.TestCase):
 
     def reload(self, bundle, config):
         return network_review.load(**self.context, bundle=bundle, config=config)
+
+    def test_running_server_reuses_the_writer_lock_it_already_holds(self):
+        bundle = self.retain([ETH / V4 / UDP(dport=p) for p in (80, 81)], [BASE + 1, BASE + 2])
+        config = settings("N03")
+        other = TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        with WorkspaceLock(self.workspace) as writer, WorkspaceLock(other.name) as foreign:
+            with self.assertRaisesRegex(ValueError, "already active"):
+                self.publish(bundle, config)
+            self.assertFalse(self.artifact.exists())
+            for wrong, reason in ((foreign, "another workspace"), (object(), "not held")):
+                with self.assertRaisesRegex(ValueError, reason):
+                    network_review.publish(**self.context, bundle=bundle, config=config, writer=wrong)
+            self.assertFalse(self.artifact.exists())
+            record = network_review.publish(**self.context, bundle=bundle, config=config, writer=writer)
+            self.assertEqual(network_review.load(**self.context, bundle=bundle, config=config, writer=writer), record)
+        with self.assertRaisesRegex(ValueError, "not held"):
+            network_review.load(**self.context, bundle=bundle, config=config, writer=writer)
+        self.assertEqual(self.reload(bundle, config), record)
 
     def test_exact_crossings_replay_and_review_identity(self):
         frames = [ETH / V4 / UDP(dport=p) for p in (80, 81)]

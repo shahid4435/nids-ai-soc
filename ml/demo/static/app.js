@@ -130,7 +130,7 @@ function nextAction(){
   if(job.status!=='ready')return {title:job.status==='interrupted'?'Analysis interrupted.':'Analysis could not complete.',description:job.error??'Artifacts were preserved. Start a new analysis to continue.',label:'Inspect source status',action:()=>navigate('system')};
   if(state.loading)return {title:'Verifying saved evidence.',description:'Checking the source records and integrity before opening this investigation.',label:'View system',action:()=>navigate('system')};
   if(!state.view)return {title:'Evidence verification required.',description:'The current detail could not be verified. Do not rely on a previously loaded record.',label:'Refresh evidence',action:()=>select(job.run_id)};
-  if(!hasIncident())return {title:'Capture evidence is ready.',description:noIncidentReason(),label:'Inspect capture evidence',action:()=>navigate('evidence')};
+  if(!hasIncident())return networkFindings()?.length?{title:'Experimental findings need review.',description:noIncidentReason(),label:'Review findings',action:()=>navigate('detections')}:{title:'Capture evidence is ready.',description:noIncidentReason(),label:'Inspect capture evidence',action:()=>navigate('evidence')};
   const latest=data('analyst_reviews').history.at(-1);
   if(job.report_id)return {title:'Your investigation is documented.',description:'The current report binds evidence, limitations and the recorded analyst judgment.',label:'View report',action:()=>navigate('report')};
   if(latest?.decision==='needs_more_evidence')return {title:'More evidence is needed.',description:'The recorded judgment remains unresolved. Review unknowns and conservative investigation proposals.',label:'Inspect unknowns',action:()=>{navigate('analysis');$('analysis-unknowns').scrollIntoView({block:'center'});}};
@@ -161,7 +161,12 @@ function renderOverview(){
   $('incident-list').replaceChildren(...(list.length?[panel('Incidents in this capture',el('p',{class:'small muted'},'Each incident keeps its own evidence, analyst judgment and report context. Grouping does not establish malicious intent.'),table(['Incident','Lifecycle','Scope','Investigation'],list.map(row=>[ref(row.incident_id),tag(human(row.status)),el('span',{class:'small'},`${row.related_event_ids?.length??0} related events · ${row.related_session_ids?.length??0} sessions`),el('button',{class:'text-button',onclick:async()=>{if(await selectIncident(row.incident_id))navigate('summary');}},row.incident_id===state.selectedIncident?'Open selected incident →':'Open incident →')])) )]:[]));
   $('scope-text').textContent=historical(job)?auditLabel:view?'SELECTED CAPTURE / '+short(retainedCapture().capture_id):'SAVED CAPTURE ANALYSIS';busy(state.busy);
 }
-function noIncidentReason(){return (captureEvidence()?.events??[]).some(row=>row.event_type==='unsupported_traffic')?'No supported FTP control traffic was found. Other traffic is outside the current rule coverage; it is not classified as benign.':'No rule-seeded incident was created by the supported rules. Absence of an alert does not establish benign traffic.';}
+function noIncidentReason(){
+  const found=networkFindings(),unsupported=(captureEvidence()?.events??[]).some(row=>row.event_type==='unsupported_traffic');
+  if(found?.length)return `No incident was created by the supported FTP rules. The experimental network rules reported ${found.length} finding${found.length===1?'':'s'} to review on the Alerts page. Findings are candidates, not incidents, and are not classified as malicious or benign.`;
+  if(found&&unsupported)return 'No supported FTP control traffic was found, and the experimental network rules reported no finding at their thresholds. The traffic is not classified as benign.';
+  return unsupported?'No supported FTP control traffic was found. Other traffic is outside the current rule coverage; it is not classified as benign.':'No rule-seeded incident was created by the supported rules. Absence of an alert does not establish benign traffic.';
+}
 function incidentPicker(){
   const list=incidentList();if(list.length<2)return null;
   return el('div',{class:'form-row'},el('label',{for:'incident-selector'},'INCIDENT IN THIS CAPTURE'),el('select',{id:'incident-selector','data-incident-selector':true,onchange:e=>selectIncident(e.target.value)},list.map(row=>el('option',{value:row.incident_id,selected:row.incident_id===state.selectedIncident},short(row.incident_id)+' · '+human(row.status)))));
@@ -184,7 +189,7 @@ function renderWebEvidence(){
 }
 function renderNoIncident(){
   renderHeader();renderDetections();renderCaptureEvidence();
-  for(const name of ['summary','timeline','analysis','attack','review','report'])$('page-'+name).replaceChildren(...heading(pages[name],'No incident is selected for this capture.'),el('div',{class:'pending'},el('h3',{},'No rule-seeded incident'),el('p',{},noIncidentReason()),el('p',{},'Incident analysis, ATT&CK candidates, analyst review and incident reports are not generated without a supported incident.'),el('button',{class:'secondary',onclick:()=>navigate('evidence')},'Inspect retained capture →')));
+  for(const name of ['summary','timeline','analysis','attack','review','report'])$('page-'+name).replaceChildren(...heading(pages[name],'No incident is selected for this capture.'),el('div',{class:'pending'},el('h3',{},'No rule-seeded incident'),el('p',{},noIncidentReason()),el('p',{},'Incident analysis, ATT&CK candidates, analyst review and incident reports are not generated without a supported incident.'),...(networkFindings()?.length?[el('button',{class:'secondary',onclick:()=>navigate('detections')},'Review experimental findings →')]:[]),el('button',{class:'secondary',onclick:()=>navigate('evidence')},'Inspect retained capture →')));
 }
 function pendingPage(name){return [...heading(pages[name],state.loading?'Verifying retained evidence and source relationships.':'Select a completed analysis to investigate its evidence.'),el('div',{class:'pending'},state.loading?'Verifying saved investigation…':currentJob()?.error??'No verified investigation is currently selected.',el('br'),el('button',{class:'text-button',onclick:()=>navigate('overview')},'Return to overview →'))];}
 function renderHeader(){
@@ -200,6 +205,63 @@ function renderSummary(){
     panel('Observed endpoint context',el('p',{class:'small muted'},'Addresses observed in supporting sessions. No device identity, malicious role or network topology is inferred.'),el('div',{class:'endpoint-flow'},el('div',{class:'endpoint-node'},el('small',{},'OBSERVED SOURCES'),...sources.map(s=>el('div',{class:'endpoint'},s))),el('span',{class:'flow-link'},'linked by sessions →'),el('div',{class:'endpoint-node'},el('small',{},'OBSERVED DESTINATIONS'),...destinations.map(s=>el('div',{class:'endpoint'},s)))),citations(i.incident.related_session_ids,'Inspect the supporting sessions')),
     el('div',{class:'wide'},panel('Rule evidence',table(['Detection','Qualification','Supporting references'],i.alerts.map(row=>[el('div',{},el('strong',{},ruleName(row)),el('br'),ref(row.event_id)),el('div',{},tag('Rule · requires review','amber'),el('p',{class:'scope-note'},'Severity and confidence are not assessed.')),citations(row.evidence_refs)])),el('button',{class:'text-button',onclick:()=>navigate('detections')},'Open alert details →'))));
 }
+// Experimental packet rules. The server replays them from the retained capture before every view.
+// Their results are candidates for analyst review: never alerts, incidents or verdicts.
+const networkRules={
+  N03:{name:'Port scan',looks:'One source tried many different ports on one target.',unit:'different ports',minimum:'min_ports'},
+  N04:{name:'Packet flood',looks:'Many packets reached one target in a short time.',unit:'packets',minimum:'min_packets'},
+  HOST_SWEEP:{name:'Host sweep',looks:'One source tried many different machines.',unit:'different machines',minimum:'min_hosts'},
+  CONNECTION_RATE:{name:'Connection rate',looks:'One source opened many new connections in a short time.',unit:'new connections',minimum:'min_connections'}
+};
+function networkReview(){const value=state.view?.network_review;return value!==null&&typeof value==='object'&&!Array.isArray(value)?value:null;}
+function networkFindings(){
+  const review=networkReview();
+  if(review?.status!=='verified')return null;
+  return Object.entries(review.review?.outcomes??{}).flatMap(([rule,outcome])=>(Array.isArray(outcome?.candidates)?outcome.candidates:[]).map(row=>({rule,row})));
+}
+function networkWindow(ns){const seconds=Number(ns)/1e9;return Number.isFinite(seconds)&&seconds>0?seconds.toLocaleString('en-US')+' s':'an unrecorded window';}
+function networkThreshold(rule,settings){
+  const meta=networkRules[rule],value=settings?.[meta?.minimum];
+  return settings?.enabled===true&&Number.isSafeInteger(value)?`${value.toLocaleString('en-US')} ${meta.unit} within ${networkWindow(settings.window_ns)}`:'Off';
+}
+function networkTime(ns){const ms=Number(ns)/1e6;return Number.isFinite(ms)&&Math.abs(ms)<=8.64e15?new Date(ms).toISOString().replace('T',' ').replace('Z',' UTC'):'Not recorded';}
+function networkPackets(refs){
+  const numbers=(Array.isArray(refs)?refs:[]).map(ref=>/#packet=([1-9][0-9]*)$/.exec(String(ref))?.[1]).filter(Boolean).map(Number);
+  if(!numbers.length)return el('span',{class:'scope-note'},'No packet reference');
+  return el('div',{},`${numbers.length.toLocaleString('en-US')} packet${numbers.length===1?'':'s'} · number ${Math.min(...numbers).toLocaleString('en-US')} to ${Math.max(...numbers).toLocaleString('en-US')}`,el('details',{class:'citations'},el('summary',{},'Packet numbers in the retained capture'),el('p',{class:'small mono'},numbers.join(', '))));
+}
+function networkPanel(){
+  if(!state.view||webEvidence())return null;
+  const review=networkReview(),title='Experimental network rules';
+  const unavailable=text=>panel(title,el('div',{id:'network-findings'},el('p',{class:'pending'},text+' This is not a clean result.')));
+  if(!review)return unavailable('This analysis was saved before these rules were connected. Analyze the capture again to run them.');
+  if(review.status==='unavailable')return unavailable('These rules could not run on this capture.');
+  if(review.status!=='verified')return unavailable('The stored rule results could not be verified against the retained capture, so none are shown.');
+  const outcomes=review.review?.outcomes??{},settings=review.review?.configuration?.rules??{},found=networkFindings();
+  const label=rule=>networkRules[rule]?.name??human(rule);
+  const findings=found.length?table(['Finding','Review / severity','Observed endpoints','What was counted','Supporting packets'],found.map(({rule,row})=>[
+    el('div',{},el('strong',{},label(rule)),el('div',{class:'scope-note mono'},rule),tag('Experimental rule','blue')),
+    el('div',{},tag('Requires review','amber'),el('div',{class:'scope-note'},'Severity: '+severity(row.severity))),
+    el('div',{class:'endpoint'},row.source?.ip??'Any source',el('br'),'→ '+(row.destination?.ip??'Many destinations'),el('div',{class:'scope-note'},human(row.protocol))),
+    el('div',{},`${Number(row.observed_value).toLocaleString('en-US')} ${networkRules[rule]?.unit??'units'} within ${networkWindow(row.threshold?.window_ns)}`,el('div',{class:'scope-note'},'Threshold reached at '+networkTime(row.window_end_ns))),
+    networkPackets(row.evidence_refs)
+  ])):el('p',{class:'pending'},'No rule reported a finding at these thresholds. This does not establish benign traffic.');
+  const status={evaluated:['Checked','neutral'],partial:['Checked','neutral'],insufficient_evidence:['Cannot run on packets alone','amber'],unsupported:['Not supported for this capture','amber'],failed:['Failed','orange'],disabled:['Off','neutral']};
+  const rules=table(['Rule','Reports when it sees','Result','Packets checked','Notes'],Object.entries(outcomes).map(([rule,outcome])=>{
+    const [text,kind]=status[outcome?.status]??['Unavailable','orange'],count=Array.isArray(outcome?.candidates)?outcome.candidates.length:0,checked=Number(outcome?.evaluated_count),skipped=Number(outcome?.excluded_count);
+    return [
+      el('div',{},el('strong',{},label(rule)),el('div',{class:'scope-note mono'},rule)),
+      networkThreshold(rule,settings[rule]),
+      el('div',{},tag(text,kind),...(count?[tag(`${count} finding${count===1?'':'s'}`,'amber')]:[])),
+      Number.isSafeInteger(checked)&&Number.isSafeInteger(skipped)?`${checked.toLocaleString('en-US')} of ${(checked+skipped).toLocaleString('en-US')}`:'Not recorded',
+      el('div',{class:'scope-note'},[networkRules[rule]?.looks,...(Array.isArray(outcome?.limitations)?outcome.limitations:[])].filter(Boolean).join(' '))
+    ];
+  }));
+  return panel(title,el('div',{id:'network-findings'},
+    el('p',{class:'small muted'},'Checked against the retained capture every time this page loads. A finding is a candidate for review, not an alert or an incident: it has no severity, analyst decision or report yet. Packets alone cannot establish intent, a successful connection or service disruption. The thresholds are starting values and are not tuned on real traffic.'),
+    el('h3',{},found.length?`${found.length} finding${found.length===1?'':'s'} to review`:'No findings'),findings,
+    el('h3',{},'What each rule checked'),rules));
+}
 function ruleName(row){return row.detection_name==='WEB_AUTH_FAILURE_BURST_V1'?'Repeated failed login attempts':row.detection_name==='FTP_PASS_FAILURE_BURST_V1'?'Repeated FTP authentication failures':row.detection_name==='FTP_LOGIN_SESSION_BURST_V1'?'FTP authentication session pattern':human(row.detection_name);}
 function incidentForAlert(id){return incidentList().find(row=>row.related_event_ids?.includes(id))??null;}
 async function openAlert(id){const incident=incidentForAlert(id);if(!incident){inspect(id);return;}if(incident.incident_id!==state.selectedIncident&&!await selectIncident(incident.incident_id))return;if(!hasIncident())return;state.selectedAlert=id;renderSummary();navigate('summary');}
@@ -208,7 +270,7 @@ function renderDetections(){
   const list=el('div',{id:'alert-table'});
   function fill(filter=''){const filtered=rows.filter(row=>[row.detection_name,endpoint(row.source),endpoint(row.destination)].join(' ').toLowerCase().includes(filter.toLowerCase()));list.replaceChildren(filtered.length?table(['Detection / source','Review / severity','Observed endpoints','Recorded timing','Incident / evidence'],filtered.map(row=>[el('div',{},el('button',{class:'text-button',onclick:()=>inspect(row.event_id)},ruleName(row)),el('div',{class:'scope-note mono'},row.detection_name),tag('Rule','blue')),el('div',{},tag('Requires review','amber'),el('div',{class:'scope-note'},'Severity: '+severity(row.severity))),el('div',{class:'endpoint'},endpoint(row.source),el('br'),'→ '+endpoint(row.destination)),el('div',{},row.timestamp?utc(row.timestamp):'No exact timestamp',el('div',{class:'scope-note'},human(row.timing_basis)),String(row.timing_basis).includes('proxy')?tag('Session timing only','amber'):tag('Recorded capture time')),el('div',{},...(incidentForAlert(row.event_id)?[ref(incidentForAlert(row.event_id).incident_id)]:[]),citations(row.evidence_refs),el('button',{class:'text-button',onclick:()=>openAlert(row.event_id)},'Investigate →'))])):el('div',{class:'empty'},el('h3',{},filter?'No matching rule alerts':'No rule alerts in this capture'),el('p',{},filter?'Try a different detection or endpoint filter.':noIncidentReason())));}
   fill();
-  $('page-detections').replaceChildren(...heading('Alerts with a traceable source.','Supported rule alerts in the selected capture. Rule matches identify behavior to review, not confirmed malicious activity.'),el('div',{class:'context-line'},tag('PCAP ML unavailable'),...(retainedCapture()?[ref(retainedCapture().capture_id)]:[])),panel('Rule alerts',el('label',{class:'scope-note',for:'alert-filter'},'Filter loaded alerts by detection or endpoint'),el('input',{id:'alert-filter',type:'search',class:'filter-input',placeholder:'Filter this capture’s alerts',oninput:e=>fill(e.target.value)}),list),u03ActualDiagnostics());
+  $('page-detections').replaceChildren(...heading('Alerts with a traceable source.','Supported rule alerts in the selected capture. Rule matches identify behavior to review, not confirmed malicious activity.'),el('div',{class:'context-line'},tag('PCAP ML unavailable'),...(retainedCapture()?[ref(retainedCapture().capture_id)]:[])),panel('Rule alerts',el('label',{class:'scope-note',for:'alert-filter'},'Filter loaded alerts by detection or endpoint'),el('input',{id:'alert-filter',type:'search',class:'filter-input',placeholder:'Filter this capture’s alerts',oninput:e=>fill(e.target.value)}),list),...[networkPanel()].filter(Boolean),u03ActualDiagnostics());
 }
 function renderEvidence(){
   const i=state.view.investigation,o=data('observables');
@@ -309,7 +371,7 @@ function renderSystem(){
     ['Live mode','Unavailable','Continuous monitoring is not implemented. No live source is connected.'],
     ['Capture source',capture?.available?'Available locally':'Not available','Catalog file availability only. Capture integrity is checked when analysis starts.'],
     ['Processing',human(job?.status??'not started'),job?'Completed stages: '+job.stages.length+' of '+Object.keys(stageNames).length+'. No execution time estimate is implied.':'No analysis is selected.'],
-    ['Detection coverage','FTP/TCP port 21','Existing plaintext FTP rules. No generic scan detection or continuous network monitoring.'],
+    ['Detection coverage','FTP alerts · experimental packet rules','Plaintext FTP rules raise alerts. Experimental packet rules for scans, sweeps and floods report candidates for review on the Alerts page; they do not raise alerts or incidents. No continuous network monitoring.'],
     ['Evidence consistency',view?'Verified for selected evidence':state.loading?'Checking retained records':'Not checked',view?(view.investigation?.integrity.scope??'Capture and stored record digests verified. No incident is required to retain source evidence.'):'A completed analysis must validate before evidence can be trusted.'],
     ['Analysis',hasIncident()?'Deterministic baseline available':view?'No incident to analyze':'Awaiting verified evidence','External AI is not connected. '+(ai?.status==='unavailable'?'The guarded provider is unavailable; baseline claims are retained.':'The guarded adapter selects baseline claims only.')],
     ['PCAP Random Forest',ml?.status??'Unavailable for PCAP',(ml?.model_reference??'Historical RF compatibility is unvalidated')+' · '+(ml?.inference_attempted===false?'inference not attempted.':'No operational PCAP inference configured.')+' No prediction or attack score is available.'],
@@ -658,8 +720,8 @@ function u03DiagnosticView(envelope, selectedRun) {
     coverage:c,records:envelope.records,next:envelope.next_after_ordinal};
 }
 function u03ActualDiagnostics() {
-  return el('div',{class:'u03-findings'},panel('Experimental candidates',tag('Unavailable','neutral'),
-    el('p',{class:'small muted'},'No candidate endpoint is integrated in this baseline. No candidate count is inferred.')),
+  // Rule candidates have their own panel on this page (networkPanel). Diagnostics are still not connected.
+  return el('div',{class:'u03-findings'},
     panel('Network diagnostics',tag('Unavailable','neutral'),
       el('p',{class:'small muted'},'TCP_RESET, DNS_FAILURE and ICMP_UNREACHABLE are unavailable for actual runs. A missing result is not zero.')));
 }

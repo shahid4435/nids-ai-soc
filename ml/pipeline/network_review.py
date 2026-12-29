@@ -1,10 +1,12 @@
 """Run-local review of experimental NET-02 results. No operational alert writer.
 
-Offline entry points acquire the existing server writer lock. The caller must
-supply the authorized workspace/run and its N02 bundle, as for NET-01/02.
+Offline entry points acquire the existing server writer lock. The running server
+already owns that lock and passes it as ``writer``. The caller must supply the
+authorized workspace/run and its N02 bundle, as for NET-01/02.
 One immutable review per run; use a new run to evaluate changed settings.
 """
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import asdict
 from ipaddress import ip_network
 import json
@@ -165,8 +167,30 @@ def _publish_locked(run, data):
             pass
 
 
-def _access(workspace, run_id, bundle, config, *, create):
-    with WorkspaceLock(workspace):
+@contextmanager
+def _serialized(workspace, writer):
+    """Hold the workspace writer lock, or prove that the caller already holds it.
+
+    The lock is per open file: a second one taken by the process that runs the
+    server is refused. The server therefore passes the lock it owns.
+    """
+    if writer is None:
+        with WorkspaceLock(workspace):
+            yield
+        return
+    try:
+        if not isinstance(writer, WorkspaceLock) or writer.descriptor is None:
+            raise ValueError
+        held, root = os.fstat(writer._maintenance), os.stat(workspace, follow_symlinks=False)
+    except (OSError, TypeError, ValueError):
+        raise ValueError("Workspace writer lock is not held") from None
+    if (held.st_dev, held.st_ino) != (root.st_dev, root.st_ino):
+        raise ValueError("Writer lock belongs to another workspace")
+    yield
+
+
+def _access(workspace, run_id, bundle, config, *, create, writer=None):
+    with _serialized(workspace, writer):
         record = _review(workspace, run_id, bundle, config)
         data = encode(record)
         with _directory(workspace) as root, _directory(run_id, root) as run:
@@ -185,11 +209,11 @@ def _access(workspace, run_id, bundle, config, *, create):
     return json.loads(data)
 
 
-def publish(workspace, run_id, *, bundle, config):
+def publish(workspace, run_id, *, bundle, config, writer=None):
     """Validate the full run and durably publish or verify its identical review."""
-    return _access(workspace, run_id, bundle, config, create=True)
+    return _access(workspace, run_id, bundle, config, create=True, writer=writer)
 
 
-def load(workspace, run_id, *, bundle, config):
+def load(workspace, run_id, *, bundle, config, writer=None):
     """Replay from original retained evidence and verify the complete stored bytes."""
-    return _access(workspace, run_id, bundle, config, create=False)
+    return _access(workspace, run_id, bundle, config, create=False, writer=writer)
