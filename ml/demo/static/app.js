@@ -802,15 +802,26 @@ function parseStatus(body) {
             ? item
             : selected, null);
 
+    const available = body.capability === "available";
+
+    // The service offers Start only while no session is active and Stop only on an active
+    // session, never both. A status that offers both is not trusted: both controls stay off.
+    const contradictory =
+        available &&
+        body.can_start === true &&
+        session?.can_stop === true;
+
+    const trusted = available && !contradictory;
+
     return {
         capability: body.capability ?? "unavailable",
 
         canStart:
-            body.capability === "available" &&
+            trusted &&
             body.can_start === true,
 
         canStop:
-            body.capability === "available" &&
+            trusted &&
             session?.can_stop === true &&
             typeof session?.session_id === "string" &&
             session.session_id.length > 0,
@@ -850,7 +861,9 @@ function parseStatus(body) {
         collectionGap: session?.last_gap ?? null,
 
         unavailableReason:
-            body.unavailable_reason ?? null,
+            contradictory
+                ? "Monitoring status is inconsistent: Start and Stop were offered together. Both controls are off."
+                : body.unavailable_reason ?? null,
 
         stateReason: session?.state_reason ?? null,
 
