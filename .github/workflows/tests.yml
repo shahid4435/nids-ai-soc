@@ -36,3 +36,26 @@ jobs:
           node-version: "24"
       - name: Run the dashboard test files
         run: node tools/ci/run_frontend_tests.mjs
+
+  install:
+    name: Install check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build the release wheels the way the runbook says
+        run: |
+          python -m venv "$RUNNER_TEMP/build-env"
+          "$RUNNER_TEMP/build-env/bin/python" -m pip wheel --disable-pip-version-check --wheel-dir "$RUNNER_TEMP/release" .
+      - name: Install them into a new environment
+        run: |
+          python -m venv "$RUNNER_TEMP/peelsight-env"
+          "$RUNNER_TEMP/peelsight-env/bin/python" -m pip install --disable-pip-version-check --no-index --find-links "$RUNNER_TEMP/release" peelsight
+          "$RUNNER_TEMP/peelsight-env/bin/python" -m pip check
+      - name: Check the installed copy from outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          "$RUNNER_TEMP/peelsight-env/bin/python" "$GITHUB_WORKSPACE/tools/ci/check_install.py"

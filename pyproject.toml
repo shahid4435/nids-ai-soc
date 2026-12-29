@@ -15,7 +15,7 @@ peelsight-capture = "ml.peelsight.capture_intake:main"
 peelsight-account = "ml.peelsight.access:main"
 
 [tool.setuptools]
-packages = ["ml.demo", "ml.peelsight", "ml.pipeline", "ml.incidents", "ml.integration", "ml.detection", "ml.inference"]
+packages = ["ml.demo", "ml.peelsight", "ml.pipeline", "ml.incidents", "ml.integration", "ml.detection", "ml.detection.network_rules", "ml.inference"]
 include-package-data = false
 
 [tool.setuptools.package-data]

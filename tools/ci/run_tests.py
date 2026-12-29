@@ -27,6 +27,7 @@ DEFAULT_FOLDERS = (
     "ml/inference",
     "ml/detection",
     "tools/coordination",
+    "tools/ci",
 )
 TIMEOUT_SECONDS = 900
 FAILED_TEST = re.compile(r"^(?:ERROR|FAIL): (.+)$", re.M)
