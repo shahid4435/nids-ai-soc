@@ -186,6 +186,7 @@ node --check ml/demo/static/app.js
 node --check ml/demo/static/theme.js
 node --check ml/demo/browser_smoke.mjs
 node --test ml/demo/test_theme.mjs
+node tools/ci/run_frontend_tests.mjs
 PYTHONDONTWRITEBYTECODE=1 venv/bin/python -B -m unittest discover -s ml/demo -p 'test_*.py'
 ```
 

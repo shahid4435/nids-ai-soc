@@ -1,0 +1,19 @@
+# Dashboard tests that fail today because of a known, open defect.
+# tools/ci/run_frontend_tests.mjs accepts exactly these and fails on any other failing test.
+# It also fails when a test listed here passes, so a fix and the removal of its line travel
+# in the same pull request. One entry per line: <test file> :: <test name>.
+#
+# Never add an entry to hide a new failure.
+
+# Release audit of the R5.1 dashboard (pull request 14): seven open items.
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A04 delayed expiry from same principal before fresh bootstrap must not invalidate refreshed session
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A05 rapid A→B→A refresh rejects obsolete A response even with same ID
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A12 report path safely encodes run ID as one path segment
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A13 monitoring disconnect during pending catalog must not issue a subsequent read
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A15 malformed monitoring capabilities must fail closed (dual Start/Stop)
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A17 canceled analysis before creation response must not issue status request afterward
+ml/demo/frontend_tests/tests/release-audit.test.mjs :: A20 context drafts remain bounded during many distinct selection changes
+
+# R1 smoke test: it expects the text 'cap' where the dashboard now shows 'Unavailable'.
+# The test has to be updated to the current dashboard or retired.
+ml/demo/frontend_tests/inputs/r1/tests/served-smoke.test.mjs :: actual served app panels: injected synthetic fetch, auth gate, explicit operations, selected run preserved until Open

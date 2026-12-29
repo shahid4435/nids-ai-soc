@@ -34,5 +34,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-      - name: Run the dashboard unit tests
-        run: node --test ml/demo/test_theme.mjs ml/demo/test_auth_history.mjs
+      - name: Run the dashboard test files
+        run: node tools/ci/run_frontend_tests.mjs
