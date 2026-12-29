@@ -1,0 +1,25 @@
+# Modules that are in the installed package but cannot be imported there.
+# tools/ci/check_install.py reads this file. Format: <module> :: <the error the import ends with>
+#
+# The installed package depends on Scapy only. The modules below are research and
+# validation tools that sit in the same folders as the runtime code, so they are
+# shipped with it. A line is removed when its module imports, or leaves the package.
+# Never add a line to hide a new failure in runtime code.
+
+# Need machine-learning or FTP-server packages, which are not runtime dependencies.
+ml.detection.baseline :: ModuleNotFoundError: No module named 'numpy'
+ml.detection.capture_localhost_ftp :: ModuleNotFoundError: No module named 'pyftpdlib'
+ml.detection.compare_ftp_ml :: ModuleNotFoundError: No module named 'joblib'
+ml.detection.detect :: ModuleNotFoundError: No module named 'joblib'
+ml.inference.integration :: ModuleNotFoundError: No module named 'joblib'
+ml.inference.predict :: ModuleNotFoundError: No module named 'joblib'
+
+# Scripts written to be started from inside ml/detection: they import their neighbours by bare name.
+ml.detection.compare_ftp_windows :: ModuleNotFoundError: No module named 'ftp_attempt_rule'
+ml.detection.ftp_rule_validation :: ModuleNotFoundError: No module named 'ftp_login_rule'
+ml.detection.report_ftp_validation :: ModuleNotFoundError: No module named 'ftp_attempt_rule'
+ml.detection.validate_ftp_attempts :: ModuleNotFoundError: No module named 'ftp_attempt_rule'
+
+# Development tools that need the test cases in ml/detection/network_rules/tests, which are not shipped.
+ml.detection.network_rules.benchmark :: ModuleNotFoundError: No module named 'ml.detection.network_rules.tests'
+ml.detection.network_rules.evaluation :: ModuleNotFoundError: No module named 'ml.detection.network_rules.tests'

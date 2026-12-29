@@ -304,6 +304,20 @@ calling a fixture-free run complete. The current checkout passes **700/47 module
 with **zero skips**. Full run takes several minutes. Socket tests require permitted
 localhost networking. No expensive full-capture/linkage/retraining rerun is needed.
 
+The installed wheel has its own check. After the installation commands at the top
+of this guide, run it with the installed environment's Python from outside the
+checkout:
+
+```sh
+cd /tmp && /absolute/peelsight-env/bin/python \
+  /absolute/PeelSight-checkout/tools/ci/check_install.py
+```
+
+It imports every packaged module, compares every packaged file with the checkout,
+runs the three commands, then setup, preflight and one loopback start and stop on a
+temporary workspace. Packaged research tools that cannot be imported from an
+installed copy are listed with the reason in `tools/ci/expected_install_gaps.txt`.
+
 For browser changes, use existing `browser_smoke.mjs`, `browser_sources_smoke.mjs`
 and `browser_access_smoke.mjs`, with a disposable server/Chrome CDP profile and
 explicit `PEELSIGHT_URL`, `PEELSIGHT_CDP_URL`, private credentials and prepared
