@@ -72,7 +72,11 @@ function chosenSource(){return state.captures.find(c=>c.id===$('capture').value)
 function acquisitionProvenance(){return state.view?.source_provenance??currentJob()?.source_provenance??sourceFor()?.provenance??null;}
 function sourceName(job){if(historical(job))return auditLabel;return sourceFor(job)?.name??job?.capture??'Saved capture';}
 function draftKey(id=state.selected,incident=state.selectedIncident){return JSON.stringify([id,incident]);}
-function runPath(id,action='',incident=state.selectedIncident,extra={}){const query=new URLSearchParams(extra);if(incident)query.set('incident_id',incident);return `runs/${id}${action?'/'+action:''}${query.size?'?'+query:''}`;}
+// A run ID is server data. Encoded, it stays one path segment. A value that cannot be one
+// (empty, '.', '..', a broken character) becomes a segment that the service rejects.
+function runSegment(id){const rejected='%EF%BF%BD';try{const text=encodeURIComponent(id);return ['','.','..'].includes(text)?rejected:text;}catch(e){return rejected;}}
+function runPath(id,action='',incident=state.selectedIncident,extra={}){const query=new URLSearchParams(extra);if(incident)query.set('incident_id',incident);return `runs/${runSegment(id)}${action?'/'+action:''}${query.size?'?'+query:''}`;}
+function onSelectedRun(path){const own='/api/'+runPath(state.selected,'',null);return path.startsWith(own+'/')||path.split('?')[0]===own;}
 function data(key){return state.view?.presentation?.sections[key]?.data??null;}
 function sectionData(key){return data(key);}
 function utc(value){if(!value)return 'Not recorded';const text=String(value);return /(?:Z|\+00:00)$/.test(text)?text.replace('T',' ').replace(/(?:Z|\+00:00)$/,' UTC'):text.replace('T',' ')+' (recorded offset)';}
@@ -113,7 +117,7 @@ async function authenticatedRequest(path,{method='GET',body,headers={},signal}={
   if(!stillCurrent())throw staleResponse();
   if(!response.ok){const error=method==='GET'
     ?httpError(response.status,result,response.headers)
-    :httpError(response.status,null,response.headers);if(response.status===401){invalidateAuth();message('Session expired. Reconnect to authenticate.');}else if(response.status===403&&method!=='GET'){state.token=null;state.authEpoch++;state.requestSerial++;clearTimeout(state.poll);state.busy=false;state.pendingReview=null;closeContext();state.loading=false;busy(false);message('Write permission or token denied. Reconnect before making changes.');}else if(response.status===403&&state.selected&&(path.startsWith('/api/runs/'+state.selected+'/')||path.split('?')[0]==='/api/runs/'+state.selected)){clearSelection();render();message('Investigation is no longer accessible.');}else connection(true);throw error;}
+    :httpError(response.status,null,response.headers);if(response.status===401){invalidateAuth();message('Session expired. Reconnect to authenticate.');}else if(response.status===403&&method!=='GET'){state.token=null;state.authEpoch++;state.requestSerial++;clearTimeout(state.poll);state.busy=false;state.pendingReview=null;closeContext();state.loading=false;busy(false);message('Write permission or token denied. Reconnect before making changes.');}else if(response.status===403&&state.selected&&onSelectedRun(path)){clearSelection();render();message('Investigation is no longer accessible.');}else connection(true);throw error;}
   connection(true);return {status:response.status,body:result,headers:response.headers};
 }
 async function api(path,body){return (await authenticatedRequest('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).body;}
@@ -469,7 +473,7 @@ async function refreshView(id,incident=state.selectedIncident,serial=state.reque
 }
 async function poll(id,serial=state.requestSerial,incident=state.selectedIncident){
   if(state.selected!==id||state.requestSerial!==serial)return false;
-  try{const job=await api(`runs/${id}/status`);if(state.selected!==id||state.requestSerial!==serial)return false;state.runs=state.runs.map(j=>j.run_id===id?job:j);renderOverview();renderSystem();
+  try{const job=await api(runPath(id,'status',null));if(state.selected!==id||state.requestSerial!==serial)return false;state.runs=state.runs.map(j=>j.run_id===id?job:j);renderOverview();renderSystem();
     if(job.status==='ready'){state.loading=true;render();if(await refreshView(id,incident,serial)){message(webEvidence()?auditLabel+' · Read-only':hasIncident()?'Evidence verified. Select an incident to follow its sources.':'Capture evidence verified. No rule-seeded incident was created; this is not a benign classification.','notice');return true;}}
     else if(job.status==='running'&&!historical(job))state.poll=setTimeout(()=>poll(id,serial,incident),800);
     else{state.loading=false;render();message(job.error??'Analysis did not complete. Preserved artifacts were not overwritten.');}

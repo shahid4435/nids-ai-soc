@@ -227,7 +227,10 @@ class HTTPTests(unittest.TestCase):
         for data in ('[]','null','{bad','{"ai_mode":NaN}','{"unknown":true}'):
             self.assertEqual(self.request('/api/runs', data, **headers)[0], 400)
         self.assertEqual(self.request('/../../CLAUDE.md')[0], 404)
-        self.assertEqual(self.request('/api/runs/not-a-run/status')[0], 404)
+        # A value that is not a run ID is an unknown run, in every form the dashboard can send it.
+        for path in ('/api/runs/not-a-run/status', '/api/runs/a%2Fb/status', '/api/runs/%EF%BF%BD',
+                     '/api/runs/%EF%BF%BD/report?format=json'):
+            self.assertEqual(self.request(path)[0], 404, path)
 
     def test_product_session_header_and_legacy_compatibility(self):
         token = json.loads(self.request('/api/bootstrap')[2])['token']

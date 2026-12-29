@@ -5,10 +5,9 @@
 #
 # Never add an entry to hide a new failure.
 
-# Release audit of the R5.1 dashboard (pull request 14): seven open items.
+# Release audit of the R5.1 dashboard (pull request 14): the items that are still open.
 ml/demo/frontend_tests/tests/release-audit.test.mjs :: A04 delayed expiry from same principal before fresh bootstrap must not invalidate refreshed session
 ml/demo/frontend_tests/tests/release-audit.test.mjs :: A05 rapid A→B→A refresh rejects obsolete A response even with same ID
-ml/demo/frontend_tests/tests/release-audit.test.mjs :: A12 report path safely encodes run ID as one path segment
 ml/demo/frontend_tests/tests/release-audit.test.mjs :: A13 monitoring disconnect during pending catalog must not issue a subsequent read
 ml/demo/frontend_tests/tests/release-audit.test.mjs :: A15 malformed monitoring capabilities must fail closed (dual Start/Stop)
 ml/demo/frontend_tests/tests/release-audit.test.mjs :: A17 canceled analysis before creation response must not issue status request afterward
