@@ -18,7 +18,9 @@ import time
 import uuid
 from datetime import datetime
 
+from ml.pipeline import network_review
 from ml.pipeline.offline import ROOT, run as evidence_run
+from ml.pipeline.schema import digest
 from ml.pipeline.store import DirectoryStore, file_sha256
 from ml.pipeline.persistence import WorkspaceLock, atomic_write, sync_directory, private_directory
 from ml.peelsight.access import assign_source, private_json, source_owner, username
@@ -78,6 +80,20 @@ SCHEMA = 'nids-demo-workspace-v1'
 FIXTURE = ROOT / 'data/pcap/bruteforce.pcap'
 FIXTURE_SHA256 = 'd06135c0405803a0a6fbf0b595ba6e2b9264a9cbea4f012b6fbb9b6ee596e402'
 STAGES = ('capture', 'incidents', 'observables', 'timeline', 'analysis', 'ai', 'attack')
+
+# Starting thresholds for the experimental packet rules. They were chosen to stay quiet
+# on ordinary short captures and are not tuned on real traffic: every result is a
+# candidate for analyst review, never an alert, an incident or a verdict.
+_SECOND = 1_000_000_000
+NETWORK_RULES = dict(schema_version='network-detection-config-v2', experimental=True, rules={
+    'N03': dict(rule_version='1', enabled=True, min_ports=20, window_ns=10 * _SECOND),
+    'N04': dict(rule_version='1', enabled=True, min_packets=1000, window_ns=_SECOND),
+    'HOST_SWEEP': dict(rule_version='1', enabled=True, min_hosts=20, window_ns=10 * _SECOND),
+    'CONNECTION_RATE': dict(rule_version='1', enabled=True, min_connections=20, window_ns=10 * _SECOND),
+    'SYN_FLOOD': dict(rule_version='1', enabled=True, min_requests=300, window_ns=_SECOND),
+    'STEALTH_SCAN': dict(rule_version='1', enabled=True, min_ports=5, window_ns=10 * _SECOND),
+    'LOGIN_PORT_BURST': dict(rule_version='1', enabled=True, min_requests=10, window_ns=60 * _SECOND),
+})
 
 
 class Conflict(ValueError):
@@ -475,6 +491,7 @@ class DemoService:
         self._closed = False
         self.active = None
         self._reservations = {}
+        self._verified_reviews = {}
         try:
             self._recover()
             self.budget = WorkspaceBudget(self.directory, storage_limits)
@@ -922,13 +939,15 @@ class DemoService:
             self._completed(run_id, 'attack')
             bundle = DirectoryStore(root / 'evidence').load()
             sync_directory(root / 'incidents')
+            network = self._publish_network_review(run_id, bundle)
             _, verified = self._source(started['capture'])
             if verified != provenance:
                 raise ValueError('Acquisition source changed during analysis')
             with self.lock:
+                self.budget.check()
                 job = self._read(run_id)
                 job.update(status='ready', incident_ids=[i['incident_id'] for i in incidents],
-                           capture_summary=bundle['summary'], ml=bundle['ml'])
+                           capture_summary=bundle['summary'], ml=bundle['ml'], network_review=network)
                 self._write(job)
                 event('intake_complete', status='ready', run_id=run_id, count=len(incidents))
         except Exception as exc:
@@ -938,6 +957,61 @@ class DemoService:
                 job = self._read(run_id)
                 job.update(status='failed', error=f'{type(exc).__name__}: {exc}')
                 self._write(job)
+
+    def _publish_network_review(self, run_id, bundle):
+        """Run the experimental packet rules once and keep their review beside the run.
+
+        This is additive. A capture these rules cannot read still completes its
+        supported analysis, and the recorded outcome keeps a missing review from
+        ever being shown as a clean result.
+        """
+        try:
+            review = network_review.publish(self.directory, run_id, bundle=bundle, config=NETWORK_RULES,
+                                            writer=self._writer)
+            key = (digest(bundle), digest(NETWORK_RULES), network_review.fingerprint(self.directory, run_id))
+        except Exception as exc:
+            event('network_review_unavailable', status='failed', run_id=run_id, error_type=type(exc).__name__)
+            return dict(status='unavailable')
+        with self.lock:
+            self._remember_review(run_id, key, review)
+        return dict(status='published', configuration=copy.deepcopy(NETWORK_RULES))
+
+    def _remember_review(self, run_id, key, review):
+        """Keep the last few verified reviews. Publishing verifies exactly as loading does."""
+        self._verified_reviews.pop(run_id, None)
+        self._verified_reviews[run_id] = key, review
+        while len(self._verified_reviews) > 8:
+            del self._verified_reviews[next(iter(self._verified_reviews))]
+
+    def _network_review(self, job, bundle):
+        """Show the stored review only after it was replayed from the retained capture.
+
+        A replay reads every packet again, which takes seconds on a large capture.
+        The replay is deterministic, so a review this process already verified is
+        shown again only while the evidence, the settings and the stored bytes are
+        all unchanged. Any difference, and every restart, replays it.
+        """
+        recorded = job.get('network_review')
+        if recorded is None:
+            return None  # This run finished before the packet rules were connected.
+        if not isinstance(recorded, dict) or recorded.get('status') != 'published':
+            return dict(status='unavailable')
+        run_id = job['run_id']
+        try:
+            settings = recorded['configuration']
+            key = (digest(bundle), digest(settings), network_review.fingerprint(self.directory, run_id))
+            if self._verified_reviews.get(run_id, (None, None))[0] != key:
+                self._verified_reviews.pop(run_id, None)
+                review = network_review.load(self.directory, run_id, bundle=bundle, config=settings,
+                                             writer=self._writer)
+                if network_review.fingerprint(self.directory, run_id) != key[2]:
+                    raise ValueError('Stored network review changed while it was verified')
+                self._remember_review(run_id, key, review)
+            return dict(status='verified', review=copy.deepcopy(self._verified_reviews[run_id][1]))
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            self._verified_reviews.pop(run_id, None)
+            event('network_review_unverified', status='failed', run_id=run_id, error_type=type(exc).__name__)
+            return dict(status='unverified')
 
     def _context(self, run_id, incident_id=None):
         job = self._read(run_id)
@@ -1021,6 +1095,7 @@ class DemoService:
                         for name in ('observables', 'timeline', 'analysis', 'ai_analysis', 'attack_mappings')
                     }
                 return public_run(response)
+            response['network_review'] = self._network_review(job, bundle)
             if incident_id is None:
                 return public_run(response)
             investigation = Investigator(repo).investigate(incident_id)

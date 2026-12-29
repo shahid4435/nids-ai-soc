@@ -100,7 +100,9 @@ not change evidence, review input, pipeline results or report exports.
    implied. Progress uses actual completed stages rather than an estimated percentage.
 2. **Alerts:** inspect rule conditions, endpoint roles, evidence and time basis.
    Severity stays **Not assessed** when absent. Alerts are scoped to the loaded
-   capture; **Investigate** selects the incident containing that alert.
+   capture; **Investigate** selects the incident containing that alert. The
+   **Experimental network rules** panel below the alerts lists scan, sweep, flood
+   and remote-login candidates for review. They are not alerts or incidents.
 3. **Investigations:** explore **Summary**, **Evidence**, **Timeline**, **Analysis**,
    **ATT&CK**, and **Decision & actions**. The header keeps lifecycle, analyst
    judgment and evidence scope visible. Use the incident selector when more than

@@ -7,7 +7,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType, ModuleType
 from typing import Mapping
 
-from ml.detection.network_rules import connection_rate, dos_like, host_sweep, port_scan
+from ml.detection.network_rules import (connection_rate, dos_like, host_sweep, login_port_burst, port_scan,
+                                        stealth_scan, syn_flood)
 from ml.detection.network_rules.contracts import Candidate, EvaluationResult, Threshold
 from . import network_observations, offline
 from .schema import digest
@@ -20,24 +21,39 @@ class _Rule:
     minimum: str
     metric: str
     unit: str
+    group: str = "pair"  # Which addresses identify a finding: "pair", "source" or "destination".
+    distinct: str | None = None  # What must differ inside the window: "port", "host" or each packet.
 
 
-# Version 1 is a closed set. No dynamic imports or implicit threshold defaults.
+# Each configuration version is a closed set. No dynamic imports or implicit threshold defaults.
 _RULES = {
-    "N03": _Rule(port_scan, "port_scan", "min_ports", "distinct_destination_ports", "ports"),
-    "N04": _Rule(dos_like, "dos_like", "min_packets", "observed_packet_count", "packets"),
-    "HOST_SWEEP": _Rule(host_sweep, "host_sweep", "min_hosts", "distinct_destination_hosts", "hosts"),
+    "N03": _Rule(port_scan, "port_scan", "min_ports", "distinct_destination_ports", "ports", distinct="port"),
+    "N04": _Rule(dos_like, "dos_like", "min_packets", "observed_packet_count", "packets", group="destination"),
+    "HOST_SWEEP": _Rule(host_sweep, "host_sweep", "min_hosts", "distinct_destination_hosts", "hosts",
+                        group="source", distinct="host"),
     "CONNECTION_RATE": _Rule(connection_rate, "connection_rate", "min_connections",
-                             "unique_connection_starts", "connections"),
+                             "unique_connection_starts", "connections", group="source"),
+    "SYN_FLOOD": _Rule(syn_flood, "syn_flood", "min_requests", "connection_request_count", "packets",
+                       group="destination"),
+    "STEALTH_SCAN": _Rule(stealth_scan, "stealth_scan", "min_ports", "distinct_probed_ports", "ports",
+                          distinct="port"),
+    "LOGIN_PORT_BURST": _Rule(login_port_burst, "login_port_burst", "min_requests",
+                              "login_port_request_count", "packets"),
+}
+# Version 1 stays exactly as published: the same rules, identifiers and stored bytes.
+# Version 2 adds the three TCP rules built on packet_window.
+_VERSIONS = {
+    "network-detection-config-v1": ("N03", "N04", "HOST_SWEEP", "CONNECTION_RATE"),
+    "network-detection-config-v2": tuple(_RULES),
 }
 
 
 @dataclass(frozen=True)
 class DetectionConfig:
-    """Each rule is explicitly enabled with a Threshold or disabled (None)."""
+    """Each rule of the configuration's version is explicitly enabled with a Threshold or disabled (None)."""
     config_id: str
     rules: Mapping[str, Threshold | None]
-    schema_version: str = field(default="network-detection-config-v1", init=False)
+    schema_version: str = "network-detection-config-v1"
     experimental: bool = field(default=True, init=False)
     rule_version: str = field(default="1", init=False)
 
@@ -76,14 +92,15 @@ def parse_config(config):
     """Validate a JSON-compatible dict and hash the exact validated settings."""
     snapshot = _fields(config, ("schema_version", "experimental", "rules"), "configuration")
     version = snapshot["schema_version"]
-    if type(version) is not str or version != DetectionConfig.schema_version:
+    if type(version) is not str or version not in _VERSIONS:
         raise ValueError("Unsupported detection configuration version")
+    names = _VERSIONS[version]
     if snapshot["experimental"] is not True:
         raise ValueError("Only explicitly experimental settings are supported")
-    rules = snapshot["rules"] = _fields(snapshot["rules"], _RULES, "rules")
+    rules = snapshot["rules"] = _fields(snapshot["rules"], names, "rules")
     thresholds = {}
-    for name, spec in _RULES.items():
-        raw = rules[name]
+    for name in names:
+        spec, raw = _RULES[name], rules[name]
         if type(raw) is not dict or type(raw.get("enabled")) is not bool:
             raise ValueError(f"{name} requires explicit boolean enablement")
         fields = ("rule_version", "enabled")
@@ -94,11 +111,11 @@ def parse_config(config):
             raise ValueError(f"Unsupported {name} version")
         thresholds[name] = None
         if rule["enabled"]:
-            limit = min(65536, offline.MAX_PACKETS) if name == "N03" else offline.MAX_PACKETS
+            limit = min(65536, offline.MAX_PACKETS) if spec.distinct == "port" else offline.MAX_PACKETS
             value = _positive(rule[spec.minimum], limit, spec.minimum)
             window = _positive(rule["window_ns"], (1 << 63) - 1, "window_ns")
             thresholds[name] = Threshold(spec.metric, spec.unit, value, window)
-    return DetectionConfig(digest(snapshot), MappingProxyType(thresholds))
+    return DetectionConfig(digest(snapshot), MappingProxyType(thresholds), version)
 
 
 def _consistent(result, name, threshold, batch, packets):
@@ -114,19 +131,20 @@ def _consistent(result, name, threshold, batch, packets):
     if name == "N04" and result.excluded_count:
         return False  # Every NET-01 packet is eligible for this rule.
 
+    spec = _RULES[name]
     used, groups = set(), set()
     for candidate in result.candidates:
         src, dst = candidate.source, candidate.destination
         group = (src, dst, candidate.protocol)
         if (candidate.rule_id != name or candidate.rule_version != DetectionConfig.rule_version
-                or candidate.detection_type != _RULES[name].detection_type
+                or candidate.detection_type != spec.detection_type
                 or candidate.capture_id != batch.capture_id or candidate.threshold != threshold
                 or candidate.status != "NEEDS_REVIEW" or candidate.severity is not None
                 or candidate.schema_version != "network-candidate-v1" or not candidate.limitations
                 or candidate.observed_value != threshold.value
                 or candidate.observed_value != len(candidate.evidence_refs)
-                or group in groups or (src is None) != (name == "N04")
-                or (dst is None) != (name == "HOST_SWEEP")):
+                or group in groups or (src is None) != (spec.group == "destination")
+                or (dst is None) != (spec.group == "source")):
             return False
         groups.add(group)
         represented = set()
@@ -139,14 +157,14 @@ def _consistent(result, name, threshold, batch, packets):
                     or (row.timestamp_ns, row.observation_id) <= previous):
                 return False
             previous = (row.timestamp_ns, row.observation_id)
-            if name == "N03":
+            if spec.distinct == "port":
                 represented.add(row.destination.port)
-            elif name == "HOST_SWEEP":
+            elif spec.distinct == "host":
                 represented.add(row.destination.ip)  # NET-01 already canonicalized the address.
             used.add(ref)
         if previous[0] != candidate.window_end_ns:
             return False
-        if name in ("N03", "HOST_SWEEP") and len(represented) != candidate.observed_value:
+        if spec.distinct and len(represented) != candidate.observed_value:
             return False
     return len(used) <= result.evaluated_count
 

@@ -350,8 +350,9 @@ These experimental settings carry no operational accuracy claim.
 Call [execute](../../ml/pipeline/network_detection.py) explicitly from the
 source checkout with the same authorization and lock as NET-01. It validates
 settings before evidence access, loads one retained batch, verifies its rows
-and runs the enabled local rules against that snapshot. No application
-defaults or automatic invocation are installed. This example uses the
+and runs the enabled local rules against that snapshot. `execute` installs no
+defaults of its own. The local service supplies them: see *Service integration*
+below. This example uses the
 [synthetic evaluation](../../ml/detection/network_rules/EVALUATION.md)
 settings solely for replay.
 
@@ -407,6 +408,43 @@ Each outcome accounts for every original record in `evaluated_count` and
 | `unsupported` | Traffic outside supported input. |
 | `disabled` | Explicitly off. |
 | `failed` | Rule raised or returned inconsistent output. No coverage credit or candidates for that rule. |
+
+#### Configuration version 2
+
+`network-detection-config-v2` is version 1 plus three TCP rules, and it requires
+exactly those seven rule IDs. `SYN_FLOOD` (`min_requests`) counts connection
+requests toward a destination. `STEALTH_SCAN` (`min_ports`, at most 65,536)
+counts distinct destination ports probed with NULL, FIN-only or Xmas packets per
+source and destination. `LOGIN_PORT_BURST` (`min_requests`) counts connection
+requests to ports 22, 23 or 3389 per source and destination. A version 1
+configuration still means exactly the original four rules, with the same
+identifiers and stored bytes.
+
+#### Service integration
+
+After the supported analysis of a PCAP run, [the local service](../../ml/demo/service.py)
+calls NET-03 `publish` with `NETWORK_RULES`, a version 2 configuration, and
+stores `network-review-v1.json` beside the run. It passes its own writer lock,
+because the kernel refuses a second lock from the same process. A view returns
+the review as `network_review` only after `load` replayed it from the retained
+capture. A replay reads every packet, so the running service keeps the review it
+last verified for a run and shows it again only while the evidence, the settings
+and the stored bytes (`fingerprint`) are all unchanged. Any difference, and
+every restart, replays it:
+
+| `network_review` | Meaning |
+|---|---|
+| `null` | The run finished before the rules were connected. |
+| `status: verified` | The stored review equals a fresh replay. `review` holds it. |
+| `status: unavailable` | The rules could not run on this capture. |
+| `status: unverified` | The stored review is missing or no longer equals the replay. Nothing is shown. |
+
+The Alerts page lists the candidates and what each rule checked. None of the
+last three states is a clean result, and the page says so. A failure here never
+fails the supported analysis. The candidates are not alerts or incidents: alert
+conversion, incident grouping, analyst decisions and reports for them are still
+NET-03 to NET-06 work. `NETWORK_RULES` holds starting thresholds that were chosen
+to stay quiet on short ordinary captures. They are not tuned on real traffic.
 
 Only evaluated or partial outcomes can contain `network-candidate-v1`
 findings. Each stays `NEEDS_REVIEW` with unset severity. The executor checks

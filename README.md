@@ -14,8 +14,16 @@ historical ML research baseline remains separate from operational PCAP inference
 Only supported network observations from PCAP feed the NIDS. The offline FTP
 control produced 30 sessions, 30 attempts and two expected rule alerts. Replaying
 it requires the separately supplied, hash-pinned capture described in the
-[setup guide](ml/demo/README.md). Git excludes raw captures. Port-scan and DoS
-coverage remain unverified. Bounded acquisition ends before offline analysis.
+[setup guide](ml/demo/README.md). Git excludes raw captures. Bounded acquisition
+ends before offline analysis.
+
+Seven experimental packet rules also run on every analysed capture: port scan,
+packet flood, host sweep, connection rate, connection flood, stealth scan and
+repeated remote-login connections. The Alerts page lists what they report as
+candidates for review. A candidate is not an alert or an incident: it has no
+severity, analyst decision or report. The thresholds are starting values that
+were not tuned on real traffic, so operational port-scan and DoS coverage
+remains unverified. Connection rate cannot run on packet captures yet.
 
 Browser sign-ins control access. Neither success nor failure creates a detection
 run. Authorized users can inspect historical platform authentication records and

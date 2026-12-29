@@ -21,6 +21,23 @@ All four require explicit minima and a window in integer nanoseconds.
 [Contracts](contracts.py), [batch validation](validation.py) and
 [evidence handling](evidence.py) define the shared boundary.
 
+## Rules added for configuration version 2
+
+Three TCP rules were added on 29 December 2026 by the integration side, outside
+the package's original four. They share [one window helper](packet_window.py) and use
+the same contracts, evidence checks and review boundary.
+
+| Module | What it counts |
+|---|---|
+| [SYN_FLOOD](syn_flood.py) | Connection requests (SYN without ACK, RST or FIN) toward a destination |
+| [STEALTH_SCAN](stealth_scan.py) | Distinct destination ports probed with NULL, FIN-only or Xmas packets, per source and destination |
+| [LOGIN_PORT_BURST](login_port_burst.py) | Connection requests to ports 22, 23 or 3389, per source and destination |
+
+They have 17 unit tests and 5 pipeline tests. They are not part of the held
+synthetic evaluation, the robustness cases or the benchmark below, so no
+accuracy or speed figure in this folder covers them. The first four rules, their
+configuration version 1 and its stored identifiers are unchanged.
+
 ## Verify locally
 
 From the checkout root with Python 3.14.4 and the standard library:
